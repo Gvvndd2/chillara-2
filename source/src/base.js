@@ -16,6 +16,7 @@ const accs = (fn = () => true) => vals(state, "accounts").filter((a) => !a.archi
 const cats = (kind = "expense") => vals(state, "cats").filter((c) => c.kind === kind && !c.archived).sort(byRank);
 const catName = (id) => state.cats[id]?.name || "Removed category", accName = (id) => state.accounts[id]?.name || "Removed method";
 const friendAcc = () => vals(state, "accounts").find((a) => a.type === "friends");
+const nowTime = () => clockOf(new Date());
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const dayName = (d) => { const n = diffDays(d, today()); return n === 0 ? "Today" : n === 1 ? "Yesterday" : n === -1 ? "Tomorrow" : `${WD[weekday(d)]} ${niceDate(d)}${d.slice(0, 4) === today().slice(0, 4) ? "" : " " + d.slice(0, 4)}`; };

@@ -11,10 +11,11 @@ ACT.edit = (el) => {
   const t = state.txns[el.dataset.id];
   if (!t) return;
   const mode = modeOf(t), fr = (id) => state.accounts[id]?.type === "friends";
-  openEntry({ id: t.id, mode, amount: amountIn(t.amount), note: t.note || "", date: t.date, cat: t.parts?.[0]?.cat || cats()[0]?.id, picked: true, account: fr(t.account) ? t.to || startAcc("expense") : t.account, label: t.label || "", labelSet: true, person: t.person || "", dir: t.type === "expense" ? "paidme" : fr(t.to) ? "to" : "back", to: t.to || "" });
+  openEntry({ id: t.id, mode, amount: amountIn(t.amount), note: t.note || "", date: t.date, time: t.time || "", timeSet: true, cat: t.parts?.[0]?.cat || cats()[0]?.id, picked: true, account: fr(t.account) ? t.to || startAcc("expense") : t.account, label: t.label || "", labelSet: true, person: t.person || "", dir: t.type === "expense" ? "paidme" : fr(t.to) ? "to" : "back", to: t.to || "" });
 };
 function openEntry(e) {
   E = e;
+  E.time ??= E.date === today() ? nowTime() : "";
   const back = document.activeElement;
   renderEntry();
   if (!E.id) $("#i-amount")?.focus();
@@ -30,9 +31,9 @@ function renderEntry() {
   ${fr ? opts("dir", [["to", "I gave or paid for them"], ["back", "They gave me money"], ["paidme", "They paid for me"]], E.dir, "What happened") + field("Who", input("person", E.person, 'list="people" autocapitalize="words"')) + `<datalist id="people">${people.map((p) => `<option value="${esc(p)}">`).join("")}</datalist>` : ""}
   ${showCat ? catPick(inc ? "income" : "expense", E.cat) : ""}${many ? `<p class="note">This entry was split across ${old.parts.map((p) => `${esc(catName(p.cat))} ${m(p.amount)}`).join(", ")}. Changing the amount or category puts it all in one.</p>` : ""}
   ${field("Note", input("note", E.note, `placeholder="${inc ? "optional" : mv ? "optional, such as card bill" : "optional, such as lunch"}" autocapitalize="sentences"`))}
+  <fieldset><legend class="sr">Date</legend><div class="opts"><label><input type="radio" name="day" value="0"${day === "0" ? " checked" : ""}><span>Today</span></label><label><input type="radio" name="day" value="1"${day === "1" ? " checked" : ""}><span>Yesterday</span></label><label class="wt"><span class="sr">Time, optional</span><input type="time" name="time" id="i-time" value="${esc(E.time)}" style="opacity:1;position:static;height:44px;min-height:44px;padding:6px 10px"></label><label class="wd"><span class="sr">Another date</span><input type="date" name="date" id="i-date" max="${today()}" value="${E.date}" style="opacity:1;position:static;height:44px;min-height:44px;padding:6px 12px${day === "x" ? ";border-color:var(--ac)" : ""}"></label></div></fieldset>
   ${mv ? `<div class="two">${field("From", select("account", own, E.account))}${field("To", select("to", own, E.to || own.find((a) => a[0] !== E.account)?.[0]))}</div><small>Moving money is not spending. Use it for a cash withdrawal, a card bill or money sent to savings.</small>` : fr && E.dir === "paidme" ? "" : opts("account", accOpts(isSpendable, E.account), E.account, inc || E.dir === "back" && fr ? "Into" : "Paid with")}
   ${!inc && !mv && !(fr && E.dir !== "paidme") ? opts("label", [["need", "Need"], ["want", "Want"], ...(E.label === "regret" ? [["regret", "Regret"]] : [])], E.label || (state.cats[E.cat]?.essential ? "need" : "want"), "Need or want", "seg quiet") : ""}
-  <fieldset><legend class="sr">Date</legend><div class="opts"><label><input type="radio" name="day" value="0"${day === "0" ? " checked" : ""}><span>Today</span></label><label><input type="radio" name="day" value="1"${day === "1" ? " checked" : ""}><span>Yesterday</span></label><label style="flex:1;min-width:150px"><span class="sr">Another date</span><input type="date" name="date" id="i-date" max="${today()}" value="${E.date}" style="opacity:1;position:static;height:44px;min-height:44px;padding:6px 12px${day === "x" ? ";border-color:var(--ac)" : ""}"></label></div></fieldset>
   ${E.mode === "expense" && !E.id ? `<details${E.share ? " open" : ""}><summary>Part of this is for friends</summary><div class="two">${field("Their share", input("share", E.share || "", 'inputmode="decimal" placeholder="0"'))}${field("Who", input("person", E.person, 'list="people" autocapitalize="words" placeholder="Rahul, Anu"'))}</div><datalist id="people">${people.map((p) => `<option value="${esc(p)}">`).join("")}</datalist></details>` : ""}
   ${E.mode === "expense" && E.id ? '<button type="button" class="link" data-a="torefund">This was a refund, not a purchase</button>' : ""}
   ${errLine}<div class="btns foot"><button class="btn main">${E.id ? "Save changes" : "Save"}</button>${E.id ? `<button type="button" class="btn bad" data-a="del" data-id="${esc(E.id)}">Delete</button>` : ""}</div></form>`);
@@ -40,7 +41,7 @@ function renderEntry() {
 }
 function readEntry(form) {
   const d = data(form);
-  for (const k of ["amount", "note", "account", "to", "cat", "label", "person", "dir", "share", "date"]) if (d[k] !== undefined) E[k] = d[k];
+  for (const k of ["amount", "note", "account", "to", "cat", "label", "person", "dir", "share", "date", "time"]) if (d[k] !== undefined) E[k] = d[k];
 }
 function costLine() {
   const el = $("#cost"), v = money($("#i-amount")?.value), out = [];
@@ -68,6 +69,8 @@ LIVE.entry = (form, el) => {
   if (el.name === "dir") return renderEntry();
   if (el.name === "day") { E.date = d.day === "1" ? addDays(today(), -1) : today(); $("#i-date").value = E.date; $("#i-date").style.borderColor = ""; }
   if (el.name === "date") { const r = $(`[name=day][value="${E.date === today() ? 0 : E.date === addDays(today(), -1) ? 1 : 9}"]`, form); $$("[name=day]", form).forEach((x) => { x.checked = x === r; }); el.style.borderColor = r ? "" : "var(--ac)"; }
+  if (el.name === "time") E.timeSet = true;
+  if ((el.name === "day" || el.name === "date") && !E.timeSet) $("#i-time").value = E.time = E.date === today() ? nowTime() : "";      // the time now says nothing about another day
   if (el.name === "cat") E.picked = true;
   if (el.name === "label") E.labelSet = true;
   if (el.name === "note" && !E.picked && E.mode !== "income") {
@@ -85,8 +88,11 @@ FORM.entry = async (form) => {
   if (!(amount > 0)) { $("#i-amount").focus(); return fail(form, "Enter an amount above zero."); }
   if (!isDate(E.date)) return fail(form, "Pick a date.");
   if (E.date > today()) return fail(form, "That date is in the future. Add it under Plan, Bills instead.");
+  if (E.time) E.time = E.time.slice(0, 5);
+  if (E.time && !isTime(E.time)) return fail(form, "That time is not complete.");
+  if (E.time && E.date === today() && E.time > nowTime()) return fail(form, "That time has not come yet today. Check am and pm.");
   const keep = old ? Object.fromEntries(["id", "created", "recur", "recurDate", "goal", "importKey", "fixed", "demo"].filter((k) => old[k] !== undefined).map((k) => [k, old[k]])) : {};
-  const t = { ...keep, type: E.mode === "friends" ? E.dir === "paidme" ? "expense" : "transfer" : E.mode === "move" ? "transfer" : E.mode, date: E.date, amount, note, tags: old?.tags || [], account: E.account };
+  const t = { ...keep, type: E.mode === "friends" ? E.dir === "paidme" ? "expense" : "transfer" : E.mode === "move" ? "transfer" : E.mode, date: E.date, ...(E.time ? { time: E.time } : {}), amount, note, tags: old?.tags || [], account: E.account };
   if (E.mode === "friends") {
     if (!E.person.trim()) return fail(form, "Who was it?");
     t.person = E.person.trim().slice(0, 60);
@@ -111,7 +117,7 @@ FORM.entry = async (form) => {
     const id = friendAcc()?.id || "friends";
     t.amount = amount - share;
     t.parts = [{ cat: E.cat, amount: t.amount }];
-    splitEven(share, who.length).forEach((v, i) => { if (v) ops.push(rec("txns", { type: "transfer", date: E.date, amount: v, account: E.account, to: id, person: who[i], note, tags: [] })); });
+    splitEven(share, who.length).forEach((v, i) => { if (v) ops.push(rec("txns", { type: "transfer", date: E.date, ...(E.time ? { time: E.time } : {}), amount: v, account: E.account, to: id, person: who[i], note, tags: [] })); });
   }
   const bad = checkTxn(t, withOps(ops));
   if (bad) return fail(form, bad);
@@ -139,7 +145,7 @@ function describe(t) {
   const c = t.parts[0].cat, name = t.parts.length > 1 ? `Split, ${t.parts.length} categories` : catName(c);
   return { ic: coin(c), title: t.note || catName(c), sub: [t.note ? name : null, fr(t.account) ? `${t.person || "A friend"} paid` : accName(t.account), t.type === "refund" ? "refund" : t.label].filter(Boolean).join(", "), amt: (t.type === "expense" ? "" : "+") + f(t.amount), cls: t.type === "expense" ? "" : "plus" };
 }
-const row = (t) => { const d = describe(t); return `<li class="swipe" data-id="${esc(t.id)}"><i aria-hidden="true"><span>${icon("edit")}Edit</span><span>Delete${icon("trash")}</span></i><button class="row" data-a="edit" data-id="${esc(t.id)}">${d.ic}<span class="t"><b>${esc(d.title)}</b><small>${esc(d.sub)}</small></span><span class="amt ${d.cls}">${m(d.amt)}</span></button></li>`; };
+const row = (t) => { const d = describe(t); return `<li class="swipe" data-id="${esc(t.id)}"><i aria-hidden="true"><span>${icon("edit")}Edit</span><span>Delete${icon("trash")}</span></i><button class="row" data-a="edit" data-id="${esc(t.id)}">${d.ic}<span class="t"><b>${esc(d.title)}</b><small>${esc(d.sub)}</small></span><span class="amt ${d.cls}">${m(d.amt)}${t.time ? `<small>${niceTime(t.time)}</small>` : ""}</span></button></li>`; };
 
 // Swipe right to edit, left to delete. A tap still opens the entry.
 let sw = null;
@@ -184,7 +190,7 @@ function found() {
     const hay = [t.note, t.person, ...(t.tags || []), ...(t.parts || []).map((p) => catName(p.cat)), accName(t.account), t.to ? accName(t.to) : "", plain(t.amount), dayName(t.date), longMonth(monthOf(t.date))].join(" ").toLowerCase();
     return w.every((x) => hay.includes(x));
   });
-  const newest = (a, b) => a.date === b.date ? b.created - a.created : a.date < b.date ? 1 : -1;
+  const newest = (a, b) => byWhen(b, a);
   return list.sort({ new: newest, old: (a, b) => -newest(a, b), high: (a, b) => b.amount - a.amount || newest(a, b), low: (a, b) => a.amount - b.amount || newest(a, b) }[Q.sort]);
 }
 const spendOf = (list) => list.reduce((s, t) => s + (t.type === "expense" ? t.amount : t.type === "refund" ? -t.amount : 0), 0);
@@ -207,6 +213,6 @@ LIVE.filters = (form) => { Object.assign(Q, data(form), { n: 80 }); $("#results"
 ACT.clearq = () => { Q = { ...Q0 }; draw(); };
 ACT.moreq = () => { Q.n += 80; $("#results").innerHTML = resultList(); };
 ACT.catsheet = (el) => {
-  const c = state.cats[el.dataset.id], ym = monthOf(today()), b = budgetState(state, c.id, ym), l = vals(state, "txns").filter((t) => t.date >= ym + "-01" && t.parts?.some((p) => p.cat === c.id)).sort((x, y) => x.date === y.date ? y.created - x.created : x.date < y.date ? 1 : -1);
+  const c = state.cats[el.dataset.id], ym = monthOf(today()), b = budgetState(state, c.id, ym), l = vals(state, "txns").filter((t) => t.date >= ym + "-01" && t.parts?.some((p) => p.cat === c.id)).sort((x, y) => byWhen(y, x));
   sheet(c.name, `${b ? budgetLine(b) : `<p>${m(spendByCat(state, ym + "-01", today())[c.id] || 0)} this month, with no budget set.</p>`}<div class="btns" style="margin:12px 0"><button class="btn main sm" data-a="add" data-cat="${esc(c.id)}">Add here</button><button class="btn sm" data-a="budget" data-id="${esc(c.id)}">${b ? "Change budget" : "Set a budget"}</button></div><ul class="rows">${l.slice(0, 30).map((t) => row(t).replace('class="swipe"', "")).join("")}</ul>${l.length > 30 ? `<small>Showing the latest 30 of ${l.length}.</small>` : ""}`);
 };

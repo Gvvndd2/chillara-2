@@ -55,6 +55,7 @@ ACT.foundsub = async (el) => {
 };
 ACT.paid = async (el) => {
   const r = state.recur[el.dataset.id], b = el.getBoundingClientRect(), t = recurTxn(r, el.dataset.date, uid(), Date.now(), today());
+  if (t.date === today()) t.time = nowTime();
   const bad = checkTxn(t, state);
   if (bad) return toast(bad, { tone: "warn" });
   await save([{ t: "txns", id: t.id, v: t }], `${r.name}: ${f(r.amount)} logged`, { sound: "saved", act: { a: "edit", id: t.id, text: "Edit" }, after: () => { Orb.splash(); if (r.type === "expense") fly({ x: b.x + b.width / 2, y: b.y + 20 }, r.cat); } });
@@ -140,7 +141,7 @@ FORM.fund = async (form) => {
   const d = data(form), g = state.goals[form.dataset.id], v = money(d.amount), out = form.dataset.k === "out";
   if (!(v > 0)) return fail(form, "Enter an amount above zero.");
   if (out && v > goalState(state, g, today()).saved) return fail(form, "There is not that much in this goal.");
-  const t = { type: "transfer", date: today(), amount: v, account: out ? g.account : d.account, to: out ? d.account : g.account, goal: g.id, note: g.name, tags: [] }, bad = checkTxn(t, state);
+  const t = { type: "transfer", date: today(), time: nowTime(), amount: v, account: out ? g.account : d.account, to: out ? d.account : g.account, goal: g.id, note: g.name, tags: [] }, bad = checkTxn(t, state);
   if (bad) return fail(form, bad);
   closeSheet();
   await save([rec("txns", t)], out ? `${f(v)} taken from ${g.name}` : `${f(v)} set aside for ${g.name}`, { sound: "saved", after: () => Orb.splash(8) });
@@ -184,7 +185,7 @@ function palWhat({ t, v, was }, who) {
 function palInner(x) {
   const who = x.person, all = palOpen.get(x.key) === "all", list = [...x.items].reverse(), l = all ? list : list.slice(0, PAL_ROWS), own = (t) => [t.account, t.to].find((a) => a && state.accounts[a]?.type !== "friends");
   return `<div class="palin"><div class="palsum"><div><span class="dim">From you</span><b>${m(x.from)}</b></div><div><span class="dim">From ${esc(who)}</span><b>${m(x.got)}</b></div><div><span class="dim">${x.balance > 0 ? "Owes you" : x.balance < 0 ? "You owe" : "Left"}</span><b class="${x.balance > 0 ? "plus" : ""}">${m(Math.abs(x.balance))}</b></div></div>
-  <ul class="palog">${l.map((i) => { const t = i.t, a = own(t); return `<li><button class="row" data-a="edit" data-id="${esc(t.id)}"><span class="t"><b class="wrap">${esc(palWhat(i, who))}</b><small class="wrap">${esc([dayName(t.date), t.note, a ? `${t.to === a ? "into" : "from"} ${accName(a)}` : t.parts ? catName(t.parts[0].cat) : ""].filter(Boolean).join(", "))}</small></span><span class="amt">${m(t.amount)}<small>${palState(i.after)}</small></span></button></li>`; }).join("")}</ul>
+  <ul class="palog">${l.map((i) => { const t = i.t, a = own(t); return `<li><button class="row" data-a="edit" data-id="${esc(t.id)}"><span class="t"><b class="wrap">${esc(palWhat(i, who))}</b><small class="wrap">${esc([dayName(t.date) + (t.time ? ` ${niceTime(t.time)}` : ""), t.note, a ? `${t.to === a ? "into" : "from"} ${accName(a)}` : t.parts ? catName(t.parts[0].cat) : ""].filter(Boolean).join(", "))}</small></span><span class="amt">${m(t.amount)}<small>${palState(i.after)}</small></span></button></li>`; }).join("")}</ul>
   <div class="btns">${list.length > l.length ? `<button class="btn sm" data-a="palall" data-id="${esc(x.key)}">Show all ${list.length}</button>` : ""}<button class="btn sm" data-a="add" data-k="friends" data-p="${esc(who)}">Add entry</button></div></div>`;
 }
 const palRow = (x) => {

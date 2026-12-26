@@ -72,7 +72,7 @@ function orb(p) {
 VIEW.home = () => {
   const d = today(), p = dayPlan(state, d), ym = monthOf(d), s = monthStats(state, ym, d), st = streak(state, d), by = spendByCat(state, ym + "-01", d);
   const bud = Object.fromEntries(budgets(state, ym).map((b) => [b.cat, b])), list = cats().filter((c) => by[c.id] > 0 || bud[c.id]).sort((a, b) => (by[b.id] || 0) - (by[a.id] || 0)).slice(0, 8);
-  const due = pending(state, addDays(d, 7)).slice(0, 4), fav = favourites(state, d, 3), ins = insights(state, d).out[0], recent = vals(state, "txns").sort((a, b) => a.date === b.date ? b.created - a.created : a.date < b.date ? 1 : -1).slice(0, 6);
+  const due = pending(state, addDays(d, 7)).slice(0, 4), fav = favourites(state, d, 3), ins = insights(state, d).out[0], recent = vals(state, "txns").sort((a, b) => byWhen(b, a)).slice(0, 6);
   const wait = vals(state, "impulses").filter((i) => i.status === "waiting" && i.ready <= Date.now())[0], g = mainGoal(state, d), card = accs((a) => a.type === "card" && a.limit > 0).map((a) => ({ a, owed: -balances(state, d)[a.id] })).filter((x) => x.owed > 0)[0];
   document.documentElement.dataset.health = p.health;
   const last = addMonths(ym, -1), hasLast = +d.slice(8) <= 7 && vals(state, "txns").some((t) => t.type === "expense" && monthOf(t.date) === last);
@@ -162,7 +162,7 @@ ACT.aifriend = async (el) => {
   delete SAID.unsure[t.id];
   await save([...fr, { t: "txns", id: t.id, v }], `${who} owes you ${f(t.amount)}`, { sound: "saved", undo: false });
 };
-ACT.aihold = async (el) => { const h = SAID.hold[+el.dataset.i], x = rec("txns", h.t); SAID = { ...SAID, text: "", hold: [], logged: true, ids: [x.id], unsure: { [x.id]: { list: h.list } } }; SAID.back = await save([x], "", { sound: "saved", after: () => landed(h.t, { x: innerWidth / 2, y: innerHeight / 2 }) }); draw(); };
+ACT.aihold = async (el) => { const h = SAID.hold[+el.dataset.i], x = rec("txns", stampNow(h.t)); SAID = { ...SAID, text: "", hold: [], logged: true, ids: [x.id], unsure: { [x.id]: { list: h.list } } }; SAID.back = await save([x], "", { sound: "saved", after: () => landed(h.t, { x: innerWidth / 2, y: innerHeight / 2 }) }); draw(); };
 
 FORM.quick = async () => {
   const box = $("#q"), q = box.value.trim().slice(0, 1000);
@@ -179,7 +179,7 @@ FORM.quick = async () => {
     return save([rec("budgets", { ...old || { cat: cmd.budget, from: ym }, amount: cmd.v, zero: cmd.v === 0 })], `${catName(cmd.budget)} budget: ${f(cmd.v)} a month`, { sound: "saved" });
   }
   if (isAsking(q)) { done(); return say({ q, ...answer(state, q, d) }); }
-  const r = understand(state, q, d);
+  const r = understand(state, q, d, nowTime());
   if (r.bad) return say({ q, text: r.bad });
   if (!r.items.length && !r.quiet.length) {
     const a = answer(state, q, d);
@@ -195,7 +195,7 @@ FORM.quick = async () => {
     if (i.bill) return ops.push(rec("recur", { ...i.bill, start: d }));
     const bad = checkTxn(i.t, withOps(ops));
     if (bad) { r.misses.push(i.t.note || bad); return; }
-    const x = rec("txns", { ...i.t, created: now + n });
+    const x = rec("txns", { ...stampNow(i.t), created: now + n });
     ops.push(x);
     ids.push(x.id);
     if (!i.sure && i.list) unsure[x.id] = { list: i.list, who: i.who };
@@ -205,7 +205,7 @@ FORM.quick = async () => {
   const one = ids.length === 1 && go.length === 1 && !Object.keys(unsure).length && !hold.length && !r.misses.length, t = go.find((i) => i.t)?.t;
   if (one) {
     SAID = null;
-    const info = go[0].kind === "lend" ? `Given to ${t.person}` : go[0].kind === "back" ? `From ${t.person}` : t.parts ? `${catName(t.parts[0].cat)}, ${accName(t.account)}${t.label ? `, ${t.label}` : ""}${t.date === d ? "" : `, ${dayName(t.date).toLowerCase()}`}` : `${accName(t.account)} to ${accName(t.to)}`;
+    const info = go[0].kind === "lend" ? `Given to ${t.person}` : go[0].kind === "back" ? `From ${t.person}` : t.parts ? `${catName(t.parts[0].cat)}, ${accName(t.account)}${t.label ? `, ${t.label}` : ""}${t.date === d ? "" : `, ${dayName(t.date).toLowerCase()}`}${t.time ? `, ${niceTime(t.time)}` : ""}` : `${accName(t.account)} to ${accName(t.to)}`;
     await keep(save(ops, `${f(t.amount)} saved`, { sound: "saved", act: { a: "edit", id: ids[0], text: "Edit" }, after: () => landed(t, from), info }));
     if (HOVER.matches) $("#q")?.focus();
     return;
@@ -217,13 +217,14 @@ FORM.quick = async () => {
   say({ q, logged: true, ids, unsure, hold, misses: r.misses, back, text: [ids.length > 1 ? `Logged ${ids.length}.${spent ? ` ${f(spent)} spent.` : ""}` : ids.length ? "Logged." : "", ...bills].filter(Boolean).join(" ") });
   undoOps = back;
 };
+const stampNow = (t) => t.time || t.date !== today() ? t : { ...t, time: nowTime() };      // no time said: today's entries get the time they were logged
 const landed = (t, from) => { Orb.splash(); if (t.type === "expense") fly(from, t.parts[0].cat); };
 const withOps = (ops) => { const N = { ...state }; for (const o of ops) N[o.t] = { ...N[o.t], [o.id]: o.v }; return N; };
 function needFriends() {
   return friendAcc() ? [] : [rec("accounts", { id: "friends", name: "Friends", type: "friends", opening: 0, rank: 8 })];
 }
 ACT.again = async (el) => {
-  const o = state.txns[el.dataset.id], b = el.getBoundingClientRect(), t = { type: "expense", date: today(), amount: o.amount, account: o.account, note: o.note, tags: o.tags || [], parts: o.parts, label: o.label };
+  const o = state.txns[el.dataset.id], b = el.getBoundingClientRect(), t = { type: "expense", date: today(), time: nowTime(), amount: o.amount, account: o.account, note: o.note, tags: o.tags || [], parts: o.parts, label: o.label };
   const x = rec("txns", t);
   await save([x], `${f(t.amount)} ${t.note} saved`, { sound: "saved", act: { a: "edit", id: x.id, text: "Edit" }, after: () => landed(t, { x: b.x + b.width / 2, y: b.y }) });
 };

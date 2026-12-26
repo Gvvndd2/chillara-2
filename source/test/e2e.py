@@ -74,6 +74,11 @@ async def main_flow(b,w,h,touch,calm=False):
     await a.click('.fold [data-a=add]'); eq(tag+' name filled in',await p.input_value('#i-person'),'Rahul'); await p.click('#sheet [data-a=close]')
     await a.click('[data-a=pal]'); await p.wait_for_timeout(350); yes(tag+' friend closes',not await p.locator('.fold').is_visible()); await a.click('[data-a=pal]')
     await a.click('[data-a=settle]'); await a.click('#sheet .foot .main'); x=await a.t('#app'); yes(tag+' settled','Everyone is square' in x); yes(tag+' settled history kept','paid you back' in x and 'You gave' in x and 'all square' in x,x)
+    # time
+    await a.quick('chai 11 at 5:30 pm'); await a.go('entries'); x=await a.t('#results'); yes(tag+' typed time shows','5:30 pm' in x,x[:200])
+    await a.click('.nav .add'); t0=await p.input_value('#i-time'); yes(tag+' time filled in',re.fullmatch('18:[0-9][0-9]',t0),t0); await p.fill('#i-amount','13'); await p.fill('#i-note','Timed'); await p.fill('#i-time','23:50'); await a.click('#sheet .foot .main'); yes(tag+' future time refused','not come yet' in await a.t('#sheet .err')); await p.fill('#i-time','09:05'); await a.click('#sheet .foot .main'); x=await a.t('#results'); yes(tag+' chosen time shows','9:05 am' in x)
+    await a.click('.nav .add'); await a.click('#sheet label:has([name=day][value="1"])'); eq(tag+' yesterday has no time until set',await p.input_value('#i-time'),''); await p.click('#sheet [data-a=close]')
+    await a.click('#results .row:has-text("Timed")'); eq(tag+' edit keeps time',await p.input_value('#i-time'),'09:05'); await p.fill('#i-time',''); await a.click('#sheet .foot .main'); yes(tag+' time can be removed','9:05 am' not in await a.t('#results'))
     # calendar, no-spend day
     await a.go('insights-calendar'); await a.click('[data-a=day][data-id="2026-12-20"]'); await a.click('#app [data-a=quiet]'); yes(tag+' no-spend','A no-spend day' in await a.t('#app .two-up'))
     # what if
@@ -91,7 +96,7 @@ async def main_flow(b,w,h,touch,calm=False):
     # privacy
     await a.click('[data-a=priv]'); yes(tag+' amounts blurred','blur' in await p.evaluate("getComputedStyle(document.querySelector('.orb .m')).filter")); await p.reload(); await p.wait_for_selector('.keys'); yes(tag+' privacy remembered',await p.evaluate("'priv' in document.documentElement.dataset")); await a.click('[data-a=priv]')
     # new month
-    await p.clock.fast_forward(6*86400*1000); await p.wait_for_timeout(200); yes(tag+' new month',(await a.t('.top h1')).startswith('January') and 'recap is ready' in await a.t('.home')); yes(tag+' month starts at zero','Spent this month ₹0' in await a.t('.keys'),await a.t('.keys'))
+    await p.clock.fast_forward(6*86400*1000); await p.wait_for_timeout(1200); yes(tag+' new month',(await a.t('.top h1')).startswith('January') and 'recap is ready' in await a.t('.home')); yes(tag+' month starts at zero','Spent this month ₹0' in await a.t('.keys'),await a.t('.keys'))
     eq(tag+' errors',errs,[]); await c.close()
 
 async def settings(b):

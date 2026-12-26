@@ -37,11 +37,11 @@ var guard = (s) => /^[=+\-@\t]/.test(s) || /^'/.test(s) ? "'" + s : s;
 var unguard = (s) => /^'[=+\-@\t']/.test(s) ? s.slice(1) : s;
 var cell = (s) => /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 var writeCSV = (rows) => "\uFEFF" + rows.map((r) => r.map((x) => cell(String(x ?? ""))).join(",")).join("\r\n") + "\r\n";
-var HEAD = ["Date", "Type", "Amount", "Account", "To account", "Category", "Note", "Person", "Tags", "Need or want", "ID"];
+var HEAD = ["Date", "Time", "Type", "Amount", "Account", "To account", "Category", "Note", "Person", "Tags", "Need or want", "ID"];
 function exportCSV(S, list = vals(S, "txns")) {
   const c = cfg(S), rows = [HEAD];
-  for (const t of [...list].sort((a, b) => a.date === b.date ? a.created - b.created : a.date < b.date ? -1 : 1)) {
-    const line = (amt, cat) => rows.push([t.date, t.type, plain(amt, c.dec), guard(S.accounts[t.account]?.name || ""), guard(S.accounts[t.to]?.name || ""), guard(cat), guard(t.note || ""), guard(t.person || ""), guard((t.tags || []).join(" ")), t.label || "", t.id]);
+  for (const t of [...list].sort(byWhen)) {
+    const line = (amt, cat) => rows.push([t.date, t.time || "", t.type, plain(amt, c.dec), guard(S.accounts[t.account]?.name || ""), guard(S.accounts[t.to]?.name || ""), guard(cat), guard(t.note || ""), guard(t.person || ""), guard((t.tags || []).join(" ")), t.label || "", t.id]);
     if (t.type === "transfer") line(t.amount, "");
     else for (const p of t.parts) line(p.amount, S.cats[p.cat]?.name || "");
   }
@@ -49,6 +49,7 @@ function exportCSV(S, list = vals(S, "txns")) {
 }
 var NAMES = {
   date: ["date", "txn date", "transaction date", "value date", "day"],
+  time: ["time", "txn time", "transaction time"],
   type: ["type", "income/expense", "kind", "dr/cr", "cr/dr"],
   amount: ["amount", "inr", "value", "transaction amount"],
   debit: ["debit", "withdrawal", "withdrawals", "paid out", "debit amount", "withdrawal amt."],
@@ -88,6 +89,12 @@ function parseDate(s, order = "dmy") {
   if (String(y).length === 2) y = "20" + y;
   const r = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   return isDate(r) ? r : null;
+}
+function parseClock(s) {
+  const x = /(?:^|[ T,])(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?(?:\.\d+)?\s*([ap])?\.?m?/i.exec(s);
+  if (!x) return "";
+  const h = x[3] ? +x[1] % 12 + (/p/i.test(x[3]) ? 12 : 0) : +x[1], r = `${String(h).padStart(2, "0")}:${x[2]}`;
+  return isTime(r) ? r : "";
 }
 function guessOrder(col) {
   let dmy = 0, mdy = 0;
@@ -159,9 +166,10 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
       amt = Math.abs(amt);
     }
     if (!amt) return bad("The amount is zero");
+    const own = parseClock(get(r, "time")), inDate = parseClock(get(r, "date").replace(/^\S+(?=[ T])/, "").replace(/^T/, " ")), time = own || (inDate === "00:00" ? "" : inDate);      // midnight in a date column means no time was kept
     const id = get(r, "id"), aName = get(r, "account");
     if (type === "transfer" && !get(r, "to") && !get(r, "cat")) return bad("The transfer has no destination account");
-    const g = { line, id, date, type, amt, aName, toName: get(r, "to") || get(r, "cat"), cat: get(r, "cat"), note: get(r, "note"), person: get(r, "person"), tags: get(r, "tags").split(/[\s,]+/).filter(Boolean), label: norm(get(r, "label")) };
+    const g = { line, id, date, time, type, amt, aName, toName: get(r, "to") || get(r, "cat"), cat: get(r, "cat"), note: get(r, "note"), person: get(r, "person"), tags: get(r, "tags").split(/[\s,]+/).filter(Boolean), label: norm(get(r, "label")) };
     if (id && byId[id] && type !== "transfer") byId[id].parts.push([g.cat, amt]);
     else {
       g.parts = [[g.cat, amt]];
@@ -174,7 +182,7 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
       res.dups++;
       continue;
     }
-    const t = { id: g.id && !S.tomb["txns:" + g.id] ? g.id : mkId(), type: g.type, date: g.date, amount: g.parts.reduce((s, p) => s + p[1], 0), note: g.note, tags: g.tags, created: now, u: now };
+    const t = { id: g.id && !S.tomb["txns:" + g.id] ? g.id : mkId(), type: g.type, date: g.date, ...(g.time ? { time: g.time } : {}), amount: g.parts.reduce((s, p) => s + p[1], 0), note: g.note, tags: g.tags, created: now, u: now };
     const accName2 = g.aName || S.accounts[account]?.name || "", key = [t.date, t.type, t.amount, norm(accName2), g.type === "transfer" ? norm(g.toName) : "", norm(t.note)].join("|");
     used[key] = (used[key] || 0) + 1;
     if (used[key] <= (seen[key] || 0)) {
@@ -205,7 +213,7 @@ var tidy = (s) => String(s || "").replace(/[\s"]+/g, " ").trim();
 var stamp = (t) => [t.type, t.date, t.amount, t.account, t.to || "", t.note || "", (t.parts || []).map((p) => p.cat + p.amount).join("+")].join("|");
 function mmPlan(S, ym) {
   const [a, z] = monthRange(ym), done = S.exports["mm:" + ym]?.ids || {};
-  const all = vals(S, "txns").filter((t) => t.date >= a && t.date <= z).sort((x, y) => x.date === y.date ? x.created - y.created : x.date < y.date ? -1 : 1);
+  const all = vals(S, "txns").filter((t) => t.date >= a && t.date <= z).sort(byWhen);
   return { all, fresh: all.filter((t) => !done[t.id]), changed: all.filter((t) => done[t.id] && done[t.id] !== stamp(t)), gone: Object.keys(done).filter((id) => !all.some((t) => t.id === id)).length, last: S.exports["mm:" + ym]?.at };
 }
 function mmFile(S, list, kind = "android") {

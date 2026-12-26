@@ -82,10 +82,22 @@ var spendable = (S, asOf) => {
   return vals(S, "accounts").filter(isSpendable).reduce((s, a) => s + b[a.id], 0);
 };
 var netWorth = (S, asOf) => Object.values(balances(S, asOf)).reduce((s, v) => s + v, 0);
+// Times are "HH:MM" on a 24-hour clock and are optional. Older entries have none.
+var isTime = (x) => /^([01]\d|2[0-3]):[0-5]\d$/.test(x || "");
+var clockOf = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+var niceTime = (x) => `${+x.slice(0, 2) % 12 || 12}:${x.slice(3)} ${+x.slice(0, 2) < 12 ? "am" : "pm"}`;
+// Oldest first. Without a time, an entry made on its own day counts from when it was typed in.
+var whenIn = (t) => { if (t.time) return t.time; const c = new Date(t.created || 0); return localToday(c) === t.date ? clockOf(c) : ""; };
+function byWhen(a, b) {
+  if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+  const x = whenIn(a), y = whenIn(b);
+  return x === y ? (a.created || 0) - (b.created || 0) : x < y ? -1 : 1;
+}
 function checkTxn(t, S) {
   if (!["expense", "income", "refund", "transfer"].includes(t.type)) return "Choose what kind of entry this is.";
   if (!Number.isSafeInteger(t.amount) || t.amount <= 0) return "Enter an amount above zero.";
   if (!isDate(t.date)) return "Pick a valid date.";
+  if (t.time && !isTime(t.time)) return "Pick a valid time.";
   if (!S.accounts[t.account]) return "Choose an account.";
   if (t.type === "transfer") {
     if (!S.accounts[t.to]) return "Choose where the money went.";
@@ -238,7 +250,7 @@ function friendBook(S) {
     (o[k] ||= { key: k, person: p, balance: 0, since: "", last: "", from: 0, got: 0, items: [] }).items.push({ t, v, after: 0 });
   }
   return Object.values(o).map((x) => {
-    x.items.sort((a, b) => a.t.date === b.t.date ? a.t.created - b.t.created : a.t.date < b.t.date ? -1 : 1);
+    x.items.sort((a, b) => byWhen(a.t, b.t));
     for (const i of x.items) {
       const was = x.balance;
       i.was = was;

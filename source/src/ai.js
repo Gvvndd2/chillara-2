@@ -136,7 +136,11 @@ function markDates(s, today) {
   const put = (d) => { if (!isDate(d)) { bad = "That date does not exist."; return " "; } if (d > today) { bad = "That date is in the future. Add it under Plan, Bills."; return " "; } return ` @${d.replace(/-/g, "")} `; };   // written without dashes here, so a later rule cannot read it as another date
   const past = (mo, day, y) => { const Y = y ? +(String(y).length === 2 ? "20" + y : y) : +today.slice(0, 4), d = `${Y}-${pad(mo)}-${pad(day)}`; return put(!y && isDate(d) && d > addDays(today, 45) ? `${Y - 1}${d.slice(4)}` : d); };   // "25 dec" said on 20 dec is a future date, said in January it was last month
   const R = (re, fn) => { s = s.replace(new RegExp(re, "gi"), (...a) => fn(...a)); };
-  R("\\b(?:at )?\\d{1,2}(?:[:.]\\d{2})? ?(?:am|pm)\\b|\\bat \\d{1,2}:\\d{2}\\b", () => " ");
+  R("(?:\\b(?:at|around|about|by) )?\\b(?:\\d{1,2}(?:[:.]\\d{2})? ?(?:am|pm)|\\d{1,2}:\\d{2})\\b", (x) => {                                                       // a time becomes @t1730, with a q when nobody said am or pm
+    const [, h, mi, ap] = x.match(/(\d{1,2})(?:[:.](\d{2}))? ?(am|pm)?/i), H = ap ? +h % 12 + (/p/i.test(ap) ? 12 : 0) : +h;
+    if (+h > (ap ? 12 : 23) || ap && !+h || +(mi || 0) > 59) { bad = "That time does not exist."; return " "; }
+    return ` @t${pad(H)}${mi || "00"}${!ap && +h > 0 && +h < 13 ? "q" : ""} `;
+  });
   R("\\b(?:the )?day before (?:yesterday|yday)\\b", () => put(addDays(today, -2)));
   R("\\b(?:yesterday|ystd|yday|yesterdy|yesterda|yest|innale|last night)\\b(?:'s)?(?: (?:morning|evening|night|afternoon))?", () => put(addDays(today, -1)));
   R("\\bkal\\b", () => put(addDays(today, -1)));
@@ -182,7 +186,7 @@ function methods(S) {
 }
 const cap1 = (x) => x[0].toUpperCase() + x.slice(1);
 
-function understand(S, text, today) {
+function understand(S, text, today, now) {
   const W = learn(S), M = methods(S), out = { items: [], misses: [], quiet: [], bad: null };
   const caps = new Set((text.match(/(?<=\S\s+)\p{Lu}\p{Ll}+/gu) || []).map((x) => x.toLowerCase()));
   const { s: marked, bad } = markDates(tidyText(text), today);
@@ -194,7 +198,7 @@ function understand(S, text, today) {
   for (let i = 0; i < bits.length; i += 2) { const t = bits[i].replace(/ +/g, " ").trim(), sep = i ? bits[i - 1].toLowerCase() : ""; if (t) raw.push({ t: ` ${t} `, sep: /^(and|&|aur|plus|\+)$/.test(sep) ? "and" : sep ? "," : "" }); }
   const clauses = raw.map((c) => mark(c, M));
   // 2. clauses without an amount describe a neighbour, set the scene for everyone, or are missing their price
-  const all = { date: null, acc: null }, list = [];
+  const all = { date: null, acc: null, time: null }, list = [];
   for (let i = 0; i < clauses.length; i++) {
     const c = clauses[i];
     if (c.nums) { list.push(c); continue; }
@@ -202,12 +206,13 @@ function understand(S, text, today) {
     if (!w.length) {
       if (c.date) i === 0 ? c.first = true : all.date = c.date;
       if (c.acc) all.acc = c.acc;
+      if (c.time) list.length ? list.at(-1).time ||= c.time : all.time = c.time;
       if (c.first) all.lead = c.date;
       continue;
     }
     const prev = list.at(-1), next = clauses[i + 1], isItem = w.some((x) => known(W, x.toLowerCase())), names = prev && /\b(split|shared?|divided|with)\b/i.test(prev.t) && w.length === 1 && !isItem;
-    if (names || prev && c.sep === "and" && !next?.nums || prev && c.sep === "and" && /^ ?(?:\S+ )?[¤\d]/.test(prev.t.trim()) && next?.sep !== "and") Object.assign(prev, { t: prev.t.trimEnd() + " and" + c.t, date: prev.date || c.date, acc: prev.acc || c.acc });
-    else if (next && (next.sep === "and" || !isItem || i === 0)) { next.t = c.t.trimEnd() + (next.sep === "and" ? " and" : "") + next.t; next.date ||= c.date; next.acc ||= c.acc; next.sep = c.sep; next.nums = count(next.t); }
+    if (names || prev && c.sep === "and" && !next?.nums || prev && c.sep === "and" && /^ ?(?:\S+ )?[¤\d]/.test(prev.t.trim()) && next?.sep !== "and") Object.assign(prev, { t: prev.t.trimEnd() + " and" + c.t, date: prev.date || c.date, acc: prev.acc || c.acc, time: prev.time || c.time });
+    else if (next && (next.sep === "and" || !isItem || i === 0)) { next.t = c.t.trimEnd() + (next.sep === "and" ? " and" : "") + next.t; next.date ||= c.date; next.acc ||= c.acc; next.time ||= c.time; next.sep = c.sep; next.nums = count(next.t); }
     else if (prev && !isItem) prev.t = prev.t.trimEnd() + c.t;
     else out.misses.push(clean(c.t));
   }
@@ -224,9 +229,14 @@ function understand(S, text, today) {
     if (!item) { out.misses.push(clean(p.t)); continue; }
     item.date = p.date || all.date || day || today;
     if (item.t) item.t.date = item.date;
+    const tm = item.t && (p.time || all.time);
+    if (tm) {
+      item.t.time = settleTime(tm, /morning|evening|night|dinner|breakfast|afternoon/i.test(p.t) ? p.t : pieces.length > 1 ? "" : text, item.date, today, now);
+      if (now && item.date === today && item.t.time > now) { out.bad = `${niceTime(item.t.time)} has not come yet today. Check am and pm, or add "yesterday".`; return out; }
+    }
     if (!p.acc && all.acc && item.t && ["expense", "refund"].includes(item.t.type) && isSpendable(S.accounts[item.t.account])) item.t.account = all.acc;
     out.items.push(item);
-    for (const x of item.more || []) out.items.push({ kind: "lend", sure: true, date: item.date, t: { ...x, date: item.date, account: item.t.account } });
+    for (const x of item.more || []) out.items.push({ kind: "lend", sure: true, date: item.date, t: { ...x, date: item.date, ...(item.t.time ? { time: item.t.time } : {}), account: item.t.account } });
   }
   return out;
 }
@@ -234,14 +244,24 @@ const count = (t) => (t.match(/(?<=\s)¤?\d+(?:\.\d+)?(?=\s)/g) || []).length;
 const clean = (t) => t.replace(/[@%]\S+|¤/g, " ").replace(/ +/g, " ").trim();
 // Notes the day and the payment method, and takes them out of the words.
 function mark(c, M) {
-  let t = c.t, acc = null, date = null;
+  let t = c.t, acc = null, date = null, time = null;
+  t = t.replace(/ @t(\d{4}q?)(?= )/g, (_, x) => { time = x; return " "; });
   t = t.replace(/ @(\d{4}-\d{2}-\d{2})(?= )/g, (_, d) => { date = d; return " "; });
   if (!/\b(card|cc)\b.{0,12}\b(bill|due|dues|payment|repay|balance)\b|\b(paid off|recharged?|repaid|refilled|cleared?) (?:the |my )?(?:credit ?)?card\b|\bwithdr[ae]w|\batm\b|\bdeposit/i.test(t))
     for (const [n, id] of M.out) {
       const re = new RegExp(` (?:paid )?(?:by |from |via |in |with |using |on |through |thru )?(?:my |the )?${/card/i.test(n) ? "(?<!\\b(?:id|visiting|greeting|gift|sim|memory|birthday|sd|metro|bus|library|report) )" : ""}${esc4re(n)}(?: transfer| payment)?(?= )`, "i");
       if (re.test(t)) { t = t.replace(re, " "); acc = id; break; }
     }
-  return { ...c, t: t.replace(/ +/g, " "), acc, date, nums: count(t) };
+  return { ...c, t: t.replace(/ +/g, " "), acc, date, time, nums: count(t) };
+}
+// "5:30" with no am or pm: the words decide, then the latest one that has already happened today.
+function settleTime(x, words, date, today, now) {
+  const h = +x.slice(0, 2), mi = x.slice(2, 4), am = `${pad(h % 12)}:${mi}`, pm = `${pad(h % 12 + 12)}:${mi}`;
+  if (x[4] !== "q") return `${x.slice(0, 2)}:${mi}`;
+  if (/\b(morning|breakfast|bfast|brkfst)\b/i.test(words)) return am;
+  if (/\b(evening|night|dinner|tonight|supper|afternoon)\b/i.test(words)) return pm;
+  if (date === today && now) return pm <= now ? pm : am <= now ? am : pm;
+  return h > 6 && h < 12 ? am : pm;
 }
 function slice(c) {
   const w = c.t.trim().split(" "), isNum = (x) => /^¤?\d+(?:\.\d+)?$/.test(x), money = w.filter((x) => x[0] === "¤").length;
@@ -402,7 +422,7 @@ function answer(S, text, today) {
     return out(say.join(" "), v > P.todayLeft ? { act: { a: "waitfor", text: "Put it on the wait list", v, name: item ? cap1(item) : "Something I want" } } : {});
   }
   if (has(/\b(next|when|until|till|days?)\b/) && has(/\b(money|income|salary|allowance|paid)\b/) && has(/\b(comes?|coming|arrives?|get|next|expected)\b/) && !has(/\b(run out|last)\b/)) return out(P.assumed ? "I don't know when your next money comes. Add it under Plan, Bills, as income." : `${niceDate(P.next)}, in ${plural2(diffDays(today, P.next), "day")}.`);
-  if (has(/\b(last|latest|recent)\b.*\b(entries|entry|purchases?|expenses|transactions?)\b/)) { const n = Math.min(10, +(s.match(/\b(\d+)\b/)?.[1] || 5)), l = [...txns].sort((a, b) => a.date === b.date ? b.created - a.created : a.date < b.date ? 1 : -1).slice(0, n); return out(`Your last ${l.length}.`, { ids: l.map((t) => t.id) }); }
+  if (has(/\b(last|latest|recent)\b.*\b(entries|entry|purchases?|expenses|transactions?)\b/)) { const n = Math.min(10, +(s.match(/\b(\d+)\b/)?.[1] || 5)), l = [...txns].sort((a, b) => byWhen(b, a)).slice(0, n); return out(`Your last ${l.length}.`, { ids: l.map((t) => t.id) }); }
   if (has(/\bno[- ]spend\b/)) { const spentOn = new Set(ex.map((t) => t.date)), n = Object.keys(S.checkins).filter((d) => d >= p.a && d <= p.z && !spentOn.has(d)).length; return out(`${plural2(n, "no-spend day")} ${p.n}.`); }
   const bill = has(/\b(paid|pay)\b/) && vals(S, "recur").find((r) => r.type === "expense" && words(r.name).some((w) => w.length > 3 && words(s).includes(w)));
   if (bill) { const l = txns.filter((t) => t.recur === bill.id).sort((a, b) => a.date < b.date ? 1 : -1)[0], due = pending({ ...S, recur: { [bill.id]: bill } }, addDays(today, 40))[0]; return out(`${l ? `${bill.name} was last paid on ${niceDate(l.date)}.` : `${bill.name} has not been paid yet.`}${due ? ` ${f(bill.amount)} is ${due.date < today ? "overdue since" : "due on"} ${niceDate(due.date)}.` : ""}`); }
