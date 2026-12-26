@@ -54,7 +54,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .nav button[aria-current]{color:var(--act);font-weight:640}.nav button[aria-current] svg{stroke-width:2.3}
 .nav .add{background:var(--ac);color:var(--on);width:60px;height:60px;border-radius:50%;justify-self:center;margin-top:-22px;box-shadow:0 8px 22px oklch(from var(--ac) l c h/.4)}.nav .add svg{width:28px;height:28px;stroke-width:2.4}.nav .add em,.nav .brand,.nav kbd{display:none}.nav em{font-style:normal}
 .panel{background:var(--card);border-radius:22px;padding:18px;transition:transform .2s ease-out,background var(--t)}
-.panel>header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;min-height:32px}.panel>header .link{min-height:32px}
+.panel>header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;min-height:32px}.panel>header .link{min-width:44px;margin-block:-6px;text-align:end}
 .stack,.two-up{display:grid;gap:14px;align-content:start}@media(hover:none){.desk{display:none}}
 .note{border-radius:16px;padding:12px 14px;background:var(--sunk)}.note.warn{background:var(--warnw)}.note.bad{background:var(--badw)}
 .demo{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--warnw);border-radius:16px;padding:6px 6px 6px 14px;margin:6px 0 10px;font-weight:560}
@@ -62,7 +62,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .orbp{display:grid;justify-items:center;gap:10px;padding-top:2px}
 .orb{position:relative;width:min(262px,68vw,38dvh);aspect-ratio:1;border-radius:50%;display:block;color:var(--ink)}.orb canvas{position:absolute;inset:0;width:100%;height:100%}
 .orb .face{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:1px;padding:0 13%;text-align:center}
-.orb .face span{font-size:15px;line-height:1.2}.orb .face strong{font-size:var(--fs,46px);line-height:1.08;font-weight:700;font-stretch:118%;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.orb .face span{font-size:15px;line-height:1.2}.orb{container-type:inline-size}.orb .face strong{font-size:calc(var(--fs,46)*1px);font-size:min(calc(var(--fs,46)*1px),calc(var(--fs,46)*100cqw/262));line-height:1.08;font-weight:700;font-stretch:118%;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .orb .dry{clip-path:inset(0 0 calc(100% - var(--cut,100%)) 0)}.orb .wet{clip-path:inset(var(--cut,100%) 0 0 0);color:#fff}.orb[data-on=dark] .wet{color:oklch(.2 .03 var(--h))}
 .keys{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:20px;background:var(--card);overflow:hidden}
 .keys>*{padding:10px 14px;text-align:start;display:grid;align-content:start;border-top:1px solid var(--line)}.keys>*:nth-child(-n+2){border-top:0}.keys>*:nth-child(even){border-left:1px solid var(--line)}
@@ -112,9 +112,9 @@ input[type=range]{appearance:none;width:100%;height:44px;background:none;margin:
 .err{color:var(--bad);font-weight:600}
 /* sheet */
 dialog{border:0;padding:0;color:inherit;background:none;max-width:none;max-height:none}dialog::backdrop{background:oklch(.12 .03 var(--h)/.6)}@media(hover:hover){dialog::backdrop{background:oklch(.12 .03 var(--h)/.5);backdrop-filter:blur(3px)}}
-#sheet{background:var(--card);width:100%;margin:auto 0 0;border-radius:28px 28px 0 0;max-height:min(94dvh,900px);overflow-y:auto;overscroll-behavior:contain;box-shadow:var(--shadow)}
+#sheet{background:var(--card);width:100%;margin:auto 0 0;border-radius:28px 28px 0 0;max-height:min(94dvh,900px,100dvh - env(safe-area-inset-top) - 8px);overflow-y:auto;overscroll-behavior:contain;box-shadow:var(--shadow)}
 #sheet>header{position:sticky;top:0;z-index:3;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:12px 10px 4px 20px}#sheet>header h2{font-size:20px}
-#sheet .body{padding:6px 20px calc(env(safe-area-inset-bottom) + 20px)}#sheet form{display:grid;gap:16px}#sheet .foot{position:sticky;bottom:0;background:linear-gradient(transparent,var(--card) 14px);padding:16px 0 4px;margin-bottom:-8px;z-index:2}#sheet .foot .main{flex:1}
+#sheet :is(input,select,textarea){scroll-margin-block:64px 96px}#sheet .body{padding:6px 20px calc(env(safe-area-inset-bottom) + 20px)}#sheet form{display:grid;gap:16px}#sheet .foot{position:sticky;bottom:0;background:linear-gradient(transparent,var(--card) 14px);padding:16px 0 calc(env(safe-area-inset-bottom) + 4px);margin-bottom:calc(-8px - env(safe-area-inset-bottom));z-index:2}#sheet .foot .main{flex:1}
 .amount{display:flex;align-items:baseline;gap:6px;font-size:48px;font-weight:700;font-stretch:118%;letter-spacing:-.03em;line-height:1.1;border-bottom:2px solid var(--line);padding-bottom:6px}.amount:focus-within{border-color:var(--ac)}.amount input{flex:1;font:inherit!important;font-size:inherit!important;letter-spacing:inherit;outline:0;min-height:56px!important;border-radius:0!important}
 .pickc{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:12px 2px;padding:4px 0}.pickc label{position:relative;display:grid;justify-items:center;gap:7px;font-size:13px;text-align:center;line-height:1.15;cursor:pointer;padding:4px 0}.pickc input{z-index:1;position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}.pickc .coin{transition:transform .28s var(--spring),background var(--t)}.pickc input:checked~.coin{background:var(--ac);color:var(--on);transform:scale(1.08)}.pickc input:checked~em{font-weight:660}.pickc em{font-style:normal}.pickc input:focus-visible~.coin{outline:3px solid var(--act);outline-offset:6px}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--act);list-style:none}details summary::-webkit-details-marker{display:none}
@@ -157,11 +157,11 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 .nav .brand{display:flex;gap:10px;align-items:center;font-size:21px;font-weight:720;font-stretch:120%;letter-spacing:-.03em;padding:4px 10px 18px}.nav .brand svg{width:30px;height:30px}
 .nav button{grid-template-columns:22px 1fr auto;justify-items:start;gap:12px;padding:0 12px;min-height:48px;font-size:16px}.nav button[aria-current]{background:var(--wash)}.nav button:hover:not(.add,[aria-current]){background:var(--sunk)}.nav kbd{display:block;font-size:13px;padding:1px 8px;color:var(--dim)}
 .nav .add{order:-1;width:100%;height:52px;min-height:52px;border-radius:16px;margin:0 0 12px;font-weight:640;align-content:center;align-items:center;white-space:nowrap}.nav .add em{display:block}.nav .add svg{width:22px;height:22px}.nav .add kbd{background:#fff3;color:inherit}.nav .brand{order:-2}
-.home{display:grid;grid-template-columns:minmax(330px,400px) minmax(0,1fr);gap:14px 16px;align-items:start}.home .orbp{grid-row:span 2;gap:14px}.orb{width:min(330px,42dvh)}.orb .face strong{--fs:56px}
+.home{display:grid;grid-template-columns:minmax(330px,400px) minmax(0,1fr);gap:14px 16px;align-items:start}.home .orbp{grid-row:span 2;gap:14px}.orb{width:min(330px,42dvh)}
 .keys strong{font-size:25px}.tabs{margin-inline:-4px;padding-inline:4px}.favs{margin-inline:0;padding-inline:0;flex-wrap:wrap}#toast{inset:auto 0 28px 224px}}
 @media(min-width:1360px){.home{grid-template-columns:400px minmax(0,1fr) minmax(0,.95fr)}}
 @media(max-width:999px){.home{display:grid;gap:14px}}
-@media(max-width:359px){.keys strong{font-size:19px}.two{grid-template-columns:1fr}}
+@media(max-width:359px){.top h1{font-size:23px}.keys strong{font-size:19px}.two{grid-template-columns:1fr}}
 @media(max-height:700px) and (max-width:999px){.orb{width:min(218px,34dvh)}.keys>*{padding:7px 14px}}
 #toast:not(:popover-open){display:none}
 .said{width:100%;padding:12px 18px 16px;scroll-margin:70px 0 112px}.said>header{align-items:start;margin:0 -8px 4px 0;min-height:0}.said .q{color:var(--dim);padding-top:10px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.said .a{font-size:18px;line-height:1.45;font-weight:560}.said .rows{margin-top:6px}.said .btns{margin-top:14px}.said .note{margin-top:12px}.said .when{display:block;margin:-8px 0 8px 52px}.said .fix{padding:0 0 14px;display:grid;gap:8px}.said .fix .btn[aria-pressed=true]{background:var(--wash);color:var(--act)}
@@ -171,10 +171,15 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <body>
 <div class="glow" aria-hidden="true"></div>
 <nav class="nav" aria-label="Main" hidden></nav>
-<main class="app" id="app" tabindex="-1" style="outline:0"><p class="dim" style="padding:40px 0">Opening your money…</p></main>
+<main class="app" id="app" tabindex="-1" style="outline:0"><p class="dim" id="wait" style="padding:40px 0">Opening your money…</p></main>
+<noscript><p style="padding:0 16px">Chillara needs JavaScript. Your entries are still on this device.</p></noscript>
 <dialog id="sheet" aria-labelledby="sh"></dialog>
 <dialog id="recap" aria-label="Month recap"></dialog>
 <div id="toast" role="status" popover="manual"></div>
+<script>
+// In plain old JavaScript and on its own, so it still speaks when the app itself cannot start.
+setTimeout(function () { var w = document.getElementById("wait"); if (w) w.innerHTML = "Chillara could not start here. Your entries are still on this device, and nothing was deleted.<br><br>Update your browser, then open this page again."; }, 15000);
+</script>
 <script>
 {
 // ==================== core.js
@@ -202,10 +207,14 @@ var addMonths = (ym2, n) => {
 };
 var weekday = (d) => (toDay(d) + 4) % 7;
 var isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "") && fromDay(toDay(d)) === d;
+// A date somebody could mean. Half-typed years such as 0002 are real dates to a computer.
+var okDay = (d) => typeof d === "string" && isDate(d) && d >= "1970" && d < "2200";
 var localToday = (now = /* @__PURE__ */ new Date()) => `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 var weekStart = (d) => addDays(d, -((weekday(d) + 6) % 7));
 function parseMoney(text, dec = 2) {
-  let s = String(text ?? "").trim().replace(/[₹$€£¥\s]|rs\.?|inr/gi, "").replace(/,/g, "");
+  let s = String(text ?? "").trim().replace(/[₹$€£¥\s]|rs\.?|inr/gi, "");
+  // Commas may only group digits, as in 1,00,000 or 100,000. "12,50" means 12.50 to whoever typed it, and 1250 would be wrong by a hundred times.
+  if (s.includes(",")) { if (!/^[+-]?\d{1,3}(,\d{2,3})*,\d{3}(\.\d*)?[kl]?$/i.test(s)) return null; s = s.replace(/,/g, ""); }
   const m = /^([+-]?)(\d*)(?:\.(\d*))?(k|l)?$/i.exec(s);
   if (!m || !m[2] && !m[3]) return null;
   let int = m[2] || "0", frac = m[3] || "";
@@ -276,19 +285,42 @@ function byWhen(a, b) {
 function checkTxn(t, S) {
   if (!["expense", "income", "refund", "transfer"].includes(t.type)) return "Choose what kind of entry this is.";
   if (!Number.isSafeInteger(t.amount) || t.amount <= 0) return "Enter an amount above zero.";
-  if (!isDate(t.date)) return "Pick a valid date.";
+  if (!okDay(t.date)) return "Pick a valid date.";
   if (t.time && !isTime(t.time)) return "Pick a valid time.";
-  if (!S.accounts[t.account]) return "Choose an account.";
+  if (!Object.hasOwn(S.accounts, t.account)) return "Choose an account.";
   if (t.type === "transfer") {
-    if (!S.accounts[t.to]) return "Choose where the money went.";
+    if (!Object.hasOwn(S.accounts, t.to)) return "Choose where the money went.";
     if (t.to === t.account) return "The two accounts must be different.";
   } else {
-    if (!t.parts?.length || t.parts.some((p) => !S.cats[p.cat])) return "Choose a category.";
+    if (!t.parts?.length || t.parts.some((p) => !Object.hasOwn(S.cats, p.cat))) return "Choose a category.";
     if (t.parts.some((p) => !Number.isSafeInteger(p.amount) || p.amount <= 0)) return "Every part of the split needs an amount.";
     const sum = t.parts.reduce((s, p) => s + p.amount, 0);
     if (sum !== t.amount) return "The split must add up to the total.";
   }
   return null;
+}
+/* Is one stored record whole enough to draw and to add up? Storage can be damaged, and a backup file can be edited.
+   Returns the record, or a copy with harmless parts put right, or null when it cannot be used. */
+var isPaise = Number.isSafeInteger, isText = (x) => typeof x === "string" && x !== "", orNone = (x, ok) => x === undefined || x === null || x === "" || ok(x);
+var WHOLE = {
+  settings: () => true,
+  accounts: (r) => isText(r.name) && Object.hasOwn(ACC_TYPES, r.type) && orNone(r.opening, isPaise) && orNone(r.limit, isPaise),
+  cats: (r) => isText(r.name) && ["expense", "income"].includes(r.kind),
+  txns: (r) => ["expense", "income", "refund", "transfer"].includes(r.type) && isPaise(r.amount) && r.amount > 0 && okDay(r.date) && isText(r.account) && (r.type === "transfer" ? isText(r.to) : Array.isArray(r.parts) && r.parts.length > 0 && r.parts.every((p) => p && isText(p.cat) && isPaise(p.amount) && p.amount > 0) && r.parts.reduce((s, p) => s + p.amount, 0) === r.amount),
+  budgets: (r) => isText(r.cat) && /^\d{4}-(0[1-9]|1[0-2])$/.test(r.from) && orNone(r.amount, (v) => isPaise(v) && v >= 0),
+  recur: (r) => ["expense", "income", "transfer"].includes(r.type) && isText(r.name) && isPaise(r.amount) && r.amount > 0 && ["daily", "weekly", "monthly", "yearly"].includes(r.freq) && orNone(r.every, (v) => isPaise(v) && v > 0 && v < 1e4) && okDay(r.start) && orNone(r.end, okDay) && orNone(r.skipped, (l) => Array.isArray(l) && l.every(isText)) && isText(r.account) && isText(r.type === "transfer" ? r.to : r.cat),
+  goals: (r) => isText(r.name) && isPaise(r.target) && r.target > 0 && orNone(r.monthly, (v) => isPaise(v) && v >= 0) && orNone(r.opening, isPaise) && isText(r.account) && orNone(r.by, okDay),
+  impulses: (r) => isText(r.name) && isPaise(r.amount) && r.amount > 0 && ["waiting", "skipped", "bought"].includes(r.status) && Number.isFinite(r.ready),
+  reviews: (r) => okDay(r.id), checkins: (r) => okDay(r.id), exports: (r) => orNone(r.ids, (o) => typeof o === "object"), badges: () => true, tomb: (r) => r.id.includes(":")
+};
+var SOFT = { created: [Number.isFinite, 0], u: [Number.isFinite, 0], rank: [Number.isFinite, 99], decided: [Number.isFinite, 0], at: [Number.isFinite, 0], tags: [(l) => Array.isArray(l) && l.every((x) => typeof x === "string"), []], time: [(x) => isTime(x), undefined], label: [(x) => ["", "need", "want", "regret"].includes(x), undefined], gave: [(x) => ["maybe", "gone", "gift"].includes(x), undefined], ...Object.fromEntries(["note", "person", "icon", "mm", "action", "win", "of", "goal", "recur", "recurDate", "importKey"].map((k) => [k, [(x) => typeof x === "string", undefined]])) };
+var canFormat = (o) => { try { new Intl.NumberFormat(o.locale || "en-IN", { style: "currency", currency: o.code || "INR" }).format(1); return true; } catch { return false; } };
+var SETTINGS = { code: (x) => typeof x === "string" && canFormat({ code: x }), locale: (x) => typeof x === "string" && canFormat({ locale: x }), dec: (x) => [0, 2, 3].includes(x), cap: (x) => isPaise(x) && x >= 0, hourly: (x) => isPaise(x) && x >= 0, workHours: (x) => x > 0 && x <= 744, volume: (x) => x >= 0 && x <= 1, nextIncome: (x) => okDay(x) };
+function wholeRec(t, id, r) {
+  if (!r || typeof r !== "object" || Array.isArray(r) || r.id !== id || id === "__proto__" || !WHOLE[t](r)) return null;
+  let v = r;
+  for (const [k, [ok, good]] of Object.entries(t === "settings" ? Object.fromEntries(Object.entries(SETTINGS).map(([k, f]) => [k, [f]])) : SOFT)) if (r[k] !== undefined && r[k] !== null && !ok(r[k])) { v = { ...v }; if (good === undefined) delete v[k]; else v[k] = good; }
+  return v;
 }
 function eachSpend(S, from, to, fn) {
   for (const t of vals(S, "txns")) {
@@ -364,6 +396,22 @@ function pending(S, to, kinds) {
     for (const d of occurrences(r, r.start, to)) if (!h.has(r.id + "|" + d)) out.push({ r, date: d });
   }
   return out.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+}
+/* A bill whose dates change keeps what was already paid. A new date is not due again when its month was already paid or
+   skipped (for a bill that is not monthly: when the nearest old date was). If it now repeats differently, everything up
+   to the last date that was dealt with counts as done. */
+function alreadyDone(S, old, r, today) {
+  const h = handled(S), skip = new Set(old.skipped || []), before = occurrences({ ...old, skipped: [], end: undefined }, old.start, addDays(today, 800)), done = before.filter((d) => skip.has(d) || h.has(old.id + "|" + d)), last = done.at(-1);
+  if (!last) return [];
+  const fresh = occurrences({ ...r, skipped: [], end: undefined }, r.start, addDays(today, 400)).filter((d) => !h.has(old.id + "|" + d)), every = r.every || 1;
+  if (old.freq !== r.freq || (old.every || 1) !== every) return fresh.filter((d) => d <= last);
+  if (r.freq === "monthly" && every === 1) { const months = new Set(done.map(monthOf)); return fresh.filter((d) => months.has(monthOf(d))); }
+  const ok = new Set(done);
+  let i = 0;
+  return fresh.filter((d) => {
+    while (i + 1 < before.length && Math.abs(diffDays(before[i + 1], d)) <= Math.abs(diffDays(before[i], d))) i++;
+    return ok.has(before[i]);
+  });
 }
 function recurTxn(r, date, id, now, paidOn = date) {
   const t = { id, type: r.type, date: paidOn, amount: r.amount, account: r.account, note: r.name, tags: [], recur: r.id, recurDate: date, created: now, u: now };
@@ -501,7 +549,7 @@ function dailyAverage(S, today2) {
   const b = budgets(S, monthOf(today2)).filter((x) => !billCats.has(x.cat)).reduce((s, x) => s + x.amount, 0);
   return { sum: b, span: daysIn(monthOf(today2)), basis: b ? "your budgets, until there are 7 days of entries" : "no spending history yet" };
 }
-var words = (s) => (s || "").toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+var words = (s) => (s || "").toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}\u200c\u200d]*/gu) || [];      // \p{M}: vowel signs in Hindi, Telugu and Malayalam are part of the word
 function usual(S, type, field2) {
   const n = {};
   const list2 = vals(S, "txns").filter((t) => t.type === type).sort((a, b) => b.created - a.created).slice(0, 40);
@@ -987,7 +1035,7 @@ function markDates(s, today) {
 const UNIT = "ml|gm|gms|kg|kgs|ltr|litres?|gb|mb|km|kms|hrs?|hours?|mins?|minutes?|people|persons|pcs|pieces|plates?";
 function tidyText(text) {
   let s = " " + text.replace(/[“”"()]/g, " ").replace(/[’‘`]/g, "'").replace(/\s*\n+\s*/g, " ; ") + " ";
-  s = s.replace(/\d{1,3}(?:,\d{2,3})+(?![\d,]*\d)/g, (x) => x.replace(/,/g, ""));
+  s = s.replace(/\d{1,3}(?:,\d{2,3})*,\d{3}(?![\d,]*\d)/g, (x) => x.replace(/,/g, ""));
   s = s.replace(/(\d+(?:\.\d+)?)((?:\+\d+(?:\.\d+)?)+)/g, (x) => String(x.split("+").reduce((a, b) => a + Math.round(+b * 100), 0) / 100));
   s = s.replace(/(\d+(?:\.\d+)?) ?[x×*] ?(\d+)(?![\d.])/gi, (_, a, b) => ` ₹${Math.round(+a * +b * 100) / 100} `);
   s = s.replace(/([,;&])/g, " $1 ").replace(/\.(?=\s)/g, " . ").replace(/([!?])/g, " ").replace(/ +/g, " ");
@@ -1540,7 +1588,7 @@ var norm = (s) => (s || "").trim().toLowerCase().replace(/\s+/g, " ");
 var natural = (S, t) => [t.date, t.type, t.amount, norm(S.accounts[t.account]?.name), norm(S.accounts[t.to]?.name), norm(t.note)].join("|");
 function buildImport(S, rows, map, { order = "dmy", account, positive = "expense", mkId, now }) {
   const c = cfg(S), T = { ...S, accounts: { ...S.accounts }, cats: { ...S.cats } }, res = { add: [], dups: 0, errors: [], accounts: [], cats: [] };
-  const seen = {};
+  const seen = Object.create(null);
   for (const t of vals(S, "txns")) {
     const k = t.importKey || natural(S, t);
     seen[k] = (seen[k] || 0) + 1;
@@ -1549,7 +1597,8 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
   const acc = (name) => {
     const n = norm(name), hit = vals(T, "accounts").find((a2) => norm(a2.name) === n);
     if (hit) return hit.id;
-    const a = { id: mkId(), name: name.trim(), type: "bank", opening: 0, u: now, created: now };
+    // The names this app gives its own methods say what they are. Loans to friends must not come back as money in a bank.
+    const a = { id: mkId(), name: name.trim(), type: { friends: "friends", savings: "savings", investments: "invest", cash: "cash", "credit card": "card", loan: "loan" }[n] || "bank", opening: 0, u: now, created: now };
     T.accounts[a.id] = a;
     res.accounts.push(a);
     return a.id;
@@ -1562,7 +1611,7 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
     res.cats.push(x);
     return x.id;
   };
-  const groups = [], byId = {};
+  const groups = [], byId = Object.create(null);
   rows.slice(1).forEach((r, i) => {
     const line = i + 2, bad = (why) => res.errors.push({ line, why });
     const date = parseDate(get(r, "date"), order);
@@ -1603,7 +1652,7 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
     }
   });
   for (const g of groups) {
-    if (g.id && S.txns[g.id]) {
+    if (g.id && Object.hasOwn(S.txns, g.id)) {
       res.dups++;
       continue;
     }
@@ -1677,14 +1726,16 @@ function calendar(S, today, nightly) {
   L.push("END:VCALENDAR");
   return L.join("\r\n") + "\r\n";
 }
-var makeBackup = (S, now) => ({ app: "chillara", v: 2, at: now, data: Object.fromEntries(TABLES.map((t) => [t, S[t]])) });
+// aside: records too damaged to show. They go along untouched, so that nothing is ever quietly lost.
+var makeBackup = (S, now, aside = []) => ({ app: "chillara", v: 2, at: now, data: Object.fromEntries(TABLES.map((t) => [t, S[t]])), ...(aside.length ? { aside } : {}) });
 function readBackup(o) {
-  if (!o || o.app !== "chillara" || !o.data) throw new Error("This is not a Chillara backup.");
+  if (!o || o.app !== "chillara" || !o.data || typeof o.data !== "object" || !TABLES.some((t) => o.data[t] && typeof o.data[t] === "object")) throw new Error("This is not a Chillara backup.");
   if (o.v > 2) throw new Error("This backup was made by a newer version of Chillara. Update the app first.");
   const S = emptyState();
   for (const t of TABLES) for (const [id, r] of Object.entries(o.data[t] || {})) {
-    if (!r || typeof r !== "object" || r.id !== id || id === "__proto__") throw new Error("The backup is damaged, so nothing was changed.");
-    S[t][id] = r;
+    const v = wholeRec(t, id, r);
+    if (!v) throw new Error(`The backup has a broken ${{ accounts: "payment method", cats: "category", txns: "entry", budgets: "budget", recur: "bill or income", goals: "goal", impulses: "wait list item" }[t] || "part"}${t === "txns" && okDay(r?.date) ? ` (${r.date})` : isText(r?.name) ? ` (${r.name.slice(0, 40)})` : ""}, so nothing was changed.`);
+    S[t][id] = v;
   }
   for (const t of vals(S, "txns")) {
     const e = checkTxn(t, S);
@@ -1826,6 +1877,8 @@ let state = emptyState(), idb = null, cloud = null, chan = null, mode = "memory"
 // Nothing is written before storage has answered. Until then the screen shows the quick copy below.
 let queue = new Promise((ok) => { ready = ok; });
 let onOutside = () => {}, onFail = () => {};
+let aside = [];                                     // records in storage that are too damaged to use, kept there untouched
+let lost = null;                                    // the quick copy, when the browser has thrown the real storage away
 const ask = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const finished = (tx) => new Promise((ok, no) => { tx.oncomplete = ok; tx.onerror = tx.onabort = () => no(tx.error || new Error("Saving failed")); });
 
@@ -1836,11 +1889,13 @@ let copyTimer;
 function readCopy() {
   try { const o = JSON.parse(localStorage.getItem(COPY) || "null"); return o?.v === 1 && Object.keys(o.s.accounts).length ? { ...emptyState(), ...o.s } : null; } catch { return null; }
 }
-function writeCopy() {
+function writeCopy(erased) {
   clearTimeout(copyTimer);
   copyTimer = 0;
+  // Without working storage, or with nothing in it, this copy may be the last one there is. Only erasing removes it.
+  if (erased !== true && (mode === "memory" || !Object.keys(state.accounts).length)) return;
   try {
-    const t = Object.keys(state.accounts).length && mode !== "memory" ? JSON.stringify({ v: 1, s: state }) : "";
+    const t = erased === true ? "" : JSON.stringify({ v: 1, s: state });
     if (t && t.length < 2e6) localStorage.setItem(COPY, t); else localStorage.removeItem(COPY);
   } catch { try { localStorage.removeItem(COPY); } catch {} }
 }
@@ -1850,19 +1905,43 @@ document.addEventListener("visibilitychange", () => document.hidden && copyTimer
 
 async function readAll(db) {
   const st = db.transaction(STORE).objectStore(STORE), [keys, recs] = await Promise.all([ask(st.getAllKeys()), ask(st.getAll())]), N = emptyState();
-  keys.forEach((k, i) => { const j = k.indexOf(":"), t = k.slice(0, j); if (N[t]) N[t][k.slice(j + 1)] = recs[i]; });
+  const bad = [];
+  keys.forEach((k, i) => {
+    const j = String(k).indexOf(":"), t = String(k).slice(0, j), id = String(k).slice(j + 1);
+    if (!Object.hasOwn(N, t)) return;
+    const v = wholeRec(t, id, recs[i]);
+    if (v) N[t][id] = v; else bad.push({ key: k, rec: recs[i] });
+  });
+  if (db === idb) aside = bad;
   return N;
 }
-async function openLocal() {
+async function openDb() {
   const rq = indexedDB.open(DB_NAME, 1);
   rq.onupgradeneeded = () => rq.result.createObjectStore(STORE);
   idb = await ask(rq);
   idb.onversionchange = () => idb.close();
+}
+/* One write, all of it or none of it. Phones can close storage behind a page that sat in the background, and every save
+   after that would fail. So open it once more, and if it came back empty, put everything on screen back in as well. */
+async function write(fn) {
+  const go = (extra) => { const tx = idb.transaction(STORE, "readwrite"), st = tx.objectStore(STORE), end = finished(tx); extra?.(st); fn(st); return end; };
+  try { await go(); } catch (e) {
+    if (e?.name !== "InvalidStateError") throw e;
+    await openDb();
+    const n = await ask(idb.transaction(STORE).objectStore(STORE).count());
+    await go(n ? null : (st) => { for (const t of TABLES) for (const [id, v] of Object.entries(state[t])) st.put(v, t + ":" + id); });
+  }
+}
+async function openLocal() {
+  const quick = Object.keys(state.accounts).length ? state : null;
+  await openDb();
   state = await readAll(idb);
+  if (quick && !Object.keys(state.accounts).length && !Object.keys(state.txns).length) lost = quick;
   mode = "local";
   try {
     chan = new BroadcastChannel(DB_NAME);
-    chan.onmessage = async () => { state = await readAll(idb); copySoon(); onOutside(); };
+    // In line with this tab's own saves, so that neither can overwrite what the other just read.
+    chan.onmessage = () => { queue = queue.then(async () => { state = await readAll(idb); lost = null; copySoon(); onOutside(); }).catch((e) => console.warn("Could not read the other tab's change", e)); };
   } catch {}
   navigator.storage?.persist?.().catch(() => {});
 }
@@ -1969,17 +2048,16 @@ function commit(ops) {
         all.push(["tomb", tk, { id: tk, u: Math.max(now, (old.u || 0) + 1) }]);
       }
     }
-    const N = { ...was };
-    for (const t of new Set(all.map((a) => a[0]))) N[t] = { ...N[t] };
-    for (const [t, id, v] of all) if (v) N[t][id] = v; else delete N[t][id];
     if (idb) {
-      const tx = idb.transaction(STORE, "readwrite"), st = tx.objectStore(STORE);
-      for (const [t, id, v] of all) v ? st.put(v, t + ":" + id) : st.delete(t + ":" + id);
-      await finished(tx);
+      await write((st) => { for (const [t, id, v] of all) v ? st.put(v, t + ":" + id) : st.delete(t + ":" + id); });
       chan?.postMessage(1);
     }
     if (cloud) await cloud.write(all, was);
+    const N = { ...state };
+    for (const t of new Set(all.map((a) => a[0]))) N[t] = { ...N[t] };
+    for (const [t, id, v] of all) if (v) N[t][id] = v; else delete N[t][id];
     state = N;
+    lost = null;
     copySoon();
     return back;
   });
@@ -1989,15 +2067,17 @@ function commit(ops) {
 function replaceAll(N) {
   const run = queue.then(async () => {
     if (idb) {
-      const tx = idb.transaction(STORE, "readwrite"), st = tx.objectStore(STORE);
-      st.clear();
-      for (const t of TABLES) for (const [id, v] of Object.entries(N[t])) st.put(v, t + ":" + id);
-      await finished(tx);
+      await write((st) => {
+        st.clear();
+        for (const t of TABLES) for (const [id, v] of Object.entries(N[t])) st.put(v, t + ":" + id);
+      });
+      aside = [];
       chan?.postMessage(1);
     }
     if (cloud) await cloud.replace(N);
     state = N;
-    writeCopy();
+    lost = null;
+    writeCopy(!Object.keys(N.accounts).length);
   });
   queue = run.catch(() => {});
   return run;
@@ -2286,7 +2366,7 @@ function money(text) {
   const parts = String(text ?? "").trim().replace(/\+\s*$/, "").split("+").map((x) => parseMoney(x, conf().dec));
   return parts.some((x) => x === null) ? null : parts.reduce((a, b) => a + b, 0);
 }
-const m = (v, key) => `<span class="m num"${key ? ` data-n="${key}"` : ""}>${typeof v === "number" ? f(v) : v}</span>`;
+const m = (v, key) => `<span class="m num"${key ? ` data-n="${esc(key)}"` : ""}>${typeof v === "number" ? f(v) : v}</span>`;
 const byRank = (a, b) => (a.rank ?? 99) - (b.rank ?? 99) || (a.created || 0) - (b.created || 0);
 const accs = (fn = () => true) => vals(state, "accounts").filter((a) => !a.archived && fn(a)).sort(byRank);
 const cats = (kind = "expense") => vals(state, "cats").filter((c) => c.kind === kind && !c.archived).sort(byRank);
@@ -2331,7 +2411,7 @@ const icoin = (n, cls = "") => `<span class="coin ${cls}">${icon(n)}</span>`;
 
 // ---- drawing
 let draw = () => {};
-const go = (r) => { closeSheet(); if (location.hash === "#" + r) { draw(); scrollTo(0, 0); } else location.hash = r; };
+const go = (r) => { closeSheet(); if ($("#recap").open) $("#recap").close(); if (location.hash === "#" + r) { draw(); scrollTo(0, 0); } else location.hash = r; };
 ACT.go = (el) => go(el.dataset.to);
 
 // ---- messages
@@ -2404,7 +2484,10 @@ function sheet(title, body) {
   $("[autofocus]", d)?.focus();
   return d;
 }
-const closeSheet = () => { const d = $("#sheet"); if (d.open) d.close(); };
+let shut = { at: -1e4 };                            // when and where a tap last closed a sheet
+const closeSheet = () => { const d = $("#sheet"); if (d.open) { d.close(); shut = { at: performance.now(), x: lastTap.x, y: lastTap.y }; } };
+const lastTap = { x: -99, y: -99 };
+addEventListener("pointerdown", (e) => { lastTap.x = e.clientX; lastTap.y = e.clientY; }, true);
 ACT.close = closeSheet;
 let sureFn = null;
 function confirmSheet(title, text, yes, fn) {
@@ -2456,7 +2539,12 @@ const pickFile = (accept) => new Promise((ok) => {
 // ==================== home.js
 // ---------------------------------------------------------------- first run
 let oldData = null;
-VIEW.welcome = () => `<div class="hello">
+// The browser threw the real storage away, but the quick copy of it is still here.
+const lostView = () => { const l = vals(lost, "txns"), d = l.map((t) => t.date).sort().at(-1); return `<div class="hello"><h1>Your entries can be brought back</h1>
+  <section class="panel"><p>This browser cleared the app's storage. A copy with <b>${plural(l.length, "entry", "entries")}</b>${d ? `, the last from ${niceDate(d)} ${d.slice(0, 4)},` : ""} is still on this device.</p><div class="btns" style="margin-top:14px"><button class="btn main" data-a="unlose">Bring them back</button><button class="btn" data-a="restore">Open a backup file instead</button><button class="btn bad" data-a="dropcopy">Start empty</button></div></section></div>`; };
+ACT.unlose = async () => { const N = { ...emptyState(), ...lost }, n = vals(N, "txns").length; await replaceAll(N); applyLook(); go("home"); draw(); toast(`${plural(n, "entry", "entries")} brought back`, { sub: "Save a backup file now, in case it happens again.", act: { a: "backup", text: "Save one" }, long: true }); };
+ACT.dropcopy = () => confirmSheet("Delete the copy?", "It is the last copy on this device. Without a backup file, these entries are gone for good.", "Delete it", async () => { await replaceAll(emptyState()); draw(); });
+VIEW.welcome = () => lost ? lostView() : `<div class="hello">
   <span class="orb" style="--cut:42%"><canvas aria-hidden="true"></canvas></span>
   <h1>Know what is left before you spend it</h1>
   ${oldData ? `<div class="note"><b>Your old Chillara is on this device.</b> It has ${plural(vals(oldData, "txns").length, "entry", "entries")}. Bring them over and nothing in the old app changes.<div class="btns" style="margin-top:10px"><button class="btn main" data-a="bringold">Bring in my old data</button></div></div>` : ""}
@@ -2516,13 +2604,13 @@ function keys(p, s) {
   return `<dl class="keys tilt">
   <button data-a="how"><span>Safe per day</span><strong>${m(p.perDay, "perday")}</strong><span>${p.free <= 0 ? "nothing spare" : over ? `${m(-p.todayLeft)} over today` : p.spentToday > 0 ? `${m(p.todayLeft)} left today` : `for ${plural(p.days, "day")}`}</span></button>
   <button data-a="go" data-to="insights-overview"><span>Spent this month</span><strong>${m(s.spent, "spent")}</strong><span>${p.spentToday > 0 ? `${m(p.spentToday)} today` : "nothing today"}</span></button>
-  <button data-a="go" data-to="insights-overview"><span>Against last month</span><strong class="${s.diff > 0 ? "" : s.diff < 0 ? "plus" : ""}">${s.diff === null ? "–" : m((s.diff > 0 ? "+" : "") + f(s.diff), "diff")}</strong><span>${s.diff === null ? "no data yet" : s.diff > 0 ? "more by this day" : s.diff < 0 ? "less by this day" : "the same so far"}</span></button>
+  <button data-a="go" data-to="insights-overview"><span>Against last month</span><strong class="${s.diff > 0 ? "" : s.diff < 0 ? "plus" : ""}">${s.diff === null ? "–" : m((s.diff > 0 ? "+" : "") + f(s.diff), "diff")}</strong><span>${s.diff === null ? "no data yet" : s.partial ? `${s.diff > 0 ? "more" : s.diff < 0 ? "less" : "the same"} by this day` : `${s.diff > 0 ? "more than" : s.diff < 0 ? "less than" : "same as"} last month`}</span></button>
   <button data-a="rate"><span>Savings rate</span><strong>${s.rate === null ? "–" : `<span class="m" data-n="rate" style="font:inherit;color:inherit">${s.rate < -999 ? "−999" : String(s.rate).replace("-", "−")}%</span>`}</strong><span>${s.rate === null ? "log income to see it" : s.rate < 0 ? "spent more than earned" : "of income kept"}</span></button></dl>`;
 }
 const orbSize = (t) => { const n = t.length; return n <= 6 ? 46 : n <= 7 ? 42 : n <= 9 ? 34 : n <= 11 ? 28 : n <= 14 ? 22 : 17; };
 function orb(p) {
   const t = f(p.left), days = plural(p.days, "day"), label = p.capped ? "Left of your limit" : "Money left", foot = p.left < 0 ? "you are over" : p.days === 1 ? "last day" : `${days} to go`;
-  const face = (c, extra = "") => `<span class="face ${c}" ${extra}><span>${label}</span><strong class="m"${c === "dry" ? ' data-n="left"' : ' data-n="left2"'} style="--fs:${orbSize(t)}px">${t}</strong><span>${foot}</span></span>`;
+  const face = (c, extra = "") => `<span class="face ${c}" ${extra}><span>${label}</span><strong class="m"${c === "dry" ? ' data-n="left"' : ' data-n="left2"'} style="--fs:${orbSize(t)}">${t}</strong><span>${foot}</span></span>`;
   return `<button class="orb" data-a="how" data-on="${liquidOf(p.health).on}" aria-label="${label}, ${foot}. ${TONE[p.health]}. Show how this is worked out"><canvas aria-hidden="true"></canvas>${face("dry")}${face("wet", 'aria-hidden="true"')}</button>`;
 }
 VIEW.home = () => {
@@ -2718,7 +2806,7 @@ function openEntry(e) {
   E.time ??= E.date === today() ? nowTime() : "";
   const back = document.activeElement;
   renderEntry();
-  if (!E.id) $("#i-amount")?.focus();
+  if (!E.id) $("#sheet #i-amount")?.focus();
 }
 function renderEntry() {
   const inc = E.mode === "income", fr = E.mode === "friends", mv = E.mode === "move", ref = E.mode === "refund", old = E.id && state.txns[E.id], many = old?.parts?.length > 1;
@@ -2744,10 +2832,10 @@ function readEntry(form) {
   for (const k of ["amount", "note", "account", "to", "cat", "label", "person", "dir", "share", "date", "time", "will"]) if (d[k] !== undefined) E[k] = d[k];
 }
 function costLine() {
-  const el = $("#cost"), v = money($("#i-amount")?.value), out = [];
+  const el = $("#cost"), v = money($("#sheet #i-amount")?.value), out = [];
   if (!el) return;
   if (v > 0) {
-    if (/\+/.test($("#i-amount").value)) out.push(`= ${f(v)}`);
+    if (/\+/.test($("#sheet #i-amount").value)) out.push(`= ${f(v)}`);
     if (conf().hoursOn && E.mode === "expense") { const h = sayMinutes(workMinutes(state, v, today())); if (h) out.push(`${h} of your work`); }
   }
   el.textContent = out.join(", ");
@@ -2763,7 +2851,7 @@ LIVE.entry = (form, el) => {
     const card = E.mode === "move" && accs((a) => a.type === "card")[0];
     if (E.mode === "move" && !E.to) E.to = card ? card.id : accs((a) => a.id !== E.account && a.type !== "friends")[0]?.id || "";
     renderEntry();
-    $("#i-amount").focus();
+    $("#sheet #i-amount").focus();
     return;
   }
   if (el.name === "dir") return renderEntry();
@@ -2790,9 +2878,10 @@ ACT.torefund = () => { readEntry($("#sheet form")); E.mode = "refund"; renderEnt
 FORM.entry = async (form) => {
   readEntry(form);
   const amount = money(E.amount), old = E.id && state.txns[E.id], ops = [], note = E.note.trim().slice(0, 200);
-  if (amount === null) { $("#i-amount").focus(); return fail(form, "That amount is not a number."); }
-  if (!(amount > 0)) { $("#i-amount").focus(); return fail(form, "Enter an amount above zero."); }
+  if (amount === null) { $("#sheet #i-amount").focus(); return fail(form, "That amount is not a number."); }
+  if (!(amount > 0)) { $("#sheet #i-amount").focus(); return fail(form, "Enter an amount above zero."); }
   if (!isDate(E.date)) return fail(form, "Pick a date.");
+  if (!okDay(E.date)) return fail(form, "Check the year of that date.");
   if (E.date > today()) return fail(form, "That date is in the future. Add it under Plan, Bills instead.");
   if (E.time) E.time = E.time.slice(0, 5);
   if (E.time && !isTime(E.time)) return fail(form, "That time is not complete.");
@@ -3001,16 +3090,17 @@ ACT.foundsub = async (el) => {
   await save([rec("recur", { type: "expense", name: t.note, amount: t.amount, account: t.account, cat: t.parts[0].cat, freq: "monthly", every: 1, sub: true, start: occurrences({ freq: "monthly", start: t.date }, addDays(t.date, 1), addDays(t.date, 40))[0] })], `${t.note} is tracked now`);
 };
 ACT.paid = async (el) => {
-  const r = state.recur[el.dataset.id], b = el.getBoundingClientRect(), t = recurTxn(r, el.dataset.date, uid(), Date.now(), today());
+  const r = state.recur[el.dataset.id], b = el.getBoundingClientRect(), t = recurTxn(r, el.dataset.date, `auto-${r.id}-${el.dataset.date}`, Date.now(), today());      // one id per due date, so it can never be paid twice
+  if (handled(state).has(r.id + "|" + el.dataset.date)) return;
   if (t.date === today()) t.time = nowTime();
   const bad = checkTxn(t, state);
   if (bad) return toast(bad, { tone: "warn" });
   await save([{ t: "txns", id: t.id, v: t }], `${r.name}: ${f(r.amount)} logged`, { sound: "saved", act: { a: "edit", id: t.id, text: "Edit" }, after: () => { Orb.splash(); if (r.type === "expense") fly({ x: b.x + b.width / 2, y: b.y + 20 }, r.cat); } });
 };
-ACT.skipbill = async (el) => { const r = state.recur[el.dataset.id]; await save([{ t: "recur", id: r.id, v: { ...r, skipped: [...r.skipped || [], el.dataset.date] } }], `${r.name} skipped for ${niceDate(el.dataset.date)}`); };
+ACT.skipbill = async (el) => { const r = state.recur[el.dataset.id]; if (r.skipped?.includes(el.dataset.date)) return; await save([{ t: "recur", id: r.id, v: { ...r, skipped: [...r.skipped || [], el.dataset.date] } }], `${r.name} skipped for ${niceDate(el.dataset.date)}`); };
 ACT.bill = (el) => {
   const r = el.dataset.id ? state.recur[el.dataset.id] : { type: el.dataset.k || "expense" }, inc = r.type === "income", tr = r.type === "transfer", acc = r.account || startAcc("expense"), own = (a) => a.type !== "friends";
-  sheet(r.id ? r.name : inc ? "New regular income" : tr ? "New regular transfer" : "New bill", `<form data-f="bill" data-id="${esc(r.id || "")}" data-k="${r.type}">${field("Name", input("name", r.name || "", `autocapitalize="sentences" maxlength="60" ${r.id ? "" : "autofocus"}`))}
+  sheet(r.id ? r.name : inc ? "New regular income" : tr ? "New regular transfer" : "New bill", `<form data-f="bill" data-id="${esc(r.id || "")}" data-k="${esc(r.type)}">${field("Name", input("name", r.name || "", `autocapitalize="sentences" maxlength="60" ${r.id ? "" : "autofocus"}`))}
   <div class="two">${field("Amount", moneyIn("amount", r.amount))}${field(r.id ? "First date" : inc ? "Next date" : "Next due", input("start", r.start || today(), 'type="date"'))}</div>
   <div class="two">${field("Repeats every", input("every", r.every || 1, 'type="number" min="1" max="60" inputmode="numeric"'))}${field("Period", select("freq", FREQ.map(([v, t]) => [v, t + "s"]), r.freq || "monthly"))}</div>
   ${tr ? `<div class="two">${field("From", select("account", accOpts(own, acc), acc))}${field("To", select("to", accOpts(own, r.to), r.to || accs((a) => own(a) && a.id !== acc)[0]?.id))}</div>` : `${opts("account", accOpts(isSpendable, acc), acc, inc ? "Into" : "Paid with")}${catPick(inc ? "income" : "expense", r.cat || cats(inc ? "income" : "expense")[0]?.id)}`}
@@ -3021,13 +3111,14 @@ FORM.bill = async (form) => {
   const d = data(form), old = state.recur[form.dataset.id], k = form.dataset.k, amount = money(d.amount), every = Number(d.every);
   if (!d.name.trim()) return fail(form, "Give it a name.");
   if (!(amount > 0)) return fail(form, "Enter an amount above zero.");
-  if (!isDate(d.start)) return fail(form, "Pick a date.");
+  if (!okDay(d.start)) return fail(form, "Pick a date.");
   if (!Number.isInteger(every) || every < 1 || every > 60) return fail(form, "Repeats every must be a whole number from 1 to 60.");
   if (d.end && d.end < d.start) return fail(form, "The end date is before the first date.");
   if (k === "transfer" && d.to === d.account) return fail(form, "The two must be different.");
   if (k !== "transfer" && !d.cat) return fail(form, "Choose a category.");
   const r = { ...old || {}, type: k, name: d.name.trim(), amount, account: d.account, freq: d.freq, every, start: d.start, auto: !!d.auto, end: d.end || undefined, sub: !!d.sub };
   if (k === "transfer") r.to = d.to; else r.cat = d.cat;
+  if (old && (old.start !== r.start || old.freq !== r.freq || (old.every || 1) !== every)) r.skipped = [...old.skipped || [], ...alreadyDone(state, old, r, today())];
   closeSheet();
   await save([rec("recur", r)], `${r.name} saved`);
   await autoLog();
@@ -3071,7 +3162,7 @@ FORM.goal = async (form) => {
   if (!d.name.trim()) return fail(form, "Give the goal a name.");
   if (!(target > 0)) return fail(form, "Enter a target above zero.");
   if (monthly === null || monthly < 0 || opening === null || opening < 0) return fail(form, "One of the amounts is not a number.");
-  if (d.by && !isDate(d.by)) return fail(form, "Pick a valid date.");
+  if (d.by && !okDay(d.by)) return fail(form, "Pick a valid date.");
   const ops = [];
   let account = old?.account || accs((a) => a.type === "savings")[0]?.id;
   if (!account) { account = "savings"; ops.push(rec("accounts", { id: account, name: "Savings", type: "savings", opening: 0, rank: 9 })); }
@@ -3358,7 +3449,7 @@ VIEW.prefs = () => {
   ${panel("Prices as hours of work", `<form data-l="prefs" class="stack">${check("hoursOn", "Show what a price costs in work", c.hoursOn, h ? `One hour of your work is worth ${f(h)}` : "Add your monthly income or an hourly rate first")}<div class="two">${field("Hours you work a month", input("workHours", c.workHours, 'inputmode="numeric"'))}${field("Or a fixed hourly rate", moneyIn("hourly", c.hourly))}</div><small>Without a rate, your monthly income is divided by the hours. As a student, count study and work together.</small></form>`)}
   <section class="panel desk"><header><h2>Keyboard</h2></header><div class="keysl">${KEYS.map(([k, t]) => `<kbd>${k}</kbd><span>${t}</span>`).join("")}</div></section></div>
   <div class="stack">
-  ${panel("Your data", `<p>${WHERE[mode]}</p><p class="dim" style="margin:6px 0 12px">${plural(n, "entry", "entries")}. ${backedUp()}.</p><div class="btns"><button class="btn main" data-a="backup">Save a backup</button><button class="btn" data-a="restore">Restore a backup</button><button class="btn" data-a="csv">Export CSV</button><button class="btn" data-a="import">Import CSV</button></div>
+  ${panel("Your data", `<p>${WHERE[mode]}</p><p class="dim" style="margin:6px 0 12px">${plural(n, "entry", "entries")}. ${backedUp()}.</p>${aside.length ? `<p class="note warn" style="margin-bottom:12px">${plural(aside.length, "damaged record")} could not be read and ${aside.length === 1 ? "is" : "are"} left out of your totals. Nothing was deleted, and your next backup file will hold ${aside.length === 1 ? "it" : "them"} too.</p>` : ""}<div class="btns"><button class="btn main" data-a="backup">Save a backup</button><button class="btn" data-a="restore">Restore a backup</button><button class="btn" data-a="csv">Export CSV</button><button class="btn" data-a="import">Import CSV</button></div>
   <ul class="rows" style="margin-top:12px">${oldData ? `<li><button class="row" data-a="bringold"><span class="t"><b>Bring in the old Chillara</b><small>${plural(vals(oldData, "txns").length, "entry", "entries")} found on this device</small></span>${icon("right")}</button></li>` : ""}<li><button class="row" data-a="mm"><span class="t"><b>Money Manager export</b><small>One month, only what is new</small></span>${icon("right")}</button></li><li><button class="row" data-a="remind"><span class="t"><b>Calendar reminders</b><small>A nightly check and your bills</small></span>${icon("right")}</button></li>${!conf().demo && !n ? `<li><button class="row" data-a="sample"><span class="t"><b>Load sample data</b><small>To see how everything looks</small></span>${icon("right")}</button></li>` : ""}<li><button class="row" data-a="erase"><span class="t"><b style="color:var(--bad)">Erase everything</b></span>${icon("right")}</button></li></ul>`)}
   ${panel("Payment methods", `<ul class="rows">${vals(state, "accounts").sort((a, b) => !!a.archived - !!b.archived || byRank(a, b)).map((a) => `<li><button class="row" data-a="account" data-id="${esc(a.id)}">${icoin({ bank: "phone", wallet: "phone", cash: "in", card: "card", friends: "friends", savings: "plan", invest: "trend", loan: "warn" }[a.type] || "in")}<span class="t"><b>${esc(a.name)}</b><small>${ACC_TYPES[a.type]}${a.archived ? ", closed" : LIVE_TYPES.includes(a.type) ? "" : ", not in money left"}</small></span><span class="amt">${m(balances(state, today())[a.id])}</span></button></li>`).join("")}</ul>`, '<button class="link" data-a="account">Add</button>')}
   ${["expense", "income"].map((k) => panel(k === "expense" ? "Spending categories" : "Income categories", `<ul class="rows">${vals(state, "cats").filter((x) => x.kind === k).sort((a, b) => !!a.archived - !!b.archived || byRank(a, b)).map((x) => `<li><button class="row" data-a="cat" data-id="${esc(x.id)}">${coin(x.id)}<span class="t"><b>${esc(x.name)}</b></span><span class="dim">${x.archived ? "hidden" : x.essential ? "usually a need" : x.draw ? "not counted as earned" : ""}</span></button></li>`).join("")}</ul>`, `<button class="link" data-a="cat" data-k="${k}">Add</button>`)).join("")}
@@ -3399,7 +3490,7 @@ function applyLook() {
 // ---------------------------------------------------------------- payment methods and categories
 ACT.account = (el) => {
   const a = state.accounts[el.dataset.id] || { type: "bank" }, debt = ["loan", "card"].includes(a.type), b = a.id ? balances(state, today())[a.id] : 0, used = a.id && vals(state, "txns").some((t) => t.account === a.id || t.to === a.id);
-  sheet(a.id ? a.name : "New payment method", `<form data-f="account" data-l="account" data-id="${esc(a.id || "")}">${field("Name", input("name", a.name || "", `maxlength="40" ${a.id ? "" : 'autofocus autocapitalize="words"'}`))}${used ? `<input type="hidden" name="type" value="${a.type}">` : field("Kind", select("type", Object.entries(ACC_TYPES).filter(([k]) => k !== "friends" || a.type === "friends"), a.type))}
+  sheet(a.id ? a.name : "New payment method", `<form data-f="account" data-l="account" data-id="${esc(a.id || "")}">${field("Name", input("name", a.name || "", `maxlength="40" ${a.id ? "" : 'autofocus autocapitalize="words"'}`))}${used ? `<input type="hidden" name="type" value="${esc(a.type)}">` : field("Kind", select("type", Object.entries(ACC_TYPES).filter(([k]) => k !== "friends" || a.type === "friends"), a.type))}
   ${a.type === "friends" ? `<p class="dim">Balances with friends are changed under Plan, People.</p>` : `<div class="two"><label class="field"><span id="ballab"></span><input name="bal" id="i-bal" inputmode="decimal" placeholder="0" autocomplete="off" value="${a.id ? plain(debt ? -b : b) : ""}"></label><span id="limwrap">${field("Card limit", moneyIn("limit", a.limit))}</span></div><small id="balhint"></small>`}
   ${field("Name in Money Manager", input("mm", a.mm || ""), "Only if it is different there")}${errLine}<div class="btns foot"><button class="btn main">Save</button>${a.id && a.type !== "friends" ? `<button type="button" class="btn ${a.archived ? "" : "bad"}" data-a="${a.archived ? "reopen" : "closeacc"}" data-id="${esc(a.id)}">${a.archived ? "Open again" : used ? "Close it" : "Delete"}</button>` : ""}</div></form>`);
   LIVE.account($("#sheet form"));
@@ -3416,6 +3507,7 @@ FORM.account = async (form) => {
   if (!d.name.trim()) return fail(form, "Give it a name.");
   if (vals(state, "accounts").some((a) => a.id !== old?.id && a.name.toLowerCase() === d.name.trim().toLowerCase())) return fail(form, "Another one already has that name.");
   if (v === null || limit === null || limit < 0) return fail(form, "One of the amounts is not a number.");
+  if (old && form.bal && !d.bal.trim()) return fail(form, "Type the balance, or 0 if it is empty.");
   const flow = old ? balances(state, today())[old.id] - (old.opening || 0) : 0, a = { rank: 7, ...old || {}, name: d.name.trim(), type: d.type, opening: d.type === "friends" ? old?.opening || 0 : (debt ? -v : v) - flow, limit: d.type === "card" ? limit : undefined, mm: d.mm.trim() || undefined };
   closeSheet();
   await save([rec("accounts", a)], `${a.name} saved`);
@@ -3461,7 +3553,7 @@ ACT.backup = () => sheet("Save a backup", `<form data-f="backup"><p>One file wit
 FORM.backup = async (form) => {
   const p = form.pass.value;
   if (p && p.length < 8) return fail(form, "Use at least 8 characters, or leave it empty.");
-  const b = makeBackup(state, Date.now()), body = p ? await encrypt(b, p) : b;
+  const b = makeBackup(state, Date.now(), aside), body = p ? await encrypt(b, p) : b;
   if (!await saveFile(`chillara-backup-${today()}.json`, JSON.stringify(body), "application/json")) return;
   closeSheet();
   await commit([setting({ backupAt: Date.now() })]);
@@ -3485,7 +3577,7 @@ function takeOver(N, from) {
   for (const t of TABLES) N[t] ||= {};
   const n = vals(N, "txns"), here = vals(state, "txns").filter((t) => !t.demo).length, days = n.map((t) => t.date).sort();
   TO = N;
-  sheet(from === "old" ? "Bring in your old Chillara" : "Restore this backup", `<p><b>${plural(n.length, "entry", "entries")}</b>${days.length ? ` from ${niceDate(days[0])} ${days[0].slice(0, 4)} to ${niceDate(days.at(-1))} ${days.at(-1).slice(0, 4)}` : ""}, ${plural(vals(N, "accounts").length, "payment method")}, ${plural(vals(N, "goals").length, "goal")}.</p>${here ? `<p class="note" style="margin-top:12px">You have ${plural(here, "entry", "entries")} here now. Merge keeps both. Replace swaps yours for the file's.</p>` : ""}<div class="btns" style="margin-top:18px">${here ? '<button class="btn main" data-a="takemerge">Merge</button><button class="btn bad" data-a="takeall">Replace</button>' : '<button class="btn main" data-a="takeall">Bring it in</button>'}<button class="btn" data-a="close">Cancel</button></div>`);
+  sheet(from === "old" ? "Bring in your old Chillara" : "Restore this backup", `<p><b>${plural(n.length, "entry", "entries")}</b>${days.length ? ` from ${niceDate(days[0])} ${days[0].slice(0, 4)} to ${niceDate(days.at(-1))} ${days.at(-1).slice(0, 4)}` : ""}, ${plural(vals(N, "accounts").length, "payment method")}, ${plural(vals(N, "goals").length, "goal")}.</p>${here ? `<p class="note" style="margin-top:12px">You have ${plural(here, "entry", "entries")} here now. Merge keeps both, and what you deleted here stays deleted. Replace swaps yours for the file's.</p>` : ""}<div class="btns" style="margin-top:18px">${here ? '<button class="btn main" data-a="takemerge">Merge</button><button class="btn bad" data-a="takeall">Replace</button>' : '<button class="btn main" data-a="takeall">Bring it in</button>'}<button class="btn" data-a="close">Cancel</button></div>`);
 }
 async function swap(N, text) {
   const was = state, look = {};
@@ -3524,7 +3616,7 @@ LIVE.import = (form) => {
   const d = data(form), map = { ...CSV.map };
   for (const k of ["date", "amount", "debit", "credit", "type", "cat", "note", "account"]) map[k] = +d["m-" + k];
   const r = CSV.r = buildImport(state, CSV.rows, map, { order: d.order, account: d.account, positive: d.positive, mkId: uid, now: Date.now() });
-  $("#prev").innerHTML = `<p><b>${r.add.length} to add</b>, ${r.dups} already here${r.errors.length ? `, ${r.errors.length} cannot be read` : ""}.</p>${r.add.length ? `<ul class="rows">${r.add.slice(0, 4).map((t) => `<li class="row"><span class="t"><b>${esc(t.note || t.type)}</b><small>${niceDate(t.date)} ${t.date.slice(0, 4)}, ${t.type}</small></span><span class="amt">${m(t.amount)}</span></li>`).join("")}</ul>` : ""}${r.accounts.length ? `<p>New payment methods: ${r.accounts.map((a) => esc(a.name)).join(", ")}</p>` : ""}${r.cats.length ? `<p>New categories: ${r.cats.map((a) => esc(a.name)).join(", ")}</p>` : ""}${r.errors.length ? `<details><summary>What could not be read</summary><ul>${r.errors.slice(0, 20).map((e) => `<li>Line ${e.line}: ${esc(e.why)}</li>`).join("")}</ul></details>` : ""}`;
+  $("#prev").innerHTML = `<p><b>${r.add.length} to add</b>, ${r.dups} already here${r.errors.length ? `, ${r.errors.length} cannot be read` : ""}.</p>${r.add.length ? `<ul class="rows">${r.add.slice(0, 4).map((t) => `<li class="row"><span class="t"><b>${esc(t.note || t.type)}</b><small>${niceDate(t.date)} ${t.date.slice(0, 4)}, ${t.type}</small></span><span class="amt">${m(t.amount)}</span></li>`).join("")}</ul>` : ""}${r.accounts.length ? `<p>New payment methods: ${r.accounts.map((a) => esc(a.name) + (LIVE_TYPES.includes(a.type) ? "" : " (not in money left)")).join(", ")}</p>` : ""}${r.cats.length ? `<p>New categories: ${r.cats.map((a) => esc(a.name)).join(", ")}</p>` : ""}${r.errors.length ? `<details><summary>What could not be read</summary><ul>${r.errors.slice(0, 20).map((e) => `<li>Line ${e.line}: ${esc(e.why)}</li>`).join("")}</ul></details>` : ""}`;
 };
 FORM.import = async (form) => {
   LIVE.import(form);
@@ -3576,13 +3668,28 @@ function nav() {
 ACT.tab = (el) => { const t = el.dataset.to; go(lastTab[t] ? `${t}-${lastTab[t]}` : t); };
 function read() {
   const h = location.hash.slice(1), [a, b] = h.split("-");
-  if (lastTab[a]) { const k = VIEW[h] ? b : lastTab[a]; lastTab[a] = k; return `${a}-${k}`; }
-  return VIEW[h] && h !== "welcome" ? h : "home";
+  if (Object.hasOwn(lastTab, a)) { const k = Object.hasOwn(VIEW, h) ? b : lastTab[a]; lastTab[a] = k; return `${a}-${k}`; }
+  return Object.hasOwn(VIEW, h) && h !== "welcome" ? h : "home";
 }
 let openedIn = 0;
 let seenDay = today$();
 function today$() { return localToday(); }
-draw = () => {
+// If a page cannot be drawn, say so and offer a way out. A blank page or a stuck "Opening" would look like lost money.
+draw = () => { try { paint(); } catch (e) { console.error(e); trouble(); } };
+function trouble(slow) {
+  const n = vals(state, "txns").length;
+  onScreen = "trouble";
+  $("#app").innerHTML = `<div class="hello"><h1>${slow ? "Your storage is not answering" : "This page could not open"}</h1><section class="panel"><p>${slow ? "Your entries are most likely fine. This device is just not handing them over. Close other tabs of this app, or restart the browser, then try again." : "Your entries are still on this device. Nothing was deleted."}</p><div class="btns" style="margin-top:14px"><button class="btn main" data-a="again$">Try again</button>${slow && !n ? "" : '<button class="btn" data-a="rescue">Save a rescue file</button>'}</div></section>${slow ? "" : "<small>The rescue file holds everything that is stored. Keep it safe, because anyone who has it can read it.</small>"}</div>`;
+  try { nav(); } catch {}
+}
+ACT.again$ = () => location.reload();
+// Everything as it is stored, read past the parts of the app that may be broken.
+ACT.rescue = async () => {
+  let S = state, bad = aside;
+  try { if (idb) { S = await readAll(idb); bad = aside; } } catch (e) { console.warn("Reading storage again failed", e); }
+  if (await saveFile(`chillara-rescue-${today()}.json`, JSON.stringify(makeBackup(S, Date.now(), bad)), "application/json")) toast("Rescue file saved", { sub: "It opens with Restore a backup." });
+};
+function paint() {
   const app = $("#app"), q = $("#q")?.value, ready = accs().length > 0, view = ready ? route : "welcome", same = onScreen === view;
   if (!ready) document.documentElement.dataset.health = "idle";
   app.innerHTML = VIEW[view]();
@@ -3598,8 +3705,16 @@ draw = () => {
   whatIfOut();
   if (same) roll(app); else for (const el of $$("[data-n]", app)) { if (shown[el.dataset.n] !== undefined && lively()) { roll(app); break; } shown[el.dataset.n] = el.textContent; }
   document.title = ready && view === "home" ? "Chillara 2" : `${{ entries: "Entries", prefs: "Settings", welcome: "Welcome" }[view] || (view.startsWith("plan") ? "Plan" : view.startsWith("insights") ? "Insights" : "Chillara")}, Chillara 2`;
-};
+}
 addEventListener("hashchange", () => {
+  // Back was pressed with a window open. Close the window and stay, instead of changing the page behind it.
+  if ($("dialog[open]") && read() !== route) {
+    $$("dialog[open]").forEach((d) => d.close());
+    history.forward();
+    setTimeout(() => { if (read() !== route) turn(); }, 300);
+  } else if (read() !== route || onScreen === "trouble") turn();
+});
+function turn() {
   SAID = null;
   const was = ORDER.indexOf(route.split("-")[0]);
   route = read();
@@ -3607,23 +3722,31 @@ addEventListener("hashchange", () => {
   document.documentElement.style.setProperty("--dir", Math.sign(now - was));
   draw();
   scrollTo(0, 0);
-});
+}
 
+// These save something with one tap. A second tap within a moment is a slip of the finger, and by then the next bill may have moved under it.
+const ONCE = new Set(["paid", "skipbill", "again", "letgo", "letloan", "skipit", "dropit", "aihold", "foundsub", "takeall", "takemerge", "unlose", "sample", "unsample"]), tapped = {};
 document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-a]");
+  const b = e.target.closest("[data-a]"), a = b?.dataset.a, now = performance.now();
   if (!b || b.disabled) return;
-  const fn = ACT[b.dataset.a];
-  if (fn) Promise.resolve(fn(b)).catch((err) => { console.error(err); if (!$("#toast").matches(":popover-open")) toast("That did not save. Nothing was changed.", { tone: "warn" }); });
+  if (now - shut.at < 400 && (e.pointerType === "touch" || e.detail > 1) && Math.hypot(e.clientX - shut.x, e.clientY - shut.y) < 24) return;      // second half of a double tap on a window that just closed
+  if (ONCE.has(a)) { if (now - (tapped[a] ?? -1e4) < 700) return; tapped[a] = now; }
+  const fn = Object.hasOwn(ACT, a) ? ACT[a] : null;
+  if (fn) (async () => fn(b))().catch((err) => { console.error(err); if (!$("#toast").matches(":popover-open")) toast("That did not save. Nothing was changed.", { tone: "warn" }); });
 });
 let sending = false;
 document.addEventListener("submit", async (e) => {
-  const fm = e.target, fn = FORM[fm.dataset.f];
+  const fm = e.target, fn = FORM[fm.dataset.f], box = fm.closest("dialog");
   e.preventDefault();
   if (!fn || sending) return;
   sending = true;                                   // a double tap must not save twice
   const err = $(".err", fm);
   if (err) err.hidden = true;
-  try { await fn(fm); } catch (x) { console.error(x); } finally { sending = false; }
+  try { await fn(fm); } catch (x) {
+    console.error(x);
+    // Saving failed after the window closed. Open it again with everything still typed in.
+    if (box && !box.open && fm.isConnected) { hideToast(); box.showModal(); if (err) fail(fm, "That did not save, and nothing was changed. This device may be out of space. Free some up and press save again."); }
+  } finally { sending = false; }
 });
 // Enter sends. Shift and Enter starts a new line. Some phone keyboards only report the line break, so both are caught.
 document.addEventListener("beforeinput", (e) => { if (e.target.id === "q" && e.inputType === "insertLineBreak" && !shiftDown) { e.preventDefault(); e.target.form.requestSubmit(); } });
@@ -3681,17 +3804,20 @@ applyLook();
   const quick = readCopy(), sign = (S) => TABLES.map((t) => Object.values(S[t]).reduce((a, r) => a + (r.u || 0) % 1e9 + 1, 0)).join();
   route = read();
   if (quick) { state = quick; applyLook(); draw(); }
-  const seen = quick && sign(quick), shownAs = route;
+  const seen = quick && sign(quick), shownAs = route, late = setTimeout(() => quick ? toast("Your storage is not answering yet.", { sub: "You see the last copy. New entries are only safe once it answers.", act: { a: "again$", text: "Try again" }, tone: "warn", stay: true }) : trouble(true), 8000);
   await openStore();
+  clearTimeout(late);
+  if (onScreen === "trouble") { onScreen = ""; draw(); }
   applyLook();
-  if (accs().length) await autoLog();
+  if (accs().length) await autoLog().catch((e) => console.error(e));
   if (!quick || sign(state) !== seen) quick && route === shownAs ? catchUp() : draw();
   openedIn = Math.round(performance.now());
   // The first Chillara's data matters only before this one has any, so it never holds up a normal opening.
   setTimeout(() => readOld().then((o) => { if ((oldData = o) && (!accs().length || route === "prefs")) catchUp(); }), accs().length ? 4000 : 0);
+  if (aside.length) toast(`${plural(aside.length, "damaged record")} could not be read.`, { sub: "Nothing was deleted. Settings says more.", tone: "warn", long: true });
   if (mode === "memory") toast("This browser is not saving your entries.", { sub: "Open the page in a normal window, not a private one.", tone: "warn", long: true });
   if (!conf().demo && vals(state, "txns").length > 20 && Date.now() - (+conf().backupAt || +conf().askedAt || 0) > 14 * 864e5 && mode !== "cloud") { await commit([setting({ askedAt: Date.now() })]); toast("Two weeks without a backup.", { act: { a: "backup", text: "Save one" }, long: true }); }
-})();
+})().catch((e) => { console.error(e); trouble(); });
 
 if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator) {
   // The first opening after an update still shows the saved copy, so say when the new one is ready.

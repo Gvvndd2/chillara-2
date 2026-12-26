@@ -28,7 +28,7 @@ Plain JavaScript with no packages. The files at the top are the built app, and `
 | `fx.js` | the orb, sounds, animations |
 | `home.js` `entry.js` `plan.js` `insights.js` `prefs.js` | the screens |
 
-Build with `node build.mjs` inside `source/`, then copy `dist/app/` to the top. Test the calculations with `node test/unit.mjs`.
+Build with `node build.mjs` inside `source/`, then copy `dist/app/` to the top. Test the calculations with `node test/unit.mjs`. `node test/audit.mjs` and `python3 test/audit.py` check every fault an audit found: each one fails on the version before the fix.
 
 ## How the assistant works
 No internet and no language model. Rules find amounts, dates, people and payment methods in a sentence. A naive Bayes classifier picks the category from a starter word list plus your own entries, and forgives spelling mistakes. Correcting a category teaches it. Questions are matched to the same sums the rest of the app uses.
