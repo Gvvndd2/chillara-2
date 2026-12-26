@@ -3464,7 +3464,14 @@ applyLook();
   if (!conf().demo && vals(state, "txns").length > 20 && Date.now() - (+conf().backupAt || +conf().askedAt || 0) > 14 * 864e5 && mode !== "cloud") { await commit([setting({ askedAt: Date.now() })]); toast("Two weeks without a backup.", { act: { a: "backup", text: "Save one" }, long: true }); }
 })();
 
-if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator) {
+  // The first opening after an update still shows the saved copy, so say when the new one is ready.
+  const sw = navigator.serviceWorker, had = !!sw.controller;
+  let last = Date.now();
+  sw.register("sw.js").then((r) => document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - last > 36e5) { last = Date.now(); r.update().catch(() => {}); } })).catch(() => {});
+  ACT.reload = () => location.reload();
+  if (had) sw.addEventListener("controllerchange", () => toast("A new version is ready.", { act: { a: "reload", text: "Reload" }, long: true }));
+}
 }
 </script>
 </body>
