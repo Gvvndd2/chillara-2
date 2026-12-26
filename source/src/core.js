@@ -296,7 +296,7 @@ function paysFor(S, key, v, only) {
 function refundOf(t, v, account) {
   let left = v;
   const parts = t.parts.map((p) => { const a = Math.min(p.amount, left); left -= a; return { cat: p.cat, amount: a }; }).filter((p) => p.amount > 0);
-  return { type: "refund", amount: v, account, note: t.note || "", tags: [], parts, person: t.person, of: t.id };
+  return { type: "refund", amount: v, account, note: t.note || "", tags: [], parts, person: t.person, of: t.id, ...(t.label ? { label: t.label } : {}) };
 }
 // Will they pay you back? Goes by what you answered last time, for small amounts and bigger ones apart.
 var SMALL = 5000;
@@ -581,8 +581,8 @@ function guessLabel(S, note, cat) {
 function insights(S, today) {
   const f = (v) => fmt(v, cfg(S)), ym = monthOf(today), out = [], m = monthStats(S, ym, today), n = vals(S, "txns").filter((t) => t.type === "expense").length;
   if (n < 5) return { out, need: 5 - n };
-  const from = addDays(today, -29), by = {}, count = {};
-  eachSpend(S, from, today, (c, v, t) => { if (needOf(S, t) !== "need" && !t.recur) { by[c] = (by[c] || 0) + v; count[c] = (count[c] || 0) + (v > 0 ? 1 : 0); } });
+  const from = addDays(today, -29), by = {}, count = {};      // money spent on people is not a leak, so it is left out here
+  eachSpend(S, from, today, (c, v, t) => { if (needOf(S, t) !== "need" && !t.recur && !t.gave && !t.of) { by[c] = (by[c] || 0) + v; count[c] = (count[c] || 0) + (v > 0 ? 1 : 0); } });
   const leak = Object.entries(by).filter(([c, v]) => v > 0 && S.cats[c]).sort((a, b) => b[1] - a[1])[0];
   if (leak) out.push({ k: "leak", title: `${S.cats[leak[0]].name} is your biggest leak`, text: `${f(leak[1])} on wants in the last 30 days, across ${count[leak[0]]} ${count[leak[0]] === 1 ? "purchase" : "purchases"}. Halving it saves about ${f(Math.floor(leak[1] * 6 / 1e4) * 1e4)} a year.`, cat: leak[0] });
   const p = projection(S, today), money = Math.max(cfg(S).cap || 0, 0) || m.income;

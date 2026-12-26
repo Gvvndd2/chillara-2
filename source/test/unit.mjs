@@ -89,6 +89,11 @@ t("maybes, treats and money that comes back", () => {
   put("flowers 200 for mom"); assert.equal(who("mom").items[0].t.gave, "gift"); assert.equal(X.friendBalances(S).some((x) => x.key === "mom"), false); assert.equal(X.keptIn(who("mom"), "2026-12-01", "2026-12-31"), 20000);
   put("rahul gave me 650 back"); assert.equal(X.friendBalances(S).find((x) => x.key === "rahul").balance, -5000);
 });
+t("what you spend on people is never called a leak", () => {
+  const S = mk(); for (let i = 0; i < 6; i++) add(S, { date: D, amount: 1000, note: "Chai", label: "want" }); add(S, { date: D, amount: 90000, cat: "other", person: "Mom", gave: "gift", note: "Saree", label: "want" }); const m = add(S, { date: D, amount: 5000, person: "Rahul", gave: "maybe", note: "Juice", label: "want" });
+  const l = X.insights(S, D).out.find((x) => x.k === "leak"); assert.equal(l.cat, "food"); assert.match(l.text, /₹60 on wants/);
+  add(S, X.refundOf(m, 5000, "bank1") && { date: D, ...X.refundOf(m, 5000, "bank1") }); assert.match(X.insights(S, D).out.find((x) => x.k === "leak").text, /₹60 on wants/); assert.match(X.insights(S, D).out.find((x) => x.k === "needs").text, /wants ₹960/);
+});
 t("the answer for each person is remembered", () => {
   const S = mk(); let n = 0; const has = (person, amount, o) => { const id = "w" + ++n; S.txns = { ...S.txns, [id]: { id, created: n, date: D, note: "", tags: [], amount, person, account: "bank1", ...o } }; }, loan = { type: "transfer", to: "friends" }, gave = (g) => ({ type: "expense", gave: g, parts: [] });
   assert.deepEqual([X.willOf(S, "Mom", 90000), X.willOf(S, "my gf", 1000), X.willOf(S, "Rahul", 1000), X.willOf(S, "Rahul", 20000), X.willOf(S, "", 0)], ["no", "no", "maybe", "yes", "yes"]);
