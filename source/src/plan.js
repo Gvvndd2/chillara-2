@@ -173,11 +173,44 @@ ACT.dropit = async (el) => { const i = state.impulses[el.dataset.id]; await save
 ACT.buyit = (el) => { const i = state.impulses[el.dataset.id]; openEntry({ wait: i.id, mode: "expense", amount: amountIn(i.amount), note: i.name, date: today(), cat: suggest(state, i.name) || cats()[0].id, picked: false, account: startAcc("expense"), label: "want", labelSet: true, person: "", dir: "to", to: "" }); };
 
 // ---------------------------------------------------------------- friends
-VIEW["plan-friends"] = () => {
-  const l = friendBalances(state).sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance)), owed = l.reduce((s, x) => s + Math.max(0, x.balance), 0), owe = l.reduce((s, x) => s + Math.max(0, -x.balance), 0);
-  return planPage("friends", l.length ? `<div class="panel two"><div><span class="dim">They owe you</span><p class="big">${m(owed, "owed")}</p></div><div><span class="dim">You owe</span><p class="big">${m(owe, "owe")}</p></div></div>
-  ${panel("Open balances", `<ul class="rows">${l.map((x) => `<li class="row">${icoin("friends")}<span class="t"><b>${esc(x.person)}</b><small class="wrap">${x.balance > 0 ? "owes you" : "you owe"} since ${niceDate(x.last)}</small></span><span class="amt ${x.balance > 0 ? "plus" : ""}">${m(Math.abs(x.balance))}</span><button class="btn sm" data-a="settle" data-id="${esc(x.person)}">Settle</button></li>`).join("")}</ul>`, '<button class="link" data-a="add" data-k="friends">Add</button>')}<p class="dim">Money lent does not count as spending. It leaves money left until it comes back.</p>` : panel("", empty("friends", "Everyone is square", "When you pay for a friend, or they pay for you, add it here so it is not forgotten.", '<button class="btn main" data-a="add" data-k="friends">Add money with a friend</button>')));
+const palOpen = new Map();                          // which friends are expanded, and whether all their entries show
+const PAL_ROWS = 10;
+const palState = (v) => v > 0 ? `owes you ${m(v)}` : v < 0 ? `you owe ${m(-v)}` : "all square";
+function palWhat({ t, v, was }, who) {
+  if (t.type === "expense") return `${who} paid for you`;
+  if (t.type === "refund") return "Refund";
+  return v > 0 ? was < 0 ? "You paid back" : "You gave" : was > 0 ? `${who} paid you back` : `${who} gave you`;
+}
+function palInner(x) {
+  const who = x.person, all = palOpen.get(x.key) === "all", list = [...x.items].reverse(), l = all ? list : list.slice(0, PAL_ROWS), own = (t) => [t.account, t.to].find((a) => a && state.accounts[a]?.type !== "friends");
+  return `<div class="palin"><div class="palsum"><div><span class="dim">From you</span><b>${m(x.from)}</b></div><div><span class="dim">From ${esc(who)}</span><b>${m(x.got)}</b></div><div><span class="dim">${x.balance > 0 ? "Owes you" : x.balance < 0 ? "You owe" : "Left"}</span><b class="${x.balance > 0 ? "plus" : ""}">${m(Math.abs(x.balance))}</b></div></div>
+  <ul class="palog">${l.map((i) => { const t = i.t, a = own(t); return `<li><button class="row" data-a="edit" data-id="${esc(t.id)}"><span class="t"><b class="wrap">${esc(palWhat(i, who))}</b><small class="wrap">${esc([dayName(t.date), t.note, a ? `${t.to === a ? "into" : "from"} ${accName(a)}` : t.parts ? catName(t.parts[0].cat) : ""].filter(Boolean).join(", "))}</small></span><span class="amt">${m(t.amount)}<small>${palState(i.after)}</small></span></button></li>`; }).join("")}</ul>
+  <div class="btns">${list.length > l.length ? `<button class="btn sm" data-a="palall" data-id="${esc(x.key)}">Show all ${list.length}</button>` : ""}<button class="btn sm" data-a="add" data-k="friends" data-p="${esc(who)}">Add entry</button></div></div>`;
+}
+const palRow = (x) => {
+  const on = palOpen.has(x.key), b = x.balance;
+  return `<li class="pal" data-id="${esc(x.key)}"><div class="row"><button class="palbtn" data-a="pal" data-id="${esc(x.key)}" aria-expanded="${on}">${icoin("friends")}<span class="t"><b>${esc(x.person)}${icon("down")}</b><small class="wrap">${b ? `${b > 0 ? "owes you" : "you owe"} since ${niceDate(x.since)}` : `square since ${niceDate(x.last)}`}</small></span>${b ? `<span class="amt ${b > 0 ? "plus" : ""}">${m(Math.abs(b))}</span>` : ""}</button>${b ? `<button class="btn sm" data-a="settle" data-id="${esc(x.person)}" aria-label="Settle with ${esc(x.person)}">Settle</button>` : ""}</div><div class="fold"${on ? "" : " hidden"}>${on ? palInner(x) : ""}</div></li>`;
 };
+VIEW["plan-friends"] = () => {
+  const book = friendBook(state), l = book.filter((x) => x.balance).sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance)), done = book.filter((x) => !x.balance).sort((a, b) => a.last < b.last ? 1 : -1), owed = l.reduce((s, x) => s + Math.max(0, x.balance), 0), owe = l.reduce((s, x) => s + Math.max(0, -x.balance), 0);
+  const old = done.length ? panel("Settled", `<ul class="rows">${done.map(palRow).join("")}</ul>`) : "";
+  return planPage("friends", l.length ? `<div class="panel two"><div><span class="dim">They owe you</span><p class="big">${m(owed, "owed")}</p></div><div><span class="dim">You owe</span><p class="big">${m(owe, "owe")}</p></div></div>
+  ${panel("Open balances", `<ul class="rows">${l.map(palRow).join("")}</ul>`, '<button class="link" data-a="add" data-k="friends">Add</button>')}${old}<p class="dim">Tap a name to see every entry. Money lent does not count as spending. It leaves money left until it comes back.</p>` : panel("", empty("friends", "Everyone is square", "When you pay for a friend, or they pay for you, add it here so it is not forgotten.", '<button class="btn main" data-a="add" data-k="friends">Add money with a friend</button>')) + old);
+};
+// Opens and closes in place, so the rest of the page and your scroll position stay put.
+ACT.pal = (el) => {
+  const k = el.dataset.id, li = el.closest(".pal"), box = $(".fold", li), on = !palOpen.has(k), x = friendBook(state).find((p) => p.key === k);
+  if (!x) return;
+  if (on) palOpen.set(k, "some"); else palOpen.delete(k);
+  el.setAttribute("aria-expanded", on);
+  box.getAnimations().forEach((a) => a.cancel());
+  if (on) { box.innerHTML = palInner(x); box.hidden = false; }
+  const h = box.scrollHeight, end = () => { if (!palOpen.has(k)) { box.hidden = true; box.innerHTML = ""; } };
+  if (!lively()) return end();
+  const a = box.animate([{ height: on ? 0 : h + "px", opacity: on ? 0 : 1 }, { height: on ? h + "px" : 0, opacity: on ? 1 : 0 }], { duration: on ? 260 : 180, easing: "cubic-bezier(.2,.8,.2,1)" });
+  a.onfinish = end;
+};
+ACT.palall = (el) => { palOpen.set(el.dataset.id, "all"); draw(); };
 ACT.settle = (el) => {
   const x = friendBalances(state).find((p) => p.person === el.dataset.id);
   if (x) openEntry({ mode: "friends", dir: x.balance > 0 ? "back" : "to", amount: amountIn(Math.abs(x.balance)), note: "", person: x.person, date: today(), cat: cats()[0]?.id, account: startAcc("expense"), label: "", to: "" });

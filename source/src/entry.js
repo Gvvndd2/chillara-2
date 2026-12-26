@@ -4,7 +4,7 @@ const modeOf = (t) => { const fr = (id) => state.accounts[id]?.type === "friends
 ACT.add = (el) => {
   if (!accs().length) return go("home");
   const k = el?.dataset?.k || "expense";
-  openEntry({ mode: k, amount: "", note: "", date: el?.dataset?.date || today(), cat: el?.dataset?.cat || (k === "income" ? cats("income")[0]?.id : usual(state, "expense", "cat") || cats()[0]?.id), picked: !!el?.dataset?.cat, account: startAcc(k), label: "", person: "", dir: "to", to: "" });
+  openEntry({ mode: k, amount: "", note: "", date: el?.dataset?.date || today(), cat: el?.dataset?.cat || (k === "income" ? cats("income")[0]?.id : usual(state, "expense", "cat") || cats()[0]?.id), picked: !!el?.dataset?.cat, account: startAcc(k), label: "", person: el?.dataset?.p || "", dir: "to", to: "" });
 };
 const startAcc = (k) => { const l = accs(isSpendable), u = usual(state, k === "income" ? "income" : "expense", "account"); return l.some((a) => a.id === u) ? u : (l.find((a) => a.type === "bank") || l[0])?.id; };
 ACT.edit = (el) => {

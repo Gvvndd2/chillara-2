@@ -5,7 +5,7 @@ A private money app that runs in your browser. It shows what is left this month 
 **Open it:** https://gvvndd2.github.io/chillara-2/
 
 - **Offline assistant:** type `lunch 120, auto 60 and lent rahul 200` and it logs all three. Ask `how much on food last week?` or `can I afford 1500 shoes?` and it answers from your entries
-- Budgets with warnings at 80% and 100%, bills with yearly cost, savings goals, a 24-hour wait list, friends' balances
+- Budgets with warnings at 80% and 100%, bills with yearly cost, savings goals, a 24-hour wait list, friends' balances with every entry behind them
 - Spending calendar, what-if sliders, weekly review, monthly recap, badges
 - Light and dark, 4 accent colours, sound, vibration and animation settings
 - Works offline and installs on a phone from the browser menu

@@ -68,7 +68,12 @@ async def main_flow(b,w,h,touch,calm=False):
     # wait list
     await a.go('plan-wait'); await p.fill('#i-name','Earbuds'); await p.fill('#i-amount','1499'); await p.wait_for_timeout(60); yes(tag+' price check','Safe per day would go' in await a.t('#price')); await a.click('[data-f=wait] .main'); yes(tag+' cannot buy early',await p.locator('[data-a=buyit]').is_disabled())
     # friends
-    await a.quick('lent 200 rahul'); await a.go('plan-friends'); yes(tag+' owed','Rahul' in await a.t('#app') and '₹200' in await a.t('.big')); await a.click('[data-a=settle]'); await a.click('#sheet .foot .main'); yes(tag+' settled','square' in await a.t('#app'))
+    await a.quick('lent 200 rahul'); await a.go('plan-friends'); yes(tag+' owed','Rahul' in await a.t('#app') and '₹200' in await a.t('.big')); yes(tag+' friend starts closed',not await p.locator('.fold').is_visible())
+    y0=await p.evaluate('scrollY'); await a.click('[data-a=pal]'); await p.wait_for_timeout(350); x=await a.t('.fold'); yes(tag+' friend opens in place','You gave' in x and 'owes you ₹200' in x and 'From Rahul' in x and 'plan-friends' in p.url,x); eq(tag+' page did not jump',await p.evaluate('scrollY'),y0); eq(tag+' says it is open',await p.get_attribute('[data-a=pal]','aria-expanded'),'true')
+    await a.click('.palog [data-a=edit]'); await p.fill('#i-amount','250'); await a.click('#sheet .foot .main'); x=await a.t('.fold'); yes(tag+' edit updates it, still open','owes you ₹250' in x,x)
+    await a.click('.fold [data-a=add]'); eq(tag+' name filled in',await p.input_value('#i-person'),'Rahul'); await p.click('#sheet [data-a=close]')
+    await a.click('[data-a=pal]'); await p.wait_for_timeout(350); yes(tag+' friend closes',not await p.locator('.fold').is_visible()); await a.click('[data-a=pal]')
+    await a.click('[data-a=settle]'); await a.click('#sheet .foot .main'); x=await a.t('#app'); yes(tag+' settled','Everyone is square' in x); yes(tag+' settled history kept','paid you back' in x and 'You gave' in x and 'all square' in x,x)
     # calendar, no-spend day
     await a.go('insights-calendar'); await a.click('[data-a=day][data-id="2026-12-20"]'); await a.click('#app [data-a=quiet]'); yes(tag+' no-spend','A no-spend day' in await a.t('#app .two-up'))
     # what if

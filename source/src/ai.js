@@ -409,7 +409,7 @@ function answer(S, text, today) {
   // friends
   const fr = friendBalances(S), who = fr.find((x) => s.includes(` ${x.person.toLowerCase()} `) || s.includes(` ${x.person.toLowerCase()}'s `)) || [...W.people].filter((x) => s.includes(` ${x} `)).map((x) => ({ person: cap1(x), balance: 0 }))[0];
   if (!has(/\b(card|cc)\b/) && has(/\b(owe|owes|owed|debts?|lent|borrowed)\b/) || who && has(/\b(settle|balance|square)\b/)) {
-    if (who) return out(who.balance > 0 ? `${who.person} owes you ${f(who.balance)}, since ${niceDate(who.last)}.` : who.balance < 0 ? `You owe ${who.person} ${f(-who.balance)}, since ${niceDate(who.last)}.` : `You and ${who.person} are square.`, who.balance ? { act: { a: "settle", id: who.person, text: "Settle it" } } : {});
+    if (who) return out(who.balance > 0 ? `${who.person} owes you ${f(who.balance)}, since ${niceDate(who.since)}.` : who.balance < 0 ? `You owe ${who.person} ${f(-who.balance)}, since ${niceDate(who.since)}.` : `You and ${who.person} are square.`, who.balance ? { act: { a: "settle", id: who.person, text: "Settle it" } } : {});
     const mine = has(/\bdo i owe\b|\bi owe\b/), l = fr.filter((x) => mine ? x.balance < 0 : x.balance > 0).sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance));
     return out(l.length ? `${mine ? "You owe" : "You are owed"} ${f(l.reduce((a, x) => a + Math.abs(x.balance), 0))}: ${l.map((x) => `${x.person} ${f(Math.abs(x.balance))}`).join(", ")}.${mine ? "" : " Ask for the oldest one today."}` : mine ? "You owe nobody." : "Nobody owes you anything.");
   }

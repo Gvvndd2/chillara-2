@@ -229,16 +229,28 @@ var mainGoal = (S, today2) => activeGoals(S).filter((g) => goalState(S, g, today
 var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 var niceDate = (d) => `${+d.slice(8)} ${MON[+d.slice(5, 7) - 1]}`;
 var niceMonth = (ym2) => `${MON[+ym2.slice(5, 7) - 1]} ${ym2.slice(0, 4)}`;
-function friendBalances(S) {
+/* Every friend with their full history, oldest entry first. v is what the entry did to the balance:
+   above zero they owe you more, below zero they owe you less. since is when the balance last left zero or changed sides. */
+function friendBook(S) {
   const o = {};
   for (const t of vals(S, "txns")) for (const [a, v] of effects(t)) if (S.accounts[a]?.type === "friends") {
     const p = (t.person || "Someone").trim(), k = p.toLowerCase();
-    o[k] ||= { person: p, balance: 0, last: "" };
-    o[k].balance += v;
-    if (t.date > o[k].last) o[k].last = t.date;
+    (o[k] ||= { key: k, person: p, balance: 0, since: "", last: "", from: 0, got: 0, items: [] }).items.push({ t, v, after: 0 });
   }
-  return Object.values(o).filter((x) => x.balance !== 0);
+  return Object.values(o).map((x) => {
+    x.items.sort((a, b) => a.t.date === b.t.date ? a.t.created - b.t.created : a.t.date < b.t.date ? -1 : 1);
+    for (const i of x.items) {
+      const was = x.balance;
+      i.was = was;
+      i.after = x.balance += i.v;
+      if (i.v > 0) x.from += i.v; else x.got -= i.v;
+      if (Math.sign(was) !== Math.sign(i.after)) x.since = i.t.date;
+      x.last = i.t.date;
+    }
+    return x;
+  });
 }
+var friendBalances = (S) => friendBook(S).filter((x) => x.balance !== 0);
 function dailyAverage(S, today2) {
   const first = vals(S, "txns").filter((t) => t.type === "expense" && !t.recur && t.date <= today2).map((t) => t.date).sort()[0];
   const span2 = first ? Math.min(60, diffDays(first, today2) + 1) : 0;
