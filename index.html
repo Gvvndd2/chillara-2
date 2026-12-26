@@ -49,7 +49,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .app{max-width:1500px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 16px calc(env(safe-area-inset-bottom) + 104px)}
 .top{display:flex;align-items:center;gap:2px;min-height:50px}.top h1{flex:1}.top .streak{display:flex;align-items:center;gap:4px;font-weight:620;padding:0 10px;min-height:44px;border-radius:22px;color:var(--ink)}.top .streak svg{color:var(--warnf);width:20px}
 .top .streak.off svg{color:var(--dim)}
-.nav{position:fixed;z-index:20;inset:auto 0 0;padding:6px 10px calc(env(safe-area-inset-bottom) + 6px);background:oklch(from var(--card) l c h/.96);backdrop-filter:blur(18px);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;border-top:1px solid var(--line)}
+.nav{position:fixed;z-index:20;inset:auto 0 0;padding:6px 10px calc(env(safe-area-inset-bottom) + 6px);background:var(--card);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;border-top:1px solid var(--line)}
 .nav button{min-height:52px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;color:var(--dim);border-radius:14px;transition:transform .28s var(--spring),color var(--t)}
 .nav button[aria-current]{color:var(--act);font-weight:640}.nav button[aria-current] svg{stroke-width:2.3}
 .nav .add{background:var(--ac);color:var(--on);width:60px;height:60px;border-radius:50%;justify-self:center;margin-top:-22px;box-shadow:0 8px 22px oklch(from var(--ac) l c h/.4)}.nav .add svg{width:28px;height:28px;stroke-width:2.4}.nav .add em,.nav .brand,.nav kbd{display:none}.nav em{font-style:normal}
@@ -88,8 +88,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .opts .wt{flex:1 1 120px}.opts .wd{flex:1 1 150px}
 /* a friend expands in place */
 .palbtn{flex:1;min-width:0;display:flex;align-items:center;gap:14px;text-align:start;min-height:44px}.palbtn .t b{display:flex;align-items:center;gap:4px}.palbtn .t b svg{width:16px;height:16px;flex:none;color:var(--dim);transition:transform .2s ease-out}.palbtn[aria-expanded=true] .t b svg{transform:rotate(180deg)}
-.fold{overflow:hidden}.palin{padding:2px 0 16px}.palsum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:var(--sunk);border-radius:14px;padding:12px 14px}.palsum div{display:grid;grid-template-rows:1fr auto;min-width:0}.palsum span{font-size:13px;overflow-wrap:anywhere}.palsum b{font-variant-numeric:tabular-nums}
-.palog{margin:4px 0 10px}.palog li+li{border-top:1px solid var(--line)}.palog .row{padding-inline:14px;min-height:56px}.palog .row .t b.wrap{white-space:normal}.palin .btns{padding-inline:14px}
+.fold{overflow:hidden}.palin{padding:2px 0 16px}.palsum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:var(--sunk);border-radius:14px;padding:12px 14px}.palsum div{display:grid;grid-template-rows:1fr auto;min-width:0}.palsum span{font-size:13px;overflow-wrap:anywhere}.palsum b{font-variant-numeric:tabular-nums;font-size:15px}.palsum b span{font-size:inherit}
+.two-b{padding:0 0 12px 48px}.palog .two-b{padding:0 14px 12px}.palsum+.palsum{margin-top:8px}.palog{margin:4px 0 10px}.palog li+li{border-top:1px solid var(--line)}.palog .row{padding-inline:14px;min-height:56px}.palog .row .t b.wrap{white-space:normal}.palin .btns{padding-inline:14px}
 [data-motion=off] .palbtn .t b svg{transition:none}
 @media(max-width:480px){.pal>.row,.palbtn{gap:10px}.pal>.row>.btn{padding-inline:11px}.palog .row{padding-inline:4px;gap:10px}.palin .btns{padding-inline:0}.palsum{padding:12px}}
 @media(hover:hover){.palbtn:hover .t b{color:var(--act)}.palog .row:hover{background:var(--sunk);border-radius:12px}}
@@ -111,7 +111,7 @@ fieldset{display:grid;gap:8px}legend{margin-bottom:8px}
 input[type=range]{appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--ac) calc(var(--v,0)*1%),var(--sunk) 0)}input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--sunk)}input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--ac)}input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;border-radius:50%;background:var(--card);border:3px solid var(--ac);margin-top:-9px}input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--card);border:3px solid var(--ac)}
 .err{color:var(--bad);font-weight:600}
 /* sheet */
-dialog{border:0;padding:0;color:inherit;background:none;max-width:none;max-height:none}dialog::backdrop{background:oklch(.12 .03 var(--h)/.5);backdrop-filter:blur(3px)}
+dialog{border:0;padding:0;color:inherit;background:none;max-width:none;max-height:none}dialog::backdrop{background:oklch(.12 .03 var(--h)/.6)}@media(hover:hover){dialog::backdrop{background:oklch(.12 .03 var(--h)/.5);backdrop-filter:blur(3px)}}
 #sheet{background:var(--card);width:100%;margin:auto 0 0;border-radius:28px 28px 0 0;max-height:min(94dvh,900px);overflow-y:auto;overscroll-behavior:contain;box-shadow:var(--shadow)}
 #sheet>header{position:sticky;top:0;z-index:3;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:12px 10px 4px 20px}#sheet>header h2{font-size:20px}
 #sheet .body{padding:6px 20px calc(env(safe-area-inset-bottom) + 20px)}#sheet form{display:grid;gap:16px}#sheet .foot{position:sticky;bottom:0;background:linear-gradient(transparent,var(--card) 14px);padding:16px 0 4px;margin-bottom:-8px;z-index:2}#sheet .foot .main{flex:1}
@@ -443,6 +443,50 @@ function friendBook(S) {
   });
 }
 var friendBalances = (S) => friendBook(S).filter((x) => x.balance !== 0);
+
+/* Money paid for someone that is not a plain loan. On an expense, "gave" says which kind:
+     maybe  it may come back. It stays open until you say it came back or you let it go.
+     gone   you let it go. A loan that is let go becomes an expense from the friends account.
+     gift   for someone you never expect it back from.
+   All of it counts as spending from the start, so money left is never too hopeful. Money that does come back is a
+   refund entry, and its "of" names the entry it belongs to. */
+var CLOSE = new Set("mom mum mummy mother umma ummi amma dad daddy father uppa vappa abba achan papa parents family sister brother chechi chettan ikka itha grandma grandpa gf girlfriend bf boyfriend wife husband fiancee fiance".split(" "));
+var isClose = (n) => CLOSE.has(n.trim().toLowerCase().replace(/^my /, ""));
+function gaveBook(S) {
+  const back = {}, o = {};
+  for (const t of vals(S, "txns")) if (t.type === "refund" && t.of) back[t.of] = (back[t.of] || 0) + t.amount;
+  for (const t of vals(S, "txns")) if (t.gave && t.type === "expense") {
+    const p = (t.person || "Someone").trim(), k = p.toLowerCase(), got = Math.min(t.amount, back[t.id] || 0), open = t.gave === "maybe" ? t.amount - got : 0;
+    const x = o[k] ||= { key: k, person: p, items: [], kept: 0, open: 0, tries: 0, paid: 0 };
+    x.items.push({ t, got, open });
+    x.kept += t.amount - got;
+    x.open += open;
+    if (got || t.gave === "gone") { x.tries++; if (got) x.paid++; }      // one that is still open has not been missed yet
+  }
+  return Object.values(o).map((x) => { x.items.sort((a, b) => byWhen(a.t, b.t)); return x; });
+}
+var keptIn = (x, a, z) => x.items.reduce((s, i) => s + (i.t.date >= a && i.t.date <= z ? i.t.amount - i.got : 0), 0);
+// Which open entries does this money pay for? One of exactly that size, otherwise the oldest first.
+function paysFor(S, key, v, only) {
+  const l = (gaveBook(S).find((x) => x.key === key)?.items || []).filter((i) => i.open > 0 && (!only || i.t.id === only)), same = l.find((i) => i.open === v), out = [];
+  let left = v;
+  for (const i of same ? [same] : l) { const a = Math.min(left, i.open); if (a > 0) out.push({ t: i.t, v: a }); left -= a; }
+  return { list: out, left };
+}
+function refundOf(t, v, account) {
+  let left = v;
+  const parts = t.parts.map((p) => { const a = Math.min(p.amount, left); left -= a; return { cat: p.cat, amount: a }; }).filter((p) => p.amount > 0);
+  return { type: "refund", amount: v, account, note: t.note || "", tags: [], parts, person: t.person, of: t.id };
+}
+// Will they pay you back? Goes by what you answered last time, for small amounts and bigger ones apart.
+var SMALL = 5000;
+function willOf(S, name, v) {
+  const k = name.trim().toLowerCase(), said = (t) => t.type === "transfer" && S.accounts[t.to]?.type === "friends" ? "yes" : t.type !== "expense" || !t.gave ? null : t.gave === "gift" ? "no" : "maybe";
+  const l = vals(S, "txns").filter((t) => t.person && t.person.trim().toLowerCase() === k && said(t)).sort((a, b) => b.created - a.created), same = l.find((t) => t.amount <= SMALL === v <= SMALL);
+  if (same) return said(same);
+  if (l.length ? said(l[0]) === "no" : isClose(name)) return "no";
+  return v > 0 && v <= SMALL ? "maybe" : "yes";
+}
 function dailyAverage(S, today2) {
   const first = vals(S, "txns").filter((t) => t.type === "expense" && !t.recur && t.date <= today2).map((t) => t.date).sort()[0];
   const span2 = first ? Math.min(60, diffDays(first, today2) + 1) : 0;
@@ -587,7 +631,7 @@ function favourites(S, today2, n = 4) {
 }
 function findSubs(S, today2) {
   const g = {}, known = new Set(vals(S, "recur").map((r) => words(r.name).join(" "))), out = [];
-  for (const t of vals(S, "txns")) if (t.type === "expense" && !t.recur && t.note && t.parts.length === 1) {
+  for (const t of vals(S, "txns")) if (t.type === "expense" && !t.recur && !t.gave && t.note && t.parts.length === 1) {
     const k = words(t.note).join(" ");
     if (!known.has(k)) (g[k] ||= []).push(t);
   }
@@ -791,12 +835,16 @@ const LEX = {
   outings: "movie movies cinema theatre outing trip party game gaming bowling mall pvr inox turf concert fest trek picnic tour museum zoo park arcade snooker oyo stay ticket tickets resort entry",
   college: "book books pen pens pencil print prints printing printout printouts xerox photocopy lab notebook notes fee fees exam record stationery file files assignment calculator course udemy project tuition college library textbook",
   phone: "recharge jio airtel vi bsnl data wifi internet sim mobile netflix spotify hotstar youtube subscription icloud phone topup",
-  shopping: "shirt tshirt shoes shoe amazon flipkart myntra dress clothes jeans hoodie jacket sweater cap watch bag backpack sandals chappal slippers socks belt perfume uniqlo zara decathlon ajio meesho trousers pants earbuds earphones headphones charger cable gadget mouse keyboard bedsheet blanket bucket pillow lamp shopping gloves thermals cover case temperedglass stand",
+  shopping: "shirt tshirt shoes shoe amazon flipkart myntra dress clothes jeans hoodie jacket sweater cap watch bag backpack sandals chappal slippers socks belt perfume uniqlo zara decathlon ajio meesho trousers pants earbuds earphones headphones charger cable gadget mouse keyboard bedsheet blanket bucket pillow lamp saree sari churidar kurta kurti toy teddy shopping gloves thermals cover case temperedglass stand",
   health: "medicine medicines tablet tablets doctor pharmacy hospital gym protein whey creatine haircut barber salon clinic checkup dentist ors shampoo soap toothpaste facewash moisturizer sunscreen lotion trimmer razor health",
-  other: "laundry donation zakat sadaqah charity fine repair courier locker tip gift tailor rent electricity maintenance bangles"
+  other: "laundry donation zakat sadaqah charity fine repair courier locker tip gift tailor flowers flower bouquet rent electricity maintenance bangles"
 };
 const FAMILY = "mom mum mummy mother umma amma dad daddy father uppa achan papa parents home family ikka chettan brother sister bro uncle aunt aunty grandpa grandma vappa".split(" ");
 const NOBODY = new Set("me my mine him her them someone friend friends everyone guard driver beggar shop shopkeeper waiter sir teacher owner landlord barber the this that it bank atm work office college hostel mess canteen store online job shopkeeper back his cousin boss client customer seller selling sale food zerodha groww trading broker market company app website refund".split(" "));
+// "maybe he pays back" on its own says something about the entry next to it.
+const ABOUT_BACK = /\b(may ?be|might|not sure|idk|dunno|don'?t know|no idea|my treat|pays? (?:me |it )*back|(?:will|won'?t|would|may|does ?n'?t|need ?n'?t) (?:not |have to |need to )?(?:pay|return|give))\b/i;
+// Words after "for" that are never a person, however unfamiliar they look.
+const THINGS = new Set("semester sem month months week weeks year years day days night nights class classes trip room rooms work project office birthday event function fest festival eid onam vishu christmas diwali ramadan journey use fun free later tomorrow tonight today morning evening afternoon exam test interview meeting presentation event dept department batch group team club hour hours minute minutes person people persons two three four five six seven eight nine ten one all both each poor needy charity masjid mosque church temple orphanage community".split(" "));
 const FILL = new Set("i we me my a an the some of is was were am are been be had have has just also really so ok okay hey please pls paid pay paying spent spend spending bought buy buying purchased purchase took take taken got get cost costs costed worth total bill around about approx roughly only rs rupees did do done made make went came log add note put entry expense expenses there here now then again today and for on at to from in by with via using through each per it its this that vangi vaangi kazhichu".split(" "));
 const EDGE = new Set("and for on at to from in by with via using through of the a an my is was - & :".split(" "));
 // Words that say little on their own: "metro recharge" is about the metro.
@@ -970,6 +1018,7 @@ const cap1 = (x) => x[0].toUpperCase() + x.slice(1);
 function understand(S, text, today, now) {
   const W = learn(S), M = methods(S), out = { items: [], misses: [], quiet: [], bad: null };
   const caps = new Set((text.match(/(?<=\S\s+)\p{Lu}\p{Ll}+/gu) || []).map((x) => x.toLowerCase()));
+  text = text.replace(/\b((?:will|'ll|gonna|going to)\s+(?:pay|return|give)\b[^,.;\d]*?)\s+(?:by |on )?(?:tomorrow|tmrw|tmr|next (?:week|month)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/gi, "$1");      // when they will pay is not when you paid
   const { s: marked, bad } = markDates(tidyText(text), today);
   if (bad) { out.bad = bad; return out; }
   if (/\b(no|zero|nothing|didn'?t|did not|haven'?t|not) (?:\w+ )?(?:spen[dt]|spending|expenses?)\b|\bspent (?:nothing|zero|0)\b|\bno[- ]spend\b|^ *nothing(?: +(?:@\S+|at all|so far))* *$/i.test(marked) && !/[¤\s]\d/.test(marked.replace(/@\S+/g, "").replace(/spent 0/i, ""))) { out.quiet.push(marked.match(/@(\d{4}-\S+)/)?.[1] || today); return out; }
@@ -983,6 +1032,7 @@ function understand(S, text, today, now) {
   for (let i = 0; i < clauses.length; i++) {
     const c = clauses[i];
     if (c.nums) { list.push(c); continue; }
+    if (ABOUT_BACK.test(c.t) && (list.length || clauses[i + 1])) { const to = list.at(-1) || clauses[i + 1]; to === list.at(-1) ? to.t = to.t.trimEnd() + c.t : to.t = c.t.trimEnd() + to.t; to.date ||= c.date; continue; }
     const w = c.t.trim().split(" ").filter((x) => x && !FILL.has(x.toLowerCase()) && !/^(all|everything|both|total|cash)$/i.test(x) && !/^[@%]/.test(x));
     if (!w.length) {
       if (c.date) i === 0 ? c.first = true : all.date = c.date;
@@ -1017,6 +1067,7 @@ function understand(S, text, today, now) {
     }
     if (!p.acc && all.acc && item.t && ["expense", "refund"].includes(item.t.type) && isSpendable(S.accounts[item.t.account])) item.t.account = all.acc;
     out.items.push(item);
+    for (const x of item.also || []) out.items.push({ kind: "got", sure: true, date: item.date, t: { ...x, date: item.date, ...(item.t.time ? { time: item.t.time } : {}) } });
     for (const x of item.more || []) out.items.push({ kind: "lend", sure: true, date: item.date, t: { ...x, date: item.date, ...(item.t.time ? { time: item.t.time } : {}), account: item.t.account } });
   }
   return out;
@@ -1087,16 +1138,42 @@ function noteOf(t) {
 function meaning(S, W, M, p, caps, today) {
   const a = price(p.t);
   if (!a || !(a.v > 0) || !Number.isSafeInteger(a.v)) return null;
+  // Did they say whether it is coming back? Take that out of the words, so it does not end up in the note.
+  let tone = null;
+  const says = (t, re) => { if (re.test(a.rest)) { tone ??= t; a.rest = a.rest.replace(re, " "); } };
+  says("no", /\b(?:(?:as )?my treat\b|treat\b|for free|(?:and |but )?(?:he|she|they)? ?(?:no need|need ?n[o']?t|does ?n[o']?t have|won'?t|will not|not going|never)(?: to)? (?:pay|return|give)\b[^#]*)/i);
+  says("maybe", /\b(?:and |but )?(?:i |i'?m )?(?:may ?be|might|not sure|idk|dunno|(?:do not|don'?t) know|no idea|let'?s see)\b(?:(?: (?:if|whether|when))?(?: \p{L}+)? (?:will|would|can|might|may|pays|returns|gives)(?: (?:pay|return|give))?(?: (?:me|it))*(?: back)?|[^#]*$|)/iu);
+  says("maybe", /\b(?:and |but )?(?:if (?:he|she|they)|(?:he|she|they)? ?may (?:or|not|pay|return|give|come))\b(?:[^#]*$|)/i);
+  says("yes", /\b(?:and |but )?(?:he|she|they)?(?: (?:said|says|told me|promised))?(?: (?:he|she|they))? ?(?:will|'ll|gonna|should|has to|have to|must) (?:pay|return|give)\b[^#]*/i);
+  if (/\b(gift|gifted|treated)\b/i.test(a.rest)) tone ??= "no";
   const s = a.rest.toLowerCase().replace(/ +/g, " "), fr = vals(S, "accounts").find((x) => x.type === "friends")?.id || "friends", bank = M.bank?.id || M.list[0]?.id;
-  const isName = (w, strong) => !!w && !FAMILY.includes(w) && !NOBODY.has(w) && (W.people.has(w) || !FILL.has(w) && /^\p{L}{3,}$/u.test(w) && (caps.has(w) || strong && !known(W, w)));
+  const isName = (w, strong) => !!w && !FAMILY.includes(w) && !CLOSE.has(w) && !NOBODY.has(w) && (W.people.has(w) || !FILL.has(w) && /^\p{L}{3,}$/u.test(w) && (caps.has(w) || strong && !known(W, w)));
   const N = "(\\p{L}+)", try_ = (...res) => { for (const [re, strong] of res) { const m = s.match(new RegExp(re, "iu")); const n = m?.slice(1).find((x) => x && isName(x, strong)); if (n) return { n, m }; } return null; };
   const usualAcc = (note) => { const k = W.notes.get(words(note).join(" ")), l = k && Object.entries(k.accs).filter(([id]) => isSpendable(S.accounts[id]) && !S.accounts[id].archived).sort((x, y) => y[1] - x[1])[0]?.[0]; const u = l || usual(S, "expense", "account"); return isSpendable(S.accounts[u]) && !S.accounts[u].archived ? u : bank; };
-  const strip = (n, ...more) => noteOf(a.rest.replace(new RegExp(`\\b(?:to|from|for|by|with)? ?${n}(?:'s)?\\b`, "iu"), " ").replace(new RegExp(`\\b(${["lent", "lend", "loaned", "gave", "given", "give", "sent", "send", "transferred", "returned", "repaid", "back", "borrowed", "owes?", "me", "received", "got", "collected", "paid", "loan", "koduthu", "diya", "diye", "thannu", "ko", "ne", ...more].join("|")})\\b`, "gi"), " "));
+  const strip = (n, ...more) => noteOf(a.rest.replace(new RegExp(`\\b(?:(?:to|from|for|by|with) (?:(?:my|our|a) )?(?:(?:friend|frnd|roommate|classmate|senior|junior) )?)?${n}(?:'s)?\\b`, "iu"), " ").replace(new RegExp(`\\b(${["lent", "lend", "loaned", "gave", "given", "give", "sent", "send", "transferred", "returned", "repaid", "back", "borrowed", "owes?", "me", "received", "got", "collected", "paid", "loan", "koduthu", "diya", "diye", "thannu", "ko", "ne", "treated", "gifted", ...more].join("|")})\\b`, "gi"), " "));
   const friend = (n, way, note = strip(n)) => ({ kind: way ? "back" : "lend", sure: true, t: { type: "transfer", amount: a.v, account: way ? fr : p.acc || usualAcc(note), to: way ? p.acc || bank : fr, person: cap1(n), note, tags: [] } });
   const spend = (note, o = {}) => {
     const g = guess(S, note), other = vals(S, "cats").find((c) => c.kind === "expense" && !c.archived && (c.id === "other" || /^other/i.test(c.name)))?.id || W.live[0]?.id, cat = g.p >= 0.35 ? g.cat : other;
     const label = /\b(regret)\b/.test(s) ? "regret" : /\bneed(ed)?\b/.test(s) ? "need" : /\bwant(ed)?\b/.test(s) ? "want" : null, n2 = label ? noteOf(note.replace(/\b(need(ed)?|want(ed)?|regret)\b/gi, " ")) : note;
     return { kind: "expense", sure: g.p >= 0.6, list: g.cat ? [...new Set([...g.list.filter((x) => x !== "unrecorded").slice(0, 4), other])] : W.live.filter((x) => x.id !== "unrecorded").sort((x, y) => (x.rank ?? 9) - (y.rank ?? 9)).map((x) => x.id).slice(0, 9), t: { type: "expense", amount: a.v, account: p.acc || usualAcc(n2), note: n2, tags: [], parts: [{ cat, amount: a.v }], label: label || guessLabel(S, n2, cat), ...o } };
+  };
+  const nameOf = (n) => /^(gf|bf)$/.test(n) ? n.toUpperCase() : cap1(n);
+  // Money for someone: a loan, a maybe or a treat. soft means only "for rahul" was said, so a new name gets asked about.
+  const forWhom = (n, note, soft) => {
+    const old = W.people.has(n) || CLOSE.has(n), will = tone || (soft && !old ? "maybe" : willOf(S, n, a.v));
+    if (will === "yes") return friend(n, false, note);
+    const e = spend(note, { person: nameOf(n), gave: will === "no" ? "gift" : "maybe" });
+    if (!note) e.sure = true;
+    if (!old && !tone) e.will = nameOf(n);
+    return e;
+  };
+  // Money back pays off a loan first, then what might come back. Anything more is a loan to you.
+  const gotBack = (n) => {
+    const e = friend(n, true), loan = Math.max(0, friendBook(S).find((q) => q.key === n)?.balance || 0), { list, left } = paysFor(S, n, a.v - Math.min(a.v, loan)), into = e.t.to;
+    if (!list.length) return e;
+    const refunds = list.map((q) => refundOf(q.t, q.v, into)), rest = Math.min(a.v, loan) + left;
+    if (rest) { e.t.amount = rest; e.also = refunds; return e; }
+    return { kind: "got", sure: true, t: refunds[0], also: refunds.slice(1) };
   };
   const earn = (note, why) => { const c = suggest(S, `${note} ${why || ""}`, "income"), other = vals(S, "cats").find((x) => x.kind === "income" && !x.archived && /^other/i.test(x.name))?.id || vals(S, "cats").find((x) => x.kind === "income" && !x.archived)?.id; return { kind: "income", sure: !!c, list: vals(S, "cats").filter((x) => x.kind === "income" && !x.archived).sort((x, y) => (x.rank ?? 9) - (y.rank ?? 9)).map((x) => x.id).slice(0, 4), t: { type: "income", amount: a.v, account: p.acc || bank, note, tags: [], parts: [{ cat: c || other, amount: a.v }] } }; };
   const move = (from, to, note, extra) => from && to && from !== to ? { kind: "move", sure: true, t: { type: "transfer", amount: a.v, account: from, to, note, tags: [], ...extra } } : null;
@@ -1123,13 +1200,27 @@ function meaning(S, W, M, p, caps, today) {
   }
   if ((x = s.match(/\bsplit (?:in |into |between |among )?(\d+|#)? ?(?:ways|people)?/)) && /\bways\b/.test(s)) { const n = +(p.t.match(/(\d+) ways/)?.[1] || 0); if (n > 1) { const e = spend(noteOf(a.rest.replace(/\bsplit.*$/i, " "))); e.t.amount = splitEven(a.v, n)[0]; e.t.parts[0].amount = e.t.amount; e.sure = false; return e; } }
 
+  // family and partner: never a debt unless you say lent or borrowed
+  const Q = `(?:my )?(${[...CLOSE].join("|")})`, near = s.match(new RegExp(`\\b${Q}\\b`))?.[1];
+  if (near) {
+    const go = (re) => new RegExp(re).test(s);
+    if (go(`\\b(?:lent|loaned)\\b.*\\b${Q}\\b`)) return friend(near, false);
+    if (go(`\\bborrowed\\b.*\\bfrom ${Q}\\b`)) return friend(near, true);
+    if (go(`\\b(?:returned|repaid|paid back|gave back)\\b.*\\b${Q}\\b`) && friendBook(S).some((q) => q.key === near && q.balance < 0)) return friend(near, false);
+    if (!go(`\\bfrom ${Q}\\b|\\b(?:received|allowance|pocket money|salary|refund)\\b`) && go(`\\b(?:gave|given|give|sent|send|transferred|paid|bought|got|gift|gifted|ordered|recharged|for|to)\\b(?:.* |  *)${Q}\\b|^ ${Q}(?:'s)? (?!gave|give|gives|sent|send|sends|paid|pays|transferred|returned|lent|loaned|got|bought|#)\\p{L}`.replace("\\p{L}", "[a-z]"))) return forWhom(near, strip(near));
+  }
   // friends: they paid for me, I owe them
   if ((r = try_([`^ ${N} paid (?:# )?(?:for )(?:my |our |me)`, true], [`\\bi owe ${N}`, true], [`\\bowe ${N} #`, true]))) { const e = spend(strip(r.n, "owe", "i"), { account: fr, person: cap1(r.n) }); return e; }
   // money coming back or borrowed
-  if ((r = try_([`\\b(?:got|received|collected|took|borrowed|get)\\b.*\\bfrom ${N}`, true], [`^ ${N} (?:has |have )?(?:returned|repaid|gave|gives|sent|transferred|paid)\\b(?=.*\\b(?:me|back)\\b)`, true], [`^ ${N} (?:returned|repaid)\\b`, true], [`^ ${N} (?:lent|loaned|gave|sent) (?:me )?#`, true], [`\\b${N} (?:se|ne) # (?:diya|diye|liya|mila)`, true], [`^ ${N} # thannu`, true]))) return friend(r.n, true);
+  if ((r = try_([`\\b(?:got|received|collected|took|borrowed|get)\\b.*\\bfrom ${N}`, true], [`^ ${N} (?:has |have )?(?:returned|repaid|gave|gives|sent|transferred|paid)\\b(?=.*\\b(?:me|back)\\b)`, true], [`^ ${N} (?:returned|repaid)\\b`, true], [`^ ${N} (?:lent|loaned|gave|sent) (?:me )?#`, true], [`\\b${N} (?:se|ne) # (?:diya|diye|liya|mila)`, true], [`^ ${N} # thannu`, true]))) return /\b(borrowed|took|lent|loaned)\b/.test(s) ? friend(r.n, true) : gotBack(r.n);
   // money going to a friend
-  if ((r = try_([`\\b(?:returned|repaid|paid back|gave back|give back)\\b.*?\\b(?:to )?${N}`, false], [`\\b(?:returned|repaid|paid back|gave back)\\b.*?\\bto ${N}`, true], [`\\bpaid ${N} back\\b`, true], [`\\b(?:lent|lend|loaned|gave|given|give|sent|send|transferred)\\b(?: #)?(?: to)? ${N}`, true], [`\\b(?:lent|lend|loaned|gave|sent|transferred)\\b.*\\bto ${N}`, true], [`^ ${N} (?:owes|borrowed)\\b`, true], [`^ ${N}(?:inu|nu)? # koduthu`, true], [`\\b${N} ko # (?:diya|diye)`, true]))) return friend(/koduthu/.test(s) ? r.n.replace(/(i?nu)$/, "") || r.n : r.n, false);
-  if ((r = try_([`\\bpaid\\b.*\\bfor ${N}`, false], [`\\b(?:bought|got)\\b.*\\bfor ${N}`, false]))) { const e = friend(r.n, false); e.sure = W.people.has(r.n); e.maybe = "gift"; return e; }
+  if ((r = try_([`\\b(?:returned|repaid|paid back|gave back|give back)\\b.*?\\b(?:to )?${N}`, false], [`\\b(?:returned|repaid|paid back|gave back)\\b.*?\\bto ${N}`, true], [`\\bpaid ${N} back\\b`, true], [`\\b(?:lent|lend|loaned)\\b(?: #)?(?: to)? ${N}`, true], [`\\b(?:lent|lend|loaned)\\b.*\\bto ${N}`, true], [`^ ${N} (?:owes|borrowed)\\b`, true], [`^ ${N}(?:inu|nu)? # koduthu`, true], [`\\b${N} ko # (?:diya|diye)`, true]))) return friend(/koduthu/.test(s) ? r.n.replace(/(i?nu)$/, "") || r.n : r.n, false);
+  if ((r = try_([`\\b(?:gave|given|give|sent|send|transferred|treated|gifted)\\b(?: #)?(?: to)? ${N}`, true], [`\\b(?:gave|sent|transferred)\\b.*\\bto ${N}`, true]))) return forWhom(r.n, strip(r.n), false);
+  if ((r = try_([`\\b(?:bought|got|ordered) ${N} (?:a|an|some|the|his|her)\\b`, true], [`\\bpaid ${N} #`, false]))) return forWhom(r.n, strip(r.n), true);
+  if ((r = s.match(/\bfor (?:my |our |a )?(?:friend |frnd |roommate |classmate |senior |junior )?(\p{L}+)(?:'s)?(?= )/u)) && !THINGS.has(r[1]) && !CLOSE.has(r[1])) {
+    const n = r[1], end = new RegExp(`\\bfor (?:\\p{L}+ )*${n} (?:# *)?$`, "u").test(s), note = strip(n);
+    if (isName(n, false) || end && isName(n, true) && guess(S, note).p >= 0.6) return forWhom(n, note, true);
+  }
   if ((r = try_([`^ ${N} paid\\b`, false], [`^ ${N} paid\\b.*\\bfor\\b`, true]))) { const e = spend(strip(r.n), { account: fr, person: cap1(r.n) }); return e; }
 
   if (/\brefund(ed)?\b|\breturned\b.*\bgot\b|\bgot\b.*\b(refund|for returning)\b/.test(s)) { const e = spend(noteOf(a.rest.replace(/\b(refund(ed)?|returned|returning|got|received|back)\b/gi, " "))); delete e.t.label; e.t.type = "refund"; e.kind = "refund"; return e; }
@@ -1208,13 +1299,22 @@ function answer(S, text, today) {
   const bill = has(/\b(paid|pay)\b/) && vals(S, "recur").find((r) => r.type === "expense" && words(r.name).some((w) => w.length > 3 && words(s).includes(w)));
   if (bill) { const l = txns.filter((t) => t.recur === bill.id).sort((a, b) => a.date < b.date ? 1 : -1)[0], due = pending({ ...S, recur: { [bill.id]: bill } }, addDays(today, 40))[0]; return out(`${l ? `${bill.name} was last paid on ${niceDate(l.date)}.` : `${bill.name} has not been paid yet.`}${due ? ` ${f(bill.amount)} is ${due.date < today ? "overdue since" : "due on"} ${niceDate(due.date)}.` : ""}`); }
   // friends
-  const fr = friendBalances(S), who = fr.find((x) => s.includes(` ${x.person.toLowerCase()} `) || s.includes(` ${x.person.toLowerCase()}'s `)) || [...W.people].filter((x) => s.includes(` ${x} `)).map((x) => ({ person: cap1(x), balance: 0 }))[0];
+  const fr = friendBalances(S), who = fr.find((x) => s.includes(` ${x.person.toLowerCase()} `) || s.includes(` ${x.person.toLowerCase()}'s `)) || [...W.people].filter((x) => s.includes(` ${x} `)).map((x) => ({ person: txns.find((t) => t.person?.trim().toLowerCase() === x)?.person || cap1(x), balance: 0 }))[0];
+  const gb = gaveBook(S), his = who && gb.find((x) => x.key === who.person.toLowerCase()), open = gb.filter((x) => x.open).sort((x, y) => y.open - x.open), openSum = open.reduce((a, x) => a + x.open, 0), names = (l, v) => l.map((x) => `${x.person} ${f(v(x))}`).join(", "), people = { a: "go", to: "plan-friends", text: "See the list" };
+  if (has(/\b(maybe|may|might|could)\b.*\b(back|return|pay)\b|\bmaybes?\b/) && !/\d/.test(s)) { const l = his ? open.filter((x) => x === his) : open; return out(l.length ? `${f(l.reduce((a, x) => a + x.open, 0))} may come back: ${names(l, (x) => x.open)}.` : his ? `Nothing from ${who.person} is waiting to come back.` : "Nothing is waiting to come back.", l.length ? { act: people } : {}); }
   if (!has(/\b(card|cc)\b/) && has(/\b(owe|owes|owed|debts?|lent|borrowed)\b/) || who && has(/\b(settle|balance|square)\b/)) {
-    if (who) return out(who.balance > 0 ? `${who.person} owes you ${f(who.balance)}, since ${niceDate(who.since)}.` : who.balance < 0 ? `You owe ${who.person} ${f(-who.balance)}, since ${niceDate(who.since)}.` : `You and ${who.person} are square.`, who.balance ? { act: { a: "settle", id: who.person, text: "Settle it" } } : {});
+    if (who) return out(`${who.balance > 0 ? `${who.person} owes you ${f(who.balance)}, since ${niceDate(who.since)}.` : who.balance < 0 ? `You owe ${who.person} ${f(-who.balance)}, since ${niceDate(who.since)}.` : `You and ${who.person} are square.`}${his?.open ? ` Another ${f(his.open)} may come back.` : ""}`, who.balance ? { act: { a: "settle", id: who.person, text: "Settle it" } } : {});
     const mine = has(/\bdo i owe\b|\bi owe\b/), l = fr.filter((x) => mine ? x.balance < 0 : x.balance > 0).sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance));
-    return out(l.length ? `${mine ? "You owe" : "You are owed"} ${f(l.reduce((a, x) => a + Math.abs(x.balance), 0))}: ${l.map((x) => `${x.person} ${f(Math.abs(x.balance))}`).join(", ")}.${mine ? "" : " Ask for the oldest one today."}` : mine ? "You owe nobody." : "Nobody owes you anything.");
+    return out((l.length ? `${mine ? "You owe" : "You are owed"} ${f(l.reduce((a, x) => a + Math.abs(x.balance), 0))}: ${l.map((x) => `${x.person} ${f(Math.abs(x.balance))}`).join(", ")}.${mine ? "" : " Ask for the oldest one today."}` : mine ? "You owe nobody." : "Nobody owes you anything.") + (!mine && openSum ? ` ${f(openSum)} more may come back: ${names(open, (x) => x.open)}.` : ""));
   }
-  if (who && has(/\b(give|gave|given|lend|sent|paid)\b/)) { const l = txns.filter((t) => (t.person || "").toLowerCase() === who.person.toLowerCase() && S.accounts[t.to]?.type === "friends"); return out(`You have given ${who.person} ${f(l.reduce((a, t) => a + t.amount, 0))} in all. ${who.balance > 0 ? `${f(who.balance)} is still owed to you.` : who.balance < 0 ? `You owe ${f(-who.balance)}.` : "You are square now."}`); }
+  if (who && has(/\bhow (many times|often)\b|\b(pays?|paid|gives?|gave) (me )?back\b|\breturns?\b/) && his?.tries) return out(`${who.person} paid you back ${his.paid} of ${plural2(his.tries, "time")}.${his.open ? ` ${f(his.open)} is still open.` : ""}`);
+  if ((who || has(/\b(people|others|friends|everyone|someone|family)\b/)) && has(/\b(spen[dt]|spending|cost|give|gave|given|treat(ed|s)?|gift(s|ed)?|how much|total|paid|send|sent)\b/)) {
+    const all = p.plain, a = all ? "0000" : p.a, z = all ? "9999" : p.z, when = all ? "so far" : p.n;
+    if (!who) { const l = gb.map((x) => ({ person: x.person, v: keptIn(x, a, z) })).filter((x) => x.v).sort((x, y) => y.v - x.v); return out(l.length ? `${f(l.reduce((t, x) => t + x.v, 0))} on other people ${when}: ${names(l.slice(0, 5), (x) => x.v)}.` : `Nothing on other people ${when}.`, l.length ? { act: people } : {}); }
+    const l = (his?.items || []).filter((i) => i.t.date >= a && i.t.date <= z && i.t.amount > i.got), v = l.reduce((t, i) => t + i.t.amount - i.got, 0);
+    const lent = txns.filter((t) => (t.person || "").toLowerCase() === who.person.toLowerCase() && S.accounts[t.to]?.type === "friends" && t.date >= a && t.date <= z).reduce((t, x) => t + x.amount, 0);
+    return out(`${l.length ? `${f(v)} on ${who.person} ${when}, ${l.length === 1 ? "one time" : `across ${l.length} times`}.` : lent ? "" : `Nothing on ${who.person} ${when}.`}${lent ? `${l.length ? " You also" : "You"} lent ${who.person} ${f(lent)}${l.length ? "" : ` ${when}`}.` : ""}${who.balance > 0 ? ` ${f(who.balance)} is still owed to you.` : who.balance < 0 ? ` You owe ${who.person} ${f(-who.balance)}.` : ""}`, { ids: l.sort((x, y) => byWhen(y.t, x.t)).slice(0, 3).map((i) => i.t.id) });
+  }
   // will it last
   if (has(/\b(run out|last (me )?(till|until)|make it|end of (the )?month|month end|enough)\b/) || has(/\bwill i\b/) && has(/\b(over|spend)\b/)) {
     const q = projection(S, today);
@@ -1361,11 +1461,11 @@ var guard = (s) => /^[=+\-@\t]/.test(s) || /^'/.test(s) ? "'" + s : s;
 var unguard = (s) => /^'[=+\-@\t']/.test(s) ? s.slice(1) : s;
 var cell = (s) => /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 var writeCSV = (rows) => "\uFEFF" + rows.map((r) => r.map((x) => cell(String(x ?? ""))).join(",")).join("\r\n") + "\r\n";
-var HEAD = ["Date", "Time", "Type", "Amount", "Account", "To account", "Category", "Note", "Person", "Tags", "Need or want", "ID"];
+var HEAD = ["Date", "Time", "Type", "Amount", "Account", "To account", "Category", "Note", "Person", "Tags", "Need or want", "Paid for them", "ID"];
 function exportCSV(S, list = vals(S, "txns")) {
-  const c = cfg(S), rows = [HEAD];
+  const c = cfg(S), rows = [HEAD], open = new Map(gaveBook(S).flatMap((x) => x.items.map((i) => [i.t.id, i.open]))), kind = (t) => t.gave === "gift" ? "treat" : t.gave === "gone" ? "let go" : t.gave ? open.get(t.id) ? "maybe" : "came back" : "";
   for (const t of [...list].sort(byWhen)) {
-    const line = (amt, cat) => rows.push([t.date, t.time || "", t.type, plain(amt, c.dec), guard(S.accounts[t.account]?.name || ""), guard(S.accounts[t.to]?.name || ""), guard(cat), guard(t.note || ""), guard(t.person || ""), guard((t.tags || []).join(" ")), t.label || "", t.id]);
+    const line = (amt, cat) => rows.push([t.date, t.time || "", t.type, plain(amt, c.dec), guard(S.accounts[t.account]?.name || ""), guard(S.accounts[t.to]?.name || ""), guard(cat), guard(t.note || ""), guard(t.person || ""), guard((t.tags || []).join(" ")), t.label || "", kind(t), t.id]);
     if (t.type === "transfer") line(t.amount, "");
     else for (const p of t.parts) line(p.amount, S.cats[p.cat]?.name || "");
   }
@@ -1385,6 +1485,7 @@ var NAMES = {
   person: ["person"],
   tags: ["tags", "tag"],
   label: ["label", "need or want"],
+  gave: ["paid for them"],
   id: ["id"]
 };
 function guessMap(head) {
@@ -1493,7 +1594,7 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
     const own = parseClock(get(r, "time")), inDate = parseClock(get(r, "date").replace(/^\S+(?=[ T])/, "").replace(/^T/, " ")), time = own || (inDate === "00:00" ? "" : inDate);      // midnight in a date column means no time was kept
     const id = get(r, "id"), aName = get(r, "account");
     if (type === "transfer" && !get(r, "to") && !get(r, "cat")) return bad("The transfer has no destination account");
-    const g = { line, id, date, time, type, amt, aName, toName: get(r, "to") || get(r, "cat"), cat: get(r, "cat"), note: get(r, "note"), person: get(r, "person"), tags: get(r, "tags").split(/[\s,]+/).filter(Boolean), label: norm(get(r, "label")) };
+    const g = { line, id, date, time, type, amt, aName, toName: get(r, "to") || get(r, "cat"), cat: get(r, "cat"), note: get(r, "note"), person: get(r, "person"), tags: get(r, "tags").split(/[\s,]+/).filter(Boolean), label: norm(get(r, "label")), gave: { maybe: "maybe", "let go": "gone", treat: "gift" }[norm(get(r, "gave"))] };
     if (id && byId[id] && type !== "transfer") byId[id].parts.push([g.cat, amt]);
     else {
       g.parts = [[g.cat, amt]];
@@ -1522,6 +1623,7 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
     if (g.type === "transfer") t.to = acc(g.toName);
     else t.parts = g.parts.map(([n, a]) => ({ cat: cat(n, g.type === "income" ? "income" : "expense"), amount: a }));
     if (g.person) t.person = g.person;
+    if (g.gave && g.person && t.type === "expense") t.gave = g.gave;
     if (["need", "want", "regret"].includes(g.label)) t.label = g.label;
     const e = checkTxn(t, T);
     if (e) res.errors.push({ line: g.line, why: e });
@@ -1698,6 +1800,8 @@ function demo(today, now) {
     if (i === 24) tx(d, { type: "transfer", amount: 6e4, to: "friends", person: "Rahul", note: "Trip share" });
     if (i === 20) tx(d, { note: "Stationery and snacks", amount: 26e3, parts: [{ cat: "college", amount: 18e3 }, { cat: "food", amount: 8e3 }] });
     if (i === 12) tx(d, { type: "transfer", amount: 2e5, account: "invest", to: "bank1", note: "Withdrawal" });
+    if (i === 15) tx(d, { note: "Recharge", amount: 29900, person: "Mom", gave: "gift", cat: "phone", label: "need" });
+    if (i === 6 || i === 2) tx(d, { note: "Chai", amount: i === 6 ? 4000 : 1000, account: "cash", person: "Amal", gave: "maybe", cat: "food", label: "want" });
     if (i === 9) tx(d, { note: "Lunch, Anu paid", amount: 14e3, account: "friends", person: "Anu", cat: "food" });
   }
   put("goals", { id: "g1", name: "Emergency fund", target: 1e6, monthly: 1e5, account: "savings", rank: 0 });
@@ -1718,10 +1822,31 @@ function demo(today, now) {
 //   3. memory only, with a clear warning
 // Every write is a list of {t: table, id, v: record or null}. commit() returns the list that undoes it.
 const DB_NAME = "chillara-2", STORE = "rec";
-let state = emptyState(), idb = null, cloud = null, chan = null, mode = "memory", queue = Promise.resolve();
+let state = emptyState(), idb = null, cloud = null, chan = null, mode = "memory", ready;
+// Nothing is written before storage has answered. Until then the screen shows the quick copy below.
+let queue = new Promise((ok) => { ready = ok; });
 let onOutside = () => {}, onFail = () => {};
 const ask = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const finished = (tx) => new Promise((ok, no) => { tx.oncomplete = ok; tx.onerror = tx.onabort = () => no(tx.error || new Error("Saving failed")); });
+
+/* A quick copy of everything in localStorage, which can be read before the first paint. Real storage can take from a
+   tenth of a second to a few seconds to answer. The copy is only for showing: real storage always replaces it. */
+const COPY = "chillara2.copy";
+let copyTimer;
+function readCopy() {
+  try { const o = JSON.parse(localStorage.getItem(COPY) || "null"); return o?.v === 1 && Object.keys(o.s.accounts).length ? { ...emptyState(), ...o.s } : null; } catch { return null; }
+}
+function writeCopy() {
+  clearTimeout(copyTimer);
+  copyTimer = 0;
+  try {
+    const t = Object.keys(state.accounts).length && mode !== "memory" ? JSON.stringify({ v: 1, s: state }) : "";
+    if (t && t.length < 2e6) localStorage.setItem(COPY, t); else localStorage.removeItem(COPY);
+  } catch { try { localStorage.removeItem(COPY); } catch {} }
+}
+const copySoon = () => { clearTimeout(copyTimer); copyTimer = setTimeout(writeCopy, 900); };
+addEventListener("pagehide", () => copyTimer && writeCopy());
+document.addEventListener("visibilitychange", () => document.hidden && copyTimer && writeCopy());
 
 async function readAll(db) {
   const st = db.transaction(STORE).objectStore(STORE), [keys, recs] = await Promise.all([ask(st.getAllKeys()), ask(st.getAll())]), N = emptyState();
@@ -1737,7 +1862,7 @@ async function openLocal() {
   mode = "local";
   try {
     chan = new BroadcastChannel(DB_NAME);
-    chan.onmessage = async () => { state = await readAll(idb); onOutside(); };
+    chan.onmessage = async () => { state = await readAll(idb); copySoon(); onOutside(); };
   } catch {}
   navigator.storage?.persist?.().catch(() => {});
 }
@@ -1783,7 +1908,7 @@ async function openCloud(use) {
       if (busy && live) return;
       const N = build(snap), same = live && JSON.stringify(N) === JSON.stringify(state);
       state = N;
-      if (!live) { live = true; clearTimeout(timer); ok(); } else if (!same) onOutside();
+      if (!live) { live = true; clearTimeout(timer); ok(); } else if (!same) { copySoon(); onOutside(); }
     }, (e) => { clearTimeout(timer); live ? onFail("The online copy stopped answering. Reload the page before adding more.") : no(e); });
   });
   cloud = {
@@ -1819,13 +1944,19 @@ async function openCloud(use) {
   return true;
 }
 async function openStore() {
-  const use = window.claude?.use?.bind(window.claude);
-  if (use) try { if (await openCloud(use)) return; } catch (e) { console.warn("Online copy unavailable", e); }
-  try { await openLocal(); } catch (e) { console.warn("Browser storage unavailable", e); idb = null; }
+  const use = window.claude?.use?.bind(window.claude), had = Object.keys(state.accounts).length > 0;
+  try {
+    if (use) try { if (await openCloud(use)) return; } catch (e) {
+      console.warn("Online copy unavailable", e);
+      if (had) { mode = "away"; onFail("The online copy did not answer. You can look, but nothing saves until you reload."); return; }
+    }
+    try { await openLocal(); } catch (e) { console.warn("Browser storage unavailable", e); idb = null; }
+  } finally { if (mode !== "memory" && mode !== "away") copySoon(); ready(); }
 }
 
 function commit(ops) {
   const run = queue.then(async () => {
+    if (mode === "away") throw new Error("The online copy is not connected");
     const now = Date.now(), all = [], back = [], was = state;
     for (const { t, id, v } of ops) {
       const old = was[t][id], tk = t + ":" + id;
@@ -1849,6 +1980,7 @@ function commit(ops) {
     }
     if (cloud) await cloud.write(all, was);
     state = N;
+    copySoon();
     return back;
   });
   queue = run.catch(() => {});
@@ -1865,6 +1997,7 @@ function replaceAll(N) {
     }
     if (cloud) await cloud.replace(N);
     state = N;
+    writeCopy();
   });
   queue = run.catch(() => {});
   return run;
@@ -1873,6 +2006,7 @@ function replaceAll(N) {
 // ==================== fx.js
 // Effects. Each one checks the setting itself, so nothing here can slow down or block saving.
 const DEVICE_CALM = matchMedia("(prefers-reduced-motion: reduce)");
+const COARSE = matchMedia("(pointer: coarse)");
 const motion = () => conf().motion || (DEVICE_CALM.matches ? "reduced" : "full");
 const lively = () => motion() === "full";
 
@@ -1990,7 +2124,7 @@ function liquidOf(health) {
    Liquid height = money left out of this month's money. Ticks on the rim = days of the month, lit when gone.
    Liquid lower than the unlit share of the rim means money is running out before the month does. */
 const Orb = {
-  lvl: 0, vel: 0, target: 0, amp: 0, tilt: 0, tiltTo: 0, col: null, to: null, run: false, seen: true, first: true,
+  lvl: 0, vel: 0, target: 0, amp: 0, tilt: 0, tiltTo: 0, col: null, to: null, run: false, seen: true, first: true, awake: 0, cut: "",
   mount(canvas, d) {
     this.cv = canvas;
     this.dim = daysIn(monthOf(today()));
@@ -2006,7 +2140,8 @@ const Orb = {
     this.io = new IntersectionObserver((e) => { this.seen = e.at(-1).isIntersecting; this.kick(); });
     this.io.observe(canvas);
     this.size();
-    this.kick();
+    this.cut = "";
+    this.wake();
   },
   size() {
     const w = this.cv.clientWidth, r = Math.min(2, devicePixelRatio || 1);
@@ -2016,7 +2151,8 @@ const Orb = {
     this.cx = this.cv.getContext("2d");
     this.cx.setTransform(r, 0, 0, r, 0, 0);
   },
-  splash(n = 12) { if (lively()) { this.amp = Math.min(18, this.amp + n); this.kick(); } },
+  wake(ms = 4500) { this.awake = Math.max(this.awake, performance.now() + ms); this.kick(); },
+  splash(n = 12) { if (lively()) { this.awake = performance.now() + 4500; this.amp = Math.min(18, this.amp + n); this.kick(); } },
   kick() {
     if (!this.cv?.isConnected) return;
     if (!lively()) { this.draw(0); return; }
@@ -2024,17 +2160,20 @@ const Orb = {
     this.run = true;
     let last = 0;
     const step = (t) => {
-      if (!this.cv?.isConnected || !this.seen || document.hidden || !lively()) { this.run = false; return; }
+      if (!this.run || !this.cv?.isConnected || !this.seen || document.hidden || !lively()) { this.run = false; return; }
       requestAnimationFrame(step);
       if (t - last < 30) return;          // about 30 frames a second is enough for liquid, and kinder to the battery
       last = t;
       this.vel = (this.vel + (this.target - this.lvl) * 0.07) * 0.78;
       this.lvl += this.vel;
-      this.amp += (2.4 - this.amp) * 0.035;
+      // On a phone the liquid comes to rest after a few seconds, so the phone can rest too. Touch, tilt or a new entry wakes it.
+      const rest = COARSE.matches && t > this.awake;
+      this.amp += ((rest ? 0 : 2.4) - this.amp) * (rest ? 0.07 : 0.035);
       this.tilt += (this.tiltTo - this.tilt) * 0.08;
       for (const k of ["l", "c"]) this.col[k] += (this.to[k] - this.col[k]) * 0.09;
       this.col.h += (((this.to.h - this.col.h + 540) % 360) - 180) * 0.09;
       this.draw(t / 1000);
+      if (rest && this.amp < 0.12 && Math.abs(this.vel) < 0.0002) this.run = false;
     };
     requestAnimationFrame(step);
   },
@@ -2108,11 +2247,16 @@ const Orb = {
     x.lineWidth = 1.5;
     x.stroke();
     // the number is drawn twice in the page, dark above the liquid and light inside it
-    this.cv.parentElement.style.setProperty("--cut", y.toFixed(1) + "px");
+    const cut = y.toFixed(1) + "px";
+    if (cut !== this.cut) this.cv.parentElement.style.setProperty("--cut", this.cut = cut);
   }
 };
 // Tilting a phone tilts the liquid. Browsers refuse this inside a framed page, so it is not asked for there.
-if (self === top) addEventListener("deviceorientation", (e) => { if (e.gamma !== null && Math.abs(e.gamma) < 80) Orb.tiltTo = Math.max(-0.3, Math.min(0.3, -e.gamma * Math.PI / 180 * 0.55)); });
+if (self === top) addEventListener("deviceorientation", (e) => { if (e.gamma !== null && Math.abs(e.gamma) < 80) {
+  const to = Math.max(-0.3, Math.min(0.3, -e.gamma * Math.PI / 180 * 0.55));
+  if (Math.abs(to - Orb.tiltTo) > 0.03) { Orb.tiltTo = to; Orb.wake(2500); }
+} });
+addEventListener("pointerdown", () => Orb.cv?.isConnected && Orb.wake(), { passive: true });
 
 // ---- cards lean towards the pointer, desktop only
 const HOVER = matchMedia("(hover: hover) and (pointer: fine)");
@@ -2440,7 +2584,7 @@ const catChips = (list, on, attrs) => `<div class="opts">${list.map((c) => `<but
 function saidCard() {
   if (!SAID) return "";
   const a = SAID, ids = (a.ids || []).filter((id) => state.txns[id]), un = a.unsure || {};
-  const item = (id) => { const t = state.txns[id], u = un[id]; return row(t).replace("</li>", "").replace('class="swipe"', 'class="saidrow"').replace(/<i aria-hidden="true">.*?<\/i>(?=<button)/, "") + (t.date !== today() && a.logged ? `<small class="when">${dayName(t.date)}</small>` : "") + (u ? `<div class="fix"><small>Where does this go? I will remember.</small>${catChips(u.list, t.parts?.[0]?.cat, `data-id="${esc(id)}"`).replace("</div>", u.who ? `<button class="btn sm" data-a="aifriend" data-id="${esc(id)}">Lent to ${esc(u.who)}</button></div>` : "</div>")}</div>` : "") + "</li>"; };
+  const item = (id) => { const t = state.txns[id], u = un[id]; return row(t).replace("</li>", "").replace('class="swipe"', 'class="saidrow"').replace(/<i aria-hidden="true">.*?<\/i>(?=<button)/, "") + (t.date !== today() && a.logged ? `<small class="when">${dayName(t.date)}</small>` : "") + (u?.will ? `<div class="fix"><small>Will ${esc(u.will)} pay you back? I will remember.</small><div class="opts">${[["yes", "Yes"], ["maybe", "Maybe"], ["no", "No, my treat"], ["not", "Not a person"]].map(([v, x]) => `<button class="btn sm" data-a="aiwill" data-id="${esc(id)}" data-v="${v}"${v === "maybe" ? ' aria-pressed="true"' : ""}>${x}</button>`).join("")}</div></div>` : "") + (u?.list ? `<div class="fix"><small>Where does this go? I will remember.</small>${catChips(u.list, t.parts?.[0]?.cat, `data-id="${esc(id)}"`).replace("</div>", u.who ? `<button class="btn sm" data-a="aifriend" data-id="${esc(id)}">Lent to ${esc(u.who)}</button></div>` : "</div>")}</div>` : "") + "</li>"; };
   return `<section class="panel said${a.fresh ? " fresh" : ""}" id="said" aria-live="polite"><header><p class="q">${esc(a.q)}</p><button class="icb" data-a="hush" aria-label="Close this reply">${icon("x")}</button></header>
   ${a.text ? `<p class="${/\d/.test(a.text) ? "m " : ""}a">${esc(a.text)}</p>` : ""}${ids.length ? `<ul class="rows">${ids.map(item).join("")}</ul>` : ""}
   ${(a.hold || []).map((h, i) => `<div class="note"><p>Is <b class="m">${f(h.t.amount)}</b> for "${esc(h.t.note)}" something you paid for?</p><div class="btns" style="margin-top:8px"><button class="btn sm main" data-a="aihold" data-i="${i}">Yes, log it</button><button class="btn sm" data-a="hush">No</button></div></div>`).join("")}
@@ -2465,8 +2609,18 @@ ACT.aifix = async (el) => {
   if (!t?.parts) return;
   const v = { ...t, parts: [{ cat: c, amount: t.amount }], fixed: true };
   if (t.type === "expense") v.label = state.cats[c].essential ? "need" : "want";
-  if (SAID?.unsure) delete SAID.unsure[t.id];
+  if (SAID?.unsure?.[t.id]) { delete SAID.unsure[t.id].list; if (!SAID.unsure[t.id].will) delete SAID.unsure[t.id]; }
   await save([{ t: "txns", id: t.id, v }], `${t.note ? `"${t.note}"` : "That"} goes in ${catName(c)}. Learned.`, { sound: "saved", undo: false });
+};
+// The answer is kept on the entry, so the next one for this person starts with it.
+ACT.aiwill = async (el) => {
+  const t = state.txns[el.dataset.id], a = el.dataset.v, who = SAID.unsure[t.id].will, v = { ...t };
+  if (a === "not") { delete v.person; delete v.gave; v.note = `${t.note || ""} for ${who}`.trim(); }
+  else if (a === "yes") { Object.assign(v, { type: "transfer", to: friendAcc()?.id || "friends" }); for (const k of ["parts", "label", "gave", "fixed"]) delete v[k]; }
+  else v.gave = a === "no" ? "gift" : "maybe";
+  delete SAID.unsure[t.id].will;
+  if (!SAID.unsure[t.id].list || a === "yes") delete SAID.unsure[t.id];
+  await save([...(a === "yes" ? needFriends() : []), { t: "txns", id: t.id, v }], { yes: `${who} owes you ${f(t.amount)}`, maybe: `${f(t.amount)} may come back from ${who}`, no: `Your treat for ${who}`, not: "Fixed. It is your own spending." }[a], { sound: "saved", undo: false });
 };
 ACT.aifriend = async (el) => {
   const t = state.txns[el.dataset.id], who = SAID.unsure[t.id].who, fr = needFriends(), v = { ...t, type: "transfer", to: friendAcc()?.id || "friends", person: who, note: "" };
@@ -2510,14 +2664,14 @@ FORM.quick = async () => {
     const x = rec("txns", { ...stampNow(i.t), created: now + n });
     ops.push(x);
     ids.push(x.id);
-    if (!i.sure && i.list) unsure[x.id] = { list: i.list, who: i.who };
+    if (!i.sure && i.list || i.will) unsure[x.id] = { ...(!i.sure && i.list ? { list: i.list, who: i.will ? null : i.who } : {}), will: i.will };
   });
   done();
   const keep = (p) => p.catch((e) => { const now = $("#q"); if (now) now.value = q; throw e; });      // a failed save gives you your words back
   const one = ids.length === 1 && go.length === 1 && !Object.keys(unsure).length && !hold.length && !r.misses.length, t = go.find((i) => i.t)?.t;
   if (one) {
     SAID = null;
-    const info = go[0].kind === "lend" ? `Given to ${t.person}` : go[0].kind === "back" ? `From ${t.person}` : t.parts ? `${catName(t.parts[0].cat)}, ${accName(t.account)}${t.label ? `, ${t.label}` : ""}${t.date === d ? "" : `, ${dayName(t.date).toLowerCase()}`}${t.time ? `, ${niceTime(t.time)}` : ""}` : `${accName(t.account)} to ${accName(t.to)}`;
+    const info = t.gave ? `For ${t.person}, ${t.gave === "maybe" ? "may come back" : "your treat"}` : go[0].kind === "got" ? `${t.person} paid you back` : go[0].kind === "lend" ? `Given to ${t.person}` : go[0].kind === "back" ? `From ${t.person}` : t.parts ? `${catName(t.parts[0].cat)}, ${accName(t.account)}${t.label ? `, ${t.label}` : ""}${t.date === d ? "" : `, ${dayName(t.date).toLowerCase()}`}${t.time ? `, ${niceTime(t.time)}` : ""}` : `${accName(t.account)} to ${accName(t.to)}`;
     await keep(save(ops, `${f(t.amount)} saved`, { sound: "saved", act: { a: "edit", id: ids[0], text: "Edit" }, after: () => landed(t, from), info }));
     if (HOVER.matches) $("#q")?.focus();
     return;
@@ -2544,21 +2698,23 @@ ACT.again = async (el) => {
 // ==================== entry.js
 // ---------------------------------------------------------------- add and edit
 let E = null;
-const modeOf = (t) => { const fr = (id) => state.accounts[id]?.type === "friends"; return t.type === "transfer" ? fr(t.to) || fr(t.account) ? "friends" : "move" : t.type === "expense" && fr(t.account) ? "friends" : t.type; };
+const modeOf = (t) => { const fr = (id) => state.accounts[id]?.type === "friends"; if (t.gave && t.type === "expense") return "friends"; return t.type === "transfer" ? fr(t.to) || fr(t.account) ? "friends" : "move" : t.type === "expense" && fr(t.account) ? "friends" : t.type; };
 ACT.add = (el) => {
   if (!accs().length) return go("home");
   const k = el?.dataset?.k || "expense";
   openEntry({ mode: k, amount: "", note: "", date: el?.dataset?.date || today(), cat: el?.dataset?.cat || (k === "income" ? cats("income")[0]?.id : usual(state, "expense", "cat") || cats()[0]?.id), picked: !!el?.dataset?.cat, account: startAcc(k), label: "", person: el?.dataset?.p || "", dir: "to", to: "" });
 };
+const letLoanGo = (t) => t.gave === "gone" && state.accounts[t.account]?.type === "friends";
 const startAcc = (k) => { const l = accs(isSpendable), u = usual(state, k === "income" ? "income" : "expense", "account"); return l.some((a) => a.id === u) ? u : (l.find((a) => a.type === "bank") || l[0])?.id; };
 ACT.edit = (el) => {
   const t = state.txns[el.dataset.id];
   if (!t) return;
   const mode = modeOf(t), fr = (id) => state.accounts[id]?.type === "friends";
-  openEntry({ id: t.id, mode, amount: amountIn(t.amount), note: t.note || "", date: t.date, time: t.time || "", timeSet: true, cat: t.parts?.[0]?.cat || cats()[0]?.id, picked: true, account: fr(t.account) ? t.to || startAcc("expense") : t.account, label: t.label || "", labelSet: true, person: t.person || "", dir: t.type === "expense" ? "paidme" : fr(t.to) ? "to" : "back", to: t.to || "" });
+  openEntry({ id: t.id, mode, amount: amountIn(t.amount), note: t.note || "", date: t.date, time: t.time || "", timeSet: true, cat: t.parts?.[0]?.cat || cats()[0]?.id, picked: true, account: fr(t.account) ? t.to || startAcc("expense") : t.account, label: t.label || "", labelSet: true, person: t.person || "", will: !t.gave ? "yes" : t.gave === "maybe" ? "maybe" : "no", willSet: true, dir: t.gave && !fr(t.account) ? "to" : t.type === "expense" ? "paidme" : fr(t.to) ? "to" : "back", to: t.to || "" });
 };
 function openEntry(e) {
   E = e;
+  E.will ??= willOf(state, E.person || "", money(E.amount) || 0);
   E.time ??= E.date === today() ? nowTime() : "";
   const back = document.activeElement;
   renderEntry();
@@ -2568,24 +2724,24 @@ function renderEntry() {
   const inc = E.mode === "income", fr = E.mode === "friends", mv = E.mode === "move", ref = E.mode === "refund", old = E.id && state.txns[E.id], many = old?.parts?.length > 1;
   const people = [...new Set(vals(state, "txns").map((t) => t.person).filter(Boolean))].slice(0, 30), own = accs((a) => a.type !== "friends").map((a) => [a.id, a.name]);
   const day = E.date === today() ? "0" : E.date === addDays(today(), -1) ? "1" : "x";
-  const showCat = !mv && !(fr && E.dir !== "paidme");
+  const loan = fr && E.dir === "to" && E.will === "yes", off = old && letLoanGo(old), showCat = !mv && !(fr && E.dir === "back"), hid = loan ? " hidden" : "", will = (q) => opts("will", [["yes", "Yes"], ["maybe", "Maybe"], ["no", "No"]], E.will, q, "seg");
   sheet(E.id ? "Edit entry" : ref ? "New refund" : "New entry", `<form data-f="entry" data-l="entry">
-  ${opts("mode", [["expense", "Expense"], ["income", "Income"], ["friends", "Friends"], ["move", "Move"], ...(ref ? [["refund", "Refund"]] : [])], E.mode, "Kind of entry", "seg quiet")}
+  ${opts("mode", [["expense", "Expense"], ["income", "Income"], ["friends", "People"], ["move", "Move"], ...(ref ? [["refund", "Refund"]] : [])], E.mode, "Kind of entry", "seg quiet")}
   <div><label class="amount"><span aria-hidden="true">${esc(f(0).replace(/[\d.,\s]/g, ""))}</span><span class="sr">Amount</span><input id="i-amount" name="amount" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" value="${esc(E.amount)}"></label><small id="cost" class="m" aria-live="polite" style="display:block;min-height:21px;margin-top:6px"></small></div>
-  ${fr ? opts("dir", [["to", "I gave or paid for them"], ["back", "They gave me money"], ["paidme", "They paid for me"]], E.dir, "What happened") + field("Who", input("person", E.person, 'list="people" autocapitalize="words"')) + `<datalist id="people">${people.map((p) => `<option value="${esc(p)}">`).join("")}</datalist>` : ""}
-  ${showCat ? catPick(inc ? "income" : "expense", E.cat) : ""}${many ? `<p class="note">This entry was split across ${old.parts.map((p) => `${esc(catName(p.cat))} ${m(p.amount)}`).join(", ")}. Changing the amount or category puts it all in one.</p>` : ""}
+  ${fr ? (off ? '<p class="note">You let this loan go, so it counts as spending.</p><input type="hidden" name="dir" value="paidme">' : opts("dir", [["to", "I gave or paid for them"], ["back", "They gave me money"], ["paidme", "They paid for me"]], E.dir, "What happened")) + field("Who", input("person", E.person, 'list="people" autocapitalize="words"')) + `<datalist id="people">${people.map((p) => `<option value="${esc(p)}">`).join("")}</datalist>` : ""}
+  ${fr && E.dir === "to" ? `<div>${will("Will they pay you back?")}<small id="willsay" style="display:block;margin-top:6px">${WILL[E.will]}</small></div>` : ""}${showCat ? `<div id="wcat"${hid}>${catPick(inc ? "income" : "expense", E.cat)}</div>` : ""}${many ? `<p class="note">This entry was split across ${old.parts.map((p) => `${esc(catName(p.cat))} ${m(p.amount)}`).join(", ")}. Changing the amount or category puts it all in one.</p>` : ""}
   ${field("Note", input("note", E.note, `placeholder="${inc ? "optional" : mv ? "optional, such as card bill" : "optional, such as lunch"}" autocapitalize="sentences"`))}
   <fieldset><legend class="sr">Date</legend><div class="opts"><label><input type="radio" name="day" value="0"${day === "0" ? " checked" : ""}><span>Today</span></label><label><input type="radio" name="day" value="1"${day === "1" ? " checked" : ""}><span>Yesterday</span></label><label class="wt"><span class="sr">Time, optional</span><input type="time" name="time" id="i-time" value="${esc(E.time)}" style="opacity:1;position:static;height:44px;min-height:44px;padding:6px 10px"></label><label class="wd"><span class="sr">Another date</span><input type="date" name="date" id="i-date" max="${today()}" value="${E.date}" style="opacity:1;position:static;height:44px;min-height:44px;padding:6px 12px${day === "x" ? ";border-color:var(--ac)" : ""}"></label></div></fieldset>
   ${mv ? `<div class="two">${field("From", select("account", own, E.account))}${field("To", select("to", own, E.to || own.find((a) => a[0] !== E.account)?.[0]))}</div><small>Moving money is not spending. Use it for a cash withdrawal, a card bill or money sent to savings.</small>` : fr && E.dir === "paidme" ? "" : opts("account", accOpts(isSpendable, E.account), E.account, inc || E.dir === "back" && fr ? "Into" : "Paid with")}
-  ${!inc && !mv && !(fr && E.dir !== "paidme") ? opts("label", [["need", "Need"], ["want", "Want"], ...(E.label === "regret" ? [["regret", "Regret"]] : [])], E.label || (state.cats[E.cat]?.essential ? "need" : "want"), "Need or want", "seg quiet") : ""}
-  ${E.mode === "expense" && !E.id ? `<details${E.share ? " open" : ""}><summary>Part of this is for friends</summary><div class="two">${field("Their share", input("share", E.share || "", 'inputmode="decimal" placeholder="0"'))}${field("Who", input("person", E.person, 'list="people" autocapitalize="words" placeholder="Rahul, Anu"'))}</div><datalist id="people">${people.map((p) => `<option value="${esc(p)}">`).join("")}</datalist></details>` : ""}
+  ${!inc && !mv && !(fr && E.dir === "back") ? `<div id="wlab"${hid}>` + opts("label", [["need", "Need"], ["want", "Want"], ...(E.label === "regret" ? [["regret", "Regret"]] : [])], E.label || (state.cats[E.cat]?.essential ? "need" : "want"), "Need or want", "seg quiet") + "</div>" : ""}
+  ${E.mode === "expense" && !E.id ? `<details${E.share ? " open" : ""}><summary>Part of this is for someone else</summary><div class="two">${field("Their share", input("share", E.share || "", 'inputmode="decimal" placeholder="0"'))}${field("Who", input("person", E.person, 'list="people" autocapitalize="words" placeholder="Rahul, Anu"'))}</div><div style="margin-top:12px">${will("Will they pay you back?")}</div><datalist id="people">${people.map((p) => `<option value="${esc(p)}">`).join("")}</datalist></details>` : ""}
   ${E.mode === "expense" && E.id ? '<button type="button" class="link" data-a="torefund">This was a refund, not a purchase</button>' : ""}
   ${errLine}<div class="btns foot"><button class="btn main">${E.id ? "Save changes" : "Save"}</button>${E.id ? `<button type="button" class="btn bad" data-a="del" data-id="${esc(E.id)}">Delete</button>` : ""}</div></form>`);
   costLine();
 }
 function readEntry(form) {
   const d = data(form);
-  for (const k of ["amount", "note", "account", "to", "cat", "label", "person", "dir", "share", "date", "time"]) if (d[k] !== undefined) E[k] = d[k];
+  for (const k of ["amount", "note", "account", "to", "cat", "label", "person", "dir", "share", "date", "time", "will"]) if (d[k] !== undefined) E[k] = d[k];
 }
 function costLine() {
   const el = $("#cost"), v = money($("#i-amount")?.value), out = [];
@@ -2613,6 +2769,12 @@ LIVE.entry = (form, el) => {
   if (el.name === "dir") return renderEntry();
   if (el.name === "day") { E.date = d.day === "1" ? addDays(today(), -1) : today(); $("#i-date").value = E.date; $("#i-date").style.borderColor = ""; }
   if (el.name === "date") { const r = $(`[name=day][value="${E.date === today() ? 0 : E.date === addDays(today(), -1) ? 1 : 9}"]`, form); $$("[name=day]", form).forEach((x) => { x.checked = x === r; }); el.style.borderColor = r ? "" : "var(--ac)"; }
+  if (el.name === "will") E.willSet = true;
+  if (!E.willSet && ["person", "amount", "share"].includes(el.name) && E.person.trim()) {
+    const w = willOf(state, E.person.split(",")[0], money(E.mode === "friends" ? E.amount : E.share || "") || 0), r = $(`[name=will][value=${w}]`, form);
+    if (r) { E.will = w; r.checked = true; }
+  }
+  if (E.mode === "friends" && $("#willsay")) { $("#willsay").textContent = WILL[E.will]; $("#wcat").hidden = $("#wlab").hidden = E.will === "yes"; }
   if (el.name === "time") E.timeSet = true;
   if ((el.name === "day" || el.name === "date") && !E.timeSet) $("#i-time").value = E.time = E.date === today() ? nowTime() : "";      // the time now says nothing about another day
   if (el.name === "cat") E.picked = true;
@@ -2636,13 +2798,16 @@ FORM.entry = async (form) => {
   if (E.time && !isTime(E.time)) return fail(form, "That time is not complete.");
   if (E.time && E.date === today() && E.time > nowTime()) return fail(form, "That time has not come yet today. Check am and pm.");
   const keep = old ? Object.fromEntries(["id", "created", "recur", "recurDate", "goal", "importKey", "fixed", "demo"].filter((k) => old[k] !== undefined).map((k) => [k, old[k]])) : {};
-  const t = { ...keep, type: E.mode === "friends" ? E.dir === "paidme" ? "expense" : "transfer" : E.mode === "move" ? "transfer" : E.mode, date: E.date, ...(E.time ? { time: E.time } : {}), amount, note, tags: old?.tags || [], account: E.account };
+  const t = { ...keep, type: E.mode === "friends" ? E.dir === "paidme" || E.dir === "to" && E.will !== "yes" ? "expense" : "transfer" : E.mode === "move" ? "transfer" : E.mode, date: E.date, ...(E.time ? { time: E.time } : {}), amount, note, tags: old?.tags || [], account: E.account };
   if (E.mode === "friends") {
     if (!E.person.trim()) return fail(form, "Who was it?");
     t.person = E.person.trim().slice(0, 60);
-    ops.push(...needFriends());
-    const id = friendAcc()?.id || "friends";
-    if (E.dir === "paidme") t.account = id; else if (E.dir === "back") { t.to = E.account; t.account = id; } else t.to = id;
+    const id = friendAcc()?.id || "friends", given = E.dir === "to" && E.will !== "yes";
+    if (!given) ops.push(...needFriends());
+    if (old && letLoanGo(old) && E.dir === "paidme") t.gave = "gone";
+    if (given) t.gave = E.will === "maybe" ? "maybe" : old?.gave === "gone" ? "gone" : "gift";
+    else if (E.dir === "back" && !old) return backIn(form, t, amount);
+    else if (E.dir === "paidme") t.account = id; else if (E.dir === "back") { t.to = E.account; t.account = id; } else t.to = id;
   } else if (t.type === "transfer") t.to = E.to;
   if (t.type !== "transfer") {
     delete t.goal;
@@ -2651,17 +2816,20 @@ FORM.entry = async (form) => {
     t.parts = same ? old.parts : [{ cat: E.cat, amount }];
     if (old?.parts?.length === 1 && old.parts[0].cat !== E.cat) t.fixed = true;
   }
+  if (old?.of && t.type === "refund") Object.assign(t, { of: old.of, person: old.person });
+  const cameBack = old ? vals(state, "txns").filter((x) => x.of === old.id).reduce((s, x) => s + x.amount, 0) : 0;
+  if (cameBack && (t.type !== "expense" || t.amount < cameBack)) return fail(form, `${f(cameBack)} of this already came back. Delete that entry first.`);
   const share = E.mode === "expense" && !E.id && E.share?.trim() ? money(E.share) : 0;
   if (share === null || share < 0) return fail(form, "Their share is not a number.");
   if (share) {
-    if (share >= amount) return fail(form, "Their share must be less than the total. If it was all for them, use Friends.");
+    if (share >= amount) return fail(form, "Their share must be less than the total. If it was all for them, use People.");
     const who = [...new Set(E.person.split(",").map((x) => x.trim()).filter(Boolean))];
-    if (!who.length) return fail(form, "Who owes you their share?");
-    ops.push(...needFriends());
+    if (!who.length) return fail(form, "Who is the other part for?");
+    if (E.will === "yes") ops.push(...needFriends());
     const id = friendAcc()?.id || "friends";
     t.amount = amount - share;
     t.parts = [{ cat: E.cat, amount: t.amount }];
-    splitEven(share, who.length).forEach((v, i) => { if (v) ops.push(rec("txns", { type: "transfer", date: E.date, ...(E.time ? { time: E.time } : {}), amount: v, account: E.account, to: id, person: who[i], note, tags: [] })); });
+    splitEven(share, who.length).forEach((v, i) => { if (v) ops.push(rec("txns", { date: E.date, ...(E.time ? { time: E.time } : {}), amount: v, account: E.account, person: who[i], note, tags: [], ...(E.will === "yes" ? { type: "transfer", to: id } : { type: "expense", gave: E.will === "maybe" ? "maybe" : "gift", parts: [{ cat: E.cat, amount: v }], label: E.label || "want" }) })); });
   }
   const bad = checkTxn(t, withOps(ops));
   if (bad) return fail(form, bad);
@@ -2670,22 +2838,37 @@ FORM.entry = async (form) => {
   if (E.wait && state.impulses[E.wait]) ops.push({ t: "impulses", id: E.wait, v: { ...state.impulses[E.wait], status: "bought", decided: Date.now() } });
   const b = $("#sheet .foot .main").getBoundingClientRect(), from = { x: b.x + b.width / 2, y: b.y };
   closeSheet();
-  await save(ops, old ? "Changes saved" : `${f(t.amount)} saved${share ? `, ${f(share)} owed to you` : ""}`, { sound: "saved", act: old ? null : { a: "edit", id: x.id, text: "Edit" }, after: () => { if (!old) landed(t, from); else Orb.splash(6); } });
+  await save(ops, old ? "Changes saved" : `${f(t.amount)} saved${share ? E.will === "yes" ? `, ${f(share)} owed to you` : `, and ${f(share)} for ${E.person.trim()}` : ""}`, { sound: "saved", act: old ? null : { a: "edit", id: x.id, text: "Edit" }, after: () => { if (!old) landed(t, from); else Orb.splash(6); } });
 };
 ACT.del = async (el) => {
   const t = state.txns[el.dataset.id];
   if (!t) return;
   closeSheet();
-  await save([{ t: "txns", id: t.id, v: null }], `${t.note || (t.parts ? catName(t.parts[0].cat) : "Entry")} deleted`, { sound: "deleted", after: () => Orb.splash(8) });
+  await save([{ t: "txns", id: t.id, v: null }, ...vals(state, "txns").filter((x) => x.of === t.id).map((x) => ({ t: "txns", id: x.id, v: null }))], `${t.note || (t.parts ? catName(t.parts[0].cat) : "Entry")} deleted`, { sound: "deleted", after: () => Orb.splash(8) });
 };
 
+// They gave you money: it settles a loan first, then what might come back, and only then counts as you owing them.
+async function backIn(form, t, amount) {
+  const k = t.person.toLowerCase(), loan = Math.max(0, friendBook(state).find((x) => x.key === k)?.balance || 0), { list, left } = paysFor(state, k, amount - Math.min(amount, loan)), rest = Math.min(amount, loan) + left, ops = [], when = { date: t.date, ...(t.time ? { time: t.time } : {}) };
+  if (rest) ops.push(...needFriends(), rec("txns", { ...t, amount: rest, to: E.account, account: friendAcc()?.id || "friends" }));
+  for (const x of list) ops.push(rec("txns", { ...refundOf(x.t, x.v, E.account), ...when }));
+  const bad = ops.filter((o) => o.t === "txns").map((o) => checkTxn(o.v, withOps(ops))).find(Boolean);
+  if (bad) return fail(form, bad);
+  closeSheet();
+  await save(ops, `${f(amount)} from ${t.person} saved`, { sound: "saved", after: () => Orb.splash() });
+}
+const WILL = { yes: "A loan. They owe you until they pay.", maybe: "Counts as spent. If it comes back, you add it with one tap.", no: "Your treat. Counts as spent, and nobody owes you." };
+
 // ---------------------------------------------------------------- one entry as a row
+const isOpen = (t) => t.amount > vals(state, "txns").reduce((s, x) => s + (x.of === t.id ? x.amount : 0), 0);
 function describe(t) {
   const fr = (id) => state.accounts[id]?.type === "friends", mode = modeOf(t);
   if (t.type === "transfer") {
     if (mode === "friends") return { ic: icoin("friends"), title: t.note || t.person, sub: fr(t.to) ? `Gave ${t.person} from ${accName(t.account)}` : `${t.person} gave you, into ${accName(t.to)}`, amt: f(t.amount), cls: "dim" };
     return { ic: icoin(t.goal ? "plan" : "move"), title: t.note || "Moved money", sub: `${accName(t.account)} to ${accName(t.to)}`, amt: f(t.amount), cls: "dim" };
   }
+  if (t.type === "refund" && t.of) return { ic: icoin("friends"), title: `${t.person} paid you back`, sub: [t.note, `into ${accName(t.account)}`].filter(Boolean).join(", "), amt: "+" + f(t.amount), cls: "plus" };
+  if (t.gave) return { ic: coin(t.parts[0].cat), title: t.note || t.person, sub: [t.note ? `For ${t.person}` : catName(t.parts[0].cat), { maybe: isOpen(t) ? "may come back" : "came back", gone: "let go", gift: "your treat" }[t.gave], fr(t.account) ? null : accName(t.account)].filter(Boolean).join(", "), amt: f(t.amount), cls: "" };
   const c = t.parts[0].cat, name = t.parts.length > 1 ? `Split, ${t.parts.length} categories` : catName(c);
   return { ic: coin(c), title: t.note || catName(c), sub: [t.note ? name : null, fr(t.account) ? `${t.person || "A friend"} paid` : accName(t.account), t.type === "refund" ? "refund" : t.label].filter(Boolean).join(", "), amt: (t.type === "expense" ? "" : "+") + f(t.amount), cls: t.type === "expense" ? "" : "plus" };
 }
@@ -2751,7 +2934,7 @@ function resultList() {
 }
 VIEW.entries = () => `<header class="top"><h1>Entries</h1>${headBtns()}</header>${demoBar()}<div class="stack enter">
   <div class="search">${icon("search")}<label class="sr" for="find">Search entries</label><input id="find" type="search" autocomplete="off" placeholder="Search notes, people, amounts" value="${esc(Q.q)}"></div>
-  <form class="filters" id="filters" data-l="filters">${[["type", [["", "All kinds"], ["expense", "Expenses"], ["income", "Income"], ["refund", "Refunds"], ["friends", "Friends"], ["move", "Moves"]]], ["cat", [["", "All categories"], ...vals(state, "cats").sort(byRank).map((c) => [c.id, c.name])]], ["acc", [["", "All methods"], ...vals(state, "accounts").sort(byRank).map((a) => [a.id, a.name])]], ["label", [["", "Needs and wants"], ["need", "Needs only"], ["want", "Wants only"]]], ["when", [["", "Any time"], ["month", "This month"], ["last", "Last month"], ["30", "Last 30 days"], ["90", "Last 90 days"]]], ["sort", [["new", "Newest first"], ["old", "Oldest first"], ["high", "Largest first"], ["low", "Smallest first"]]]].map(([k, o]) => select(k, o, Q[k], `aria-label="${{ type: "Kind", cat: "Category", acc: "Payment method", label: "Need or want", when: "Time", sort: "Sort" }[k]}"`)).join("")}</form>
+  <form class="filters" id="filters" data-l="filters">${[["type", [["", "All kinds"], ["expense", "Expenses"], ["income", "Income"], ["refund", "Refunds"], ["friends", "People"], ["move", "Moves"]]], ["cat", [["", "All categories"], ...vals(state, "cats").sort(byRank).map((c) => [c.id, c.name])]], ["acc", [["", "All methods"], ...vals(state, "accounts").sort(byRank).map((a) => [a.id, a.name])]], ["label", [["", "Needs and wants"], ["need", "Needs only"], ["want", "Wants only"]]], ["when", [["", "Any time"], ["month", "This month"], ["last", "Last month"], ["30", "Last 30 days"], ["90", "Last 90 days"]]], ["sort", [["new", "Newest first"], ["old", "Oldest first"], ["high", "Largest first"], ["low", "Smallest first"]]]].map(([k, o]) => select(k, o, Q[k], `aria-label="${{ type: "Kind", cat: "Category", acc: "Payment method", label: "Need or want", when: "Time", sort: "Sort" }[k]}"`)).join("")}</form>
   <section class="panel" id="results">${resultList()}</section></div>`;
 LIVE.filters = (form) => { Object.assign(Q, data(form), { n: 80 }); $("#results").innerHTML = resultList(); };
 ACT.clearq = () => { Q = { ...Q0 }; draw(); };
@@ -2762,7 +2945,7 @@ ACT.catsheet = (el) => {
 };
 
 // ==================== plan.js
-const PLAN = [["budgets", "Budgets"], ["bills", "Bills"], ["goals", "Goals"], ["wait", "Wait list"], ["friends", "Friends"]];
+const PLAN = [["budgets", "Budgets"], ["bills", "Bills"], ["goals", "Goals"], ["wait", "Wait list"], ["friends", "People"]];
 const planPage = (k, body) => `<header class="top"><h1>Plan</h1>${headBtns()}</header>${demoBar()}${tabs("plan", PLAN, k)}<div class="stack enter">${body}</div>`;
 
 // ---------------------------------------------------------------- budgets
@@ -2937,45 +3120,85 @@ ACT.skipit = async (el) => { const i = state.impulses[el.dataset.id]; await save
 ACT.dropit = async (el) => { const i = state.impulses[el.dataset.id]; await save([{ t: "impulses", id: i.id, v: null }], `${i.name} removed`, { sound: "deleted" }); };
 ACT.buyit = (el) => { const i = state.impulses[el.dataset.id]; openEntry({ wait: i.id, mode: "expense", amount: amountIn(i.amount), note: i.name, date: today(), cat: suggest(state, i.name) || cats()[0].id, picked: false, account: startAcc("expense"), label: "want", labelSet: true, person: "", dir: "to", to: "" }); };
 
-// ---------------------------------------------------------------- friends
-const palOpen = new Map();                          // which friends are expanded, and whether all their entries show
+// ---------------------------------------------------------------- people
+const palOpen = new Map();                          // which names are expanded, and whether all their entries show
 const PAL_ROWS = 10;
 const palState = (v) => v > 0 ? `owes you ${m(v)}` : v < 0 ? `you owe ${m(-v)}` : "all square";
+const person = (k) => ({ loan: friendBook(state).find((x) => x.key === k), gave: gaveBook(state).find((x) => x.key === k) });
 function palWhat({ t, v, was }, who) {
+  if (t.gave) return "You let it go";
   if (t.type === "expense") return `${who} paid for you`;
   if (t.type === "refund") return "Refund";
   return v > 0 ? was < 0 ? "You paid back" : "You gave" : was > 0 ? `${who} paid you back` : `${who} gave you`;
 }
-function palInner(x) {
-  const who = x.person, all = palOpen.get(x.key) === "all", list = [...x.items].reverse(), l = all ? list : list.slice(0, PAL_ROWS), own = (t) => [t.account, t.to].find((a) => a && state.accounts[a]?.type !== "friends");
-  return `<div class="palin"><div class="palsum"><div><span class="dim">From you</span><b>${m(x.from)}</b></div><div><span class="dim">From ${esc(who)}</span><b>${m(x.got)}</b></div><div><span class="dim">${x.balance > 0 ? "Owes you" : x.balance < 0 ? "You owe" : "Left"}</span><b class="${x.balance > 0 ? "plus" : ""}">${m(Math.abs(x.balance))}</b></div></div>
-  <ul class="palog">${l.map((i) => { const t = i.t, a = own(t); return `<li><button class="row" data-a="edit" data-id="${esc(t.id)}"><span class="t"><b class="wrap">${esc(palWhat(i, who))}</b><small class="wrap">${esc([dayName(t.date) + (t.time ? ` ${niceTime(t.time)}` : ""), t.note, a ? `${t.to === a ? "into" : "from"} ${accName(a)}` : t.parts ? catName(t.parts[0].cat) : ""].filter(Boolean).join(", "))}</small></span><span class="amt">${m(t.amount)}<small>${palState(i.after)}</small></span></button></li>`; }).join("")}</ul>
-  <div class="btns">${list.length > l.length ? `<button class="btn sm" data-a="palall" data-id="${esc(x.key)}">Show all ${list.length}</button>` : ""}<button class="btn sm" data-a="add" data-k="friends" data-p="${esc(who)}">Add entry</button></div></div>`;
+// Everything between you and one person: loans, what may come back, and what you simply paid for.
+function palInner(k) {
+  const { loan, gave } = person(k), who = (loan || gave).person, all = palOpen.get([...palOpen.keys()].find((x) => x.endsWith(":" + k))) === "all", own = (t) => [t.account, t.to].find((a) => a && state.accounts[a]?.type !== "friends");
+  const log = [...(loan?.items || []).map((i) => ({ t: i.t, b: palWhat(i, who), s: palState(i.after) })),
+    ...(gave?.items || []).filter((i) => state.accounts[i.t.account]?.type !== "friends").map((i) => ({ t: i.t, b: i.t.gave === "gift" ? "Your treat" : "You paid", s: i.t.gave === "gift" ? "" : i.open ? i.got ? `${m(i.got)} came back` : "may come back" : i.t.gave === "gone" ? "let go" : "came back", open: i.open })),
+    ...vals(state, "txns").filter((t) => t.of && t.person?.trim().toLowerCase() === k).map((t) => ({ t, b: `${who} paid you back`, s: "" }))].sort((a, b) => byWhen(b.t, a.t));
+  const l = all ? log : log.slice(0, PAL_ROWS), opens = log.filter((i) => i.open).length, cells = (list) => `<div class="palsum">${list.map(([n, v, c]) => `<div><span class="dim">${esc(n)}</span><b class="${c || ""}">${v}</b></div>`).join("")}</div>`, ym = monthOf(today());
+  return `<div class="palin">${loan ? cells([["From you", m(loan.from)], [`From ${who}`, m(loan.got)], [loan.balance > 0 ? "Owes you" : loan.balance < 0 ? "You owe" : "Left", m(Math.abs(loan.balance)), loan.balance > 0 ? "plus" : ""]]) : ""}
+  ${gave ? cells([[`Spent on ${who}`, m(gave.kept)], ["This month", m(keptIn(gave, ym + "-01", "9999"))], ["Paid you back", gave.tries ? `${gave.paid} of ${plural(gave.tries, "time")}` : gave.open ? "not yet" : "not asked"]]) : ""}
+  <ul class="palog">${l.map((i) => { const t = i.t, a = own(t); return `<li><button class="row" data-a="edit" data-id="${esc(t.id)}"><span class="t"><b class="wrap">${esc(i.b)}</b><small class="wrap">${esc([dayName(t.date) + (t.time ? ` ${niceTime(t.time)}` : ""), t.note, a ? `${t.to === a || t.type === "refund" ? "into" : "from"} ${accName(a)}` : t.parts && !t.gave ? catName(t.parts[0].cat) : ""].filter(Boolean).join(", "))}</small></span><span class="amt">${m(t.amount)}<small>${i.s}</small></span></button>${i.open && opens > 1 ? `<div class="btns two-b"><button class="btn sm" data-a="gotback" data-id="${esc(k)}" data-t="${esc(t.id)}">Got it back</button><button class="btn sm" data-a="letgo" data-id="${esc(k)}" data-t="${esc(t.id)}">Let it go</button></div>` : ""}</li>`; }).join("")}</ul>
+  <div class="btns">${log.length > l.length ? `<button class="btn sm" data-a="palall" data-id="${esc(k)}">Show all ${log.length}</button>` : ""}<button class="btn sm" data-a="add" data-k="friends" data-p="${esc(who)}">Add entry</button>${loan?.balance > 0 ? `<button class="btn sm" data-a="letloan" data-id="${esc(k)}"><span>Let ${m(loan.balance)} go</span></button>` : ""}</div></div>`;
 }
-const palRow = (x) => {
-  const on = palOpen.has(x.key), b = x.balance;
-  return `<li class="pal" data-id="${esc(x.key)}"><div class="row"><button class="palbtn" data-a="pal" data-id="${esc(x.key)}" aria-expanded="${on}">${icoin("friends")}<span class="t"><b>${esc(x.person)}${icon("down")}</b><small class="wrap">${b ? `${b > 0 ? "owes you" : "you owe"} since ${niceDate(x.since)}` : `square since ${niceDate(x.last)}`}</small></span>${b ? `<span class="amt ${b > 0 ? "plus" : ""}">${m(Math.abs(b))}</span>` : ""}</button>${b ? `<button class="btn sm" data-a="settle" data-id="${esc(x.person)}" aria-label="Settle with ${esc(x.person)}">Settle</button>` : ""}</div><div class="fold"${on ? "" : " hidden"}>${on ? palInner(x) : ""}</div></li>`;
+// kind says which list the row is in. The same person can be in more than one.
+const palRow = (kind, x, sub, amt, cls = "", btn = "", under = "") => {
+  const id = `${kind}:${x.key}`, on = palOpen.has(id);
+  return `<li class="pal"><div class="row"><button class="palbtn" data-a="pal" data-id="${esc(id)}" aria-expanded="${on}">${icoin("friends")}<span class="t"><b>${esc(x.person)}${icon("down")}</b><small class="wrap">${sub}</small></span>${amt ? `<span class="amt ${cls}">${amt}</span>` : ""}</button>${btn}</div>${under}<div class="fold"${on ? "" : " hidden"}>${on ? palInner(x.key) : ""}</div></li>`;
 };
+const times = (n) => n === 1 ? "once" : `${n} times`;
 VIEW["plan-friends"] = () => {
-  const book = friendBook(state), l = book.filter((x) => x.balance).sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance)), done = book.filter((x) => !x.balance).sort((a, b) => a.last < b.last ? 1 : -1), owed = l.reduce((s, x) => s + Math.max(0, x.balance), 0), owe = l.reduce((s, x) => s + Math.max(0, -x.balance), 0);
-  const old = done.length ? panel("Settled", `<ul class="rows">${done.map(palRow).join("")}</ul>`) : "";
-  return planPage("friends", l.length ? `<div class="panel two"><div><span class="dim">They owe you</span><p class="big">${m(owed, "owed")}</p></div><div><span class="dim">You owe</span><p class="big">${m(owe, "owe")}</p></div></div>
-  ${panel("Open balances", `<ul class="rows">${l.map(palRow).join("")}</ul>`, '<button class="link" data-a="add" data-k="friends">Add</button>')}${old}<p class="dim">Tap a name to see every entry. Money lent does not count as spending. It leaves money left until it comes back.</p>` : panel("", empty("friends", "Everyone is square", "When you pay for a friend, or they pay for you, add it here so it is not forgotten.", '<button class="btn main" data-a="add" data-k="friends">Add money with a friend</button>')) + old);
+  const ym = monthOf(today()) + "-01", book = friendBook(state), gave = gaveBook(state), l = book.filter((x) => x.balance).sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance)), owed = l.reduce((s, x) => s + Math.max(0, x.balance), 0), owe = l.reduce((s, x) => s + Math.max(0, -x.balance), 0);
+  const open = gave.filter((x) => x.open).sort((a, b) => b.open - a.open), spent = gave.filter((x) => x.kept).map((x) => ({ ...x, now: keptIn(x, ym, "9999") })).sort((a, b) => b.now - a.now || b.kept - a.kept), done = book.filter((x) => !x.balance).sort((a, b) => a.last < b.last ? 1 : -1), add = '<button class="link" data-a="add" data-k="friends">Add</button>', sum = (a, k) => a.reduce((s, x) => s + x[k], 0);
+  for (const x of done) { const was = palOpen.get("loan:" + x.key); if (was) { palOpen.delete("loan:" + x.key); palOpen.set("done:" + x.key, was); } }      // settling moves an open name, it does not close it
+  if (!book.length && !gave.length) return planPage("friends", panel("", empty("friends", "Nobody here yet", "When you pay for someone, add it here. Say if they will pay you back, may, or if it is your treat.", '<button class="btn main" data-a="add" data-k="friends">Add money with someone</button>')));
+  return planPage("friends", `${l.length ? `<div class="panel two"><div><span class="dim">They owe you</span><p class="big">${m(owed, "owed")}</p></div><div><span class="dim">You owe</span><p class="big">${m(owe, "owe")}</p></div></div>` : ""}
+  ${panel("Open balances", l.length ? `<ul class="rows">${l.map((x) => palRow("loan", x, `${x.balance > 0 ? "owes you" : "you owe"} since ${niceDate(x.since)}`, m(Math.abs(x.balance)), x.balance > 0 ? "plus" : "", `<button class="btn sm" data-a="settle" data-id="${esc(x.person)}" aria-label="Settle with ${esc(x.person)}">Settle</button>`)).join("")}</ul>` : '<p class="dim">Everyone is square. Nobody owes anybody.</p>', add)}
+  ${open.length ? panel("May come back", `<ul class="rows">${open.map((x) => { const i = x.items.filter((q) => q.open); return palRow("maybe", x, `${i.length === 1 && i[0].t.note ? esc(i[0].t.note) : times(i.length)}, ${i.length === 1 ? "" : "since "}${niceDate(i[0].t.date)}`, m(x.open), "", "", `<div class="btns two-b"><button class="btn sm" data-a="gotback" data-id="${esc(x.key)}">Got it back</button><button class="btn sm" data-a="letgo" data-id="${esc(x.key)}">Let it go</button></div>`); }).join("")}</ul><small>Already counted as spent. It stays here until you choose.</small>`, `<b>${m(sum(open, "open"))}</b>`) : ""}
+  ${spent.length ? panel("Spent on people", `<ul class="rows">${spent.map((x) => palRow("for", x, `${x.items.length === 1 ? "" : `${times(x.items.length)}, last `}${niceDate(x.items.at(-1).t.date)}`, `${m(x.kept)}<small>${x.now ? `${m(x.now)} this month` : "none this month"}</small>`)).join("")}</ul>`, `<span class="dim">${m(sum(spent, "now"))} this month</span>`) : ""}
+  ${done.length ? panel("Settled", `<ul class="rows">${done.map((x) => palRow("done", x, `square since ${niceDate(x.last)}`)).join("")}</ul>`) : ""}
+  <p class="dim">Tap a name to see every entry. A loan does not count as spending. A maybe or a treat does.</p>`);
 };
 // Opens and closes in place, so the rest of the page and your scroll position stay put.
 ACT.pal = (el) => {
-  const k = el.dataset.id, li = el.closest(".pal"), box = $(".fold", li), on = !palOpen.has(k), x = friendBook(state).find((p) => p.key === k);
-  if (!x) return;
-  if (on) palOpen.set(k, "some"); else palOpen.delete(k);
+  const id = el.dataset.id, li = el.closest(".pal"), box = $(".fold", li), on = !palOpen.has(id);
+  if (on) palOpen.set(id, "some"); else palOpen.delete(id);
   el.setAttribute("aria-expanded", on);
   box.getAnimations().forEach((a) => a.cancel());
-  if (on) { box.innerHTML = palInner(x); box.hidden = false; }
-  const h = box.scrollHeight, end = () => { if (!palOpen.has(k)) { box.hidden = true; box.innerHTML = ""; } };
+  if (on) { box.innerHTML = palInner(id.slice(id.indexOf(":") + 1)); box.hidden = false; }
+  const h = box.scrollHeight, end = () => { if (!palOpen.has(id)) { box.hidden = true; box.innerHTML = ""; } };
   if (!lively()) return end();
   const a = box.animate([{ height: on ? 0 : h + "px", opacity: on ? 0 : 1 }, { height: on ? h + "px" : 0, opacity: on ? 1 : 0 }], { duration: on ? 260 : 180, easing: "cubic-bezier(.2,.8,.2,1)" });
   a.onfinish = end;
 };
-ACT.palall = (el) => { palOpen.set(el.dataset.id, "all"); draw(); };
+ACT.palall = (el) => { for (const k of palOpen.keys()) if (k.endsWith(":" + el.dataset.id)) palOpen.set(k, "all"); draw(); };
+const openItems = (el) => (person(el.dataset.id).gave?.items || []).filter((i) => i.open && (!el.dataset.t || i.t.id === el.dataset.t));
+ACT.gotback = (el) => {
+  const l = openItems(el), sum = l.reduce((s, i) => s + i.open, 0);
+  if (!sum) return;
+  const from = l[0].t.account, into = state.accounts[from]?.type === "card" || !isSpendable(state.accounts[from]) || state.accounts[from].archived ? startAcc("income") : from;
+  sheet(`Back from ${l[0].t.person}`, `<form data-f="gotback" data-id="${esc(el.dataset.id)}" data-t="${esc(el.dataset.t || "")}">${field("How much came back", moneyIn("amount", sum), `${f(sum)} is open. Type less if only part of it came.`)}${opts("account", accOpts((a) => isSpendable(a) && a.type !== "card", into), into, "Into")}${errLine}<div class="btns foot"><button class="btn main">Save</button></div></form>`);
+};
+FORM.gotback = async (form) => {
+  const d = data(form), v = money(d.amount), sum = openItems(form).reduce((s, i) => s + i.open, 0), who = openItems(form)[0]?.t.person;
+  if (!(v > 0)) return fail(form, "Enter an amount above zero.");
+  if (v > sum) return fail(form, `Only ${f(sum)} is open. If they gave more, add the rest as money they gave you.`);
+  if (!d.account) return fail(form, "Where did it go?");
+  const ops = paysFor(state, form.dataset.id, v, form.dataset.t || null).list.map((x) => rec("txns", { ...refundOf(x.t, x.v, d.account), date: today(), time: nowTime() }));
+  closeSheet();
+  await save(ops, `${f(v)} back from ${who}`, { sound: "saved", after: () => Orb.splash() });
+};
+ACT.letgo = async (el) => {
+  const l = openItems(el), sum = l.reduce((s, i) => s + i.open, 0);
+  if (l.length) await save(l.map((i) => ({ t: "txns", id: i.t.id, v: { ...i.t, gave: "gone" } })), `${f(sum)} let go`, { sound: "saved", info: "It was already counted as spent" });
+};
+// A loan was not spending. Letting it go makes it spending today, and the balance becomes zero.
+ACT.letloan = async (el) => {
+  const x = person(el.dataset.id).loan, c = cats().find((q) => q.id === "other" || /^other/i.test(q.name)) || cats()[0];
+  if (x?.balance > 0) await save([rec("txns", { type: "expense", date: today(), time: nowTime(), amount: x.balance, account: friendAcc().id, person: x.person, gave: "gone", note: "Loan let go", tags: [], parts: [{ cat: c.id, amount: x.balance }] })], `${x.person} owes you nothing now`, { sound: "saved", info: `${f(x.balance)} counts as spent today` });
+};
 ACT.settle = (el) => {
   const x = friendBalances(state).find((p) => p.person === el.dataset.id);
   if (x) openEntry({ mode: "friends", dir: x.balance > 0 ? "back" : "to", amount: amountIn(Math.abs(x.balance)), note: "", person: x.person, date: today(), cat: cats()[0]?.id, account: startAcc("expense"), label: "", to: "" });
@@ -3177,7 +3400,7 @@ function applyLook() {
 ACT.account = (el) => {
   const a = state.accounts[el.dataset.id] || { type: "bank" }, debt = ["loan", "card"].includes(a.type), b = a.id ? balances(state, today())[a.id] : 0, used = a.id && vals(state, "txns").some((t) => t.account === a.id || t.to === a.id);
   sheet(a.id ? a.name : "New payment method", `<form data-f="account" data-l="account" data-id="${esc(a.id || "")}">${field("Name", input("name", a.name || "", `maxlength="40" ${a.id ? "" : 'autofocus autocapitalize="words"'}`))}${used ? `<input type="hidden" name="type" value="${a.type}">` : field("Kind", select("type", Object.entries(ACC_TYPES).filter(([k]) => k !== "friends" || a.type === "friends"), a.type))}
-  ${a.type === "friends" ? `<p class="dim">Balances with friends are changed under Plan, Friends.</p>` : `<div class="two"><label class="field"><span id="ballab"></span><input name="bal" id="i-bal" inputmode="decimal" placeholder="0" autocomplete="off" value="${a.id ? plain(debt ? -b : b) : ""}"></label><span id="limwrap">${field("Card limit", moneyIn("limit", a.limit))}</span></div><small id="balhint"></small>`}
+  ${a.type === "friends" ? `<p class="dim">Balances with friends are changed under Plan, People.</p>` : `<div class="two"><label class="field"><span id="ballab"></span><input name="bal" id="i-bal" inputmode="decimal" placeholder="0" autocomplete="off" value="${a.id ? plain(debt ? -b : b) : ""}"></label><span id="limwrap">${field("Card limit", moneyIn("limit", a.limit))}</span></div><small id="balhint"></small>`}
   ${field("Name in Money Manager", input("mm", a.mm || ""), "Only if it is different there")}${errLine}<div class="btns foot"><button class="btn main">Save</button>${a.id && a.type !== "friends" ? `<button type="button" class="btn ${a.archived ? "" : "bad"}" data-a="${a.archived ? "reopen" : "closeacc"}" data-id="${esc(a.id)}">${a.archived ? "Open again" : used ? "Close it" : "Delete"}</button>` : ""}</div></form>`);
   LIVE.account($("#sheet form"));
 };
@@ -3356,6 +3579,7 @@ function read() {
   if (lastTab[a]) { const k = VIEW[h] ? b : lastTab[a]; lastTab[a] = k; return `${a}-${k}`; }
   return VIEW[h] && h !== "welcome" ? h : "home";
 }
+let openedIn = 0;
 let seenDay = today$();
 function today$() { return localToday(); }
 draw = () => {
@@ -3454,12 +3678,17 @@ applyLook();
   for (const id of ["#sheet", "#recap"]) $(id).addEventListener("close", () => stale && setTimeout(catchUp, 0));
   document.addEventListener("focusout", () => stale && setTimeout(catchUp, 0));
   onFail = (text) => toast(text, { tone: "warn", long: true });
+  const quick = readCopy(), sign = (S) => TABLES.map((t) => Object.values(S[t]).reduce((a, r) => a + (r.u || 0) % 1e9 + 1, 0)).join();
+  route = read();
+  if (quick) { state = quick; applyLook(); draw(); }
+  const seen = quick && sign(quick), shownAs = route;
   await openStore();
   applyLook();
-  oldData = await readOld();
-  route = read();
   if (accs().length) await autoLog();
-  draw();
+  if (!quick || sign(state) !== seen) quick && route === shownAs ? catchUp() : draw();
+  openedIn = Math.round(performance.now());
+  // The first Chillara's data matters only before this one has any, so it never holds up a normal opening.
+  setTimeout(() => readOld().then((o) => { if ((oldData = o) && (!accs().length || route === "prefs")) catchUp(); }), accs().length ? 4000 : 0);
   if (mode === "memory") toast("This browser is not saving your entries.", { sub: "Open the page in a normal window, not a private one.", tone: "warn", long: true });
   if (!conf().demo && vals(state, "txns").length > 20 && Date.now() - (+conf().backupAt || +conf().askedAt || 0) > 14 * 864e5 && mode !== "cloud") { await commit([setting({ askedAt: Date.now() })]); toast("Two weeks without a backup.", { act: { a: "backup", text: "Save one" }, long: true }); }
 })();

@@ -2,7 +2,7 @@
 import { readFileSync as r } from "node:fs";
 import assert from "node:assert/strict";
 const src = ["core", "ai", "io", "demo"].map((n) => r(new URL(`../src/${n}.js`, import.meta.url), "utf8")).join("\n");
-const X = new Function(src + "\nreturn {friendBook,byWhen,niceTime,parseMoney,plain,fmt,emptyState,dayPlan,monthStats,budgets,budgetState,level,pctOf,crossings,projection,monthlyByCat,cutSaving,hourly,workMinutes,sayMinutes,insights,weekReport,recap,badgeState,streak,understand,answer,isAsking,baseCats,demo,totalSpent,totalIncome,balances,spendable,addMonths,addDays,daysIn,weekday,occurrences,pending,goalState,friendBalances,exportCSV,parseCSV,guessMap,buildImport,makeBackup,readBackup,merge,encrypt,decrypt,vals,checkTxn,mmPlan,mmFile,calendar,splitEven,drawn,earned,TABLES,recurTxn,guessLabel,skippedTotal,diffDays,monthOf}")();
+const X = new Function(src + "\nreturn {friendBook,gaveBook,keptIn,paysFor,refundOf,willOf,byWhen,niceTime,parseMoney,plain,fmt,emptyState,dayPlan,monthStats,budgets,budgetState,level,pctOf,crossings,projection,monthlyByCat,cutSaving,hourly,workMinutes,sayMinutes,insights,weekReport,recap,badgeState,streak,understand,answer,isAsking,baseCats,demo,totalSpent,totalIncome,balances,spendable,addMonths,addDays,daysIn,weekday,occurrences,pending,goalState,friendBalances,exportCSV,parseCSV,guessMap,buildImport,makeBackup,readBackup,merge,encrypt,decrypt,vals,checkTxn,mmPlan,mmFile,calendar,splitEven,drawn,earned,TABLES,recurTxn,guessLabel,skippedTotal,diffDays,monthOf}")();
 let n = 0;
 const t = (name, fn) => { try { const p = fn(); if (p?.then) return p.then(() => { n++; }, (e) => { console.error("FAIL", name, e.message); process.exitCode = 1; }); n++; } catch (e) { console.error("FAIL", name, "\n ", e.message.split("\n").slice(0, 6).join("\n  ")); process.exitCode = 1; } };
 const mk = (o = {}) => { const S = X.emptyState(); for (const c of X.baseCats(1)) S.cats[c.id] = c.v; for (const a of [{ id: "bank1", name: "Bank / UPI", type: "bank", opening: 500000, rank: 0 }, { id: "cash", name: "Cash", type: "cash", opening: 100000, rank: 1 }, { id: "card", name: "Credit card", type: "card", opening: 0, limit: 900000, rank: 2 }, { id: "friends", name: "Friends", type: "friends", opening: 0 }, { id: "savings", name: "Savings", type: "savings", opening: 0 }]) S.accounts[a.id] = a; S.settings.main = { id: "main", ...o }; return S; };
@@ -77,6 +77,23 @@ t("times order a day and survive a spreadsheet", () => {
   assert.deepEqual(X.vals(S, "txns").sort(X.byWhen).map((x) => x.id), ["o", "a", "b"]);
   const rows = X.parseCSV(X.exportCSV(S)), r = X.buildImport(mk(), rows, X.guessMap(rows[0]), { mkId: () => "n" + ++k, now: 5 }); assert.deepEqual(r.add.map((x) => x.time), [undefined, "09:00", "18:00"]);
   const m = X.parseCSV("Date,Account,Category,Note,Amount,Income/Expense\n12/20/2026 13:05:10,Cash,Food,Tea,15,Expense\n12/20/2026 00:00:00,Cash,Food,Bun,10,Expense\n12/20/2026,Cash,Food,Egg,8,Expense"), q = X.buildImport(mk(), m, X.guessMap(m[0]), { mkId: () => "n" + ++k, now: 5, order: "mdy" }); assert.deepEqual(q.add.map((x) => x.time), ["13:05", undefined, undefined]);
+});
+t("maybes, treats and money that comes back", () => {
+  const S = mk(), put = (q, d = D) => { const r = X.understand(S, q, d); for (const i of r.items) { const id = "p" + ++k; assert.equal(X.checkTxn(i.t, S), null, q); S.txns = { ...S.txns, [id]: { id, created: k, u: k, ...i.t } }; } return r.items; }, who = (n) => X.gaveBook(S).find((x) => x.key === n), spent = () => X.totalSpent(S, "2026-12-01", "2026-12-31"), left = () => Object.values(X.balances(S)).reduce((a, b) => a + b, 0);
+  const l0 = left(); put("chai 10 for amal"); put("lent rahul 600"); assert.equal(X.vals(S, "txns").length, 2);
+  put("juice 25 for Amal", "2026-12-10"); assert.deepEqual([who("amal").open, who("amal").kept, spent()], [3500, 3500, 3500]); assert.equal(X.friendBalances(S).length, 1);
+  assert.deepEqual(X.paysFor(S, "amal", 2500).list.map((x) => x.v), [2500]); assert.deepEqual(X.paysFor(S, "amal", 3000).list.map((x) => x.v), [2500, 500]); assert.equal(X.paysFor(S, "amal", 5000).left, 1500);
+  put("amal gave me 25 back"); assert.deepEqual([who("amal").open, who("amal").kept, spent(), who("amal").paid, who("amal").tries], [1000, 1000, 1000, 1, 1]); assert.equal(left(), l0 - 1000);
+  const m = X.vals(S, "txns").find((t) => t.gave === "maybe" && t.amount === 1000); S.txns = { ...S.txns, [m.id]: { ...m, gave: "gone" } }; assert.deepEqual([who("amal").open, who("amal").kept, spent(), who("amal").tries], [0, 1000, 1000, 2]);
+  put("amal gave me 10 back"); assert.equal(X.friendBalances(S).find((x) => x.key === "amal").balance, -1000, "after letting go, money from them is owed");
+  put("flowers 200 for mom"); assert.equal(who("mom").items[0].t.gave, "gift"); assert.equal(X.friendBalances(S).some((x) => x.key === "mom"), false); assert.equal(X.keptIn(who("mom"), "2026-12-01", "2026-12-31"), 20000);
+  put("rahul gave me 650 back"); assert.equal(X.friendBalances(S).find((x) => x.key === "rahul").balance, -5000);
+});
+t("the answer for each person is remembered", () => {
+  const S = mk(); let n = 0; const has = (person, amount, o) => { const id = "w" + ++n; S.txns = { ...S.txns, [id]: { id, created: n, date: D, note: "", tags: [], amount, person, account: "bank1", ...o } }; }, loan = { type: "transfer", to: "friends" }, gave = (g) => ({ type: "expense", gave: g, parts: [] });
+  assert.deepEqual([X.willOf(S, "Mom", 90000), X.willOf(S, "my gf", 1000), X.willOf(S, "Rahul", 1000), X.willOf(S, "Rahul", 20000), X.willOf(S, "", 0)], ["no", "no", "maybe", "yes", "yes"]);
+  has("Rahul", 60000, loan); assert.deepEqual([X.willOf(S, "rahul", 1000), X.willOf(S, "Rahul", 30000)], ["maybe", "yes"]);
+  has("Rahul", 1000, loan); assert.equal(X.willOf(S, "Rahul", 2000), "yes"); has("Anu", 50000, gave("gift")); assert.equal(X.willOf(S, "Anu", 1000), "no"); has("Mom", 50000, loan); assert.equal(X.willOf(S, "mom", 60000), "yes");
 });
 t("a friend's history adds up", () => {
   const S = mk(), lend = (date, amount, back) => add(S, { type: "transfer", date, amount, ...(back ? { account: "friends", to: "bank" } : { to: "friends" }), person: back ? "rahul" : "Rahul" });

@@ -1,5 +1,6 @@
 // Effects. Each one checks the setting itself, so nothing here can slow down or block saving.
 const DEVICE_CALM = matchMedia("(prefers-reduced-motion: reduce)");
+const COARSE = matchMedia("(pointer: coarse)");
 const motion = () => conf().motion || (DEVICE_CALM.matches ? "reduced" : "full");
 const lively = () => motion() === "full";
 
@@ -117,7 +118,7 @@ function liquidOf(health) {
    Liquid height = money left out of this month's money. Ticks on the rim = days of the month, lit when gone.
    Liquid lower than the unlit share of the rim means money is running out before the month does. */
 const Orb = {
-  lvl: 0, vel: 0, target: 0, amp: 0, tilt: 0, tiltTo: 0, col: null, to: null, run: false, seen: true, first: true,
+  lvl: 0, vel: 0, target: 0, amp: 0, tilt: 0, tiltTo: 0, col: null, to: null, run: false, seen: true, first: true, awake: 0, cut: "",
   mount(canvas, d) {
     this.cv = canvas;
     this.dim = daysIn(monthOf(today()));
@@ -133,7 +134,8 @@ const Orb = {
     this.io = new IntersectionObserver((e) => { this.seen = e.at(-1).isIntersecting; this.kick(); });
     this.io.observe(canvas);
     this.size();
-    this.kick();
+    this.cut = "";
+    this.wake();
   },
   size() {
     const w = this.cv.clientWidth, r = Math.min(2, devicePixelRatio || 1);
@@ -143,7 +145,8 @@ const Orb = {
     this.cx = this.cv.getContext("2d");
     this.cx.setTransform(r, 0, 0, r, 0, 0);
   },
-  splash(n = 12) { if (lively()) { this.amp = Math.min(18, this.amp + n); this.kick(); } },
+  wake(ms = 4500) { this.awake = Math.max(this.awake, performance.now() + ms); this.kick(); },
+  splash(n = 12) { if (lively()) { this.awake = performance.now() + 4500; this.amp = Math.min(18, this.amp + n); this.kick(); } },
   kick() {
     if (!this.cv?.isConnected) return;
     if (!lively()) { this.draw(0); return; }
@@ -151,17 +154,20 @@ const Orb = {
     this.run = true;
     let last = 0;
     const step = (t) => {
-      if (!this.cv?.isConnected || !this.seen || document.hidden || !lively()) { this.run = false; return; }
+      if (!this.run || !this.cv?.isConnected || !this.seen || document.hidden || !lively()) { this.run = false; return; }
       requestAnimationFrame(step);
       if (t - last < 30) return;          // about 30 frames a second is enough for liquid, and kinder to the battery
       last = t;
       this.vel = (this.vel + (this.target - this.lvl) * 0.07) * 0.78;
       this.lvl += this.vel;
-      this.amp += (2.4 - this.amp) * 0.035;
+      // On a phone the liquid comes to rest after a few seconds, so the phone can rest too. Touch, tilt or a new entry wakes it.
+      const rest = COARSE.matches && t > this.awake;
+      this.amp += ((rest ? 0 : 2.4) - this.amp) * (rest ? 0.07 : 0.035);
       this.tilt += (this.tiltTo - this.tilt) * 0.08;
       for (const k of ["l", "c"]) this.col[k] += (this.to[k] - this.col[k]) * 0.09;
       this.col.h += (((this.to.h - this.col.h + 540) % 360) - 180) * 0.09;
       this.draw(t / 1000);
+      if (rest && this.amp < 0.12 && Math.abs(this.vel) < 0.0002) this.run = false;
     };
     requestAnimationFrame(step);
   },
@@ -235,11 +241,16 @@ const Orb = {
     x.lineWidth = 1.5;
     x.stroke();
     // the number is drawn twice in the page, dark above the liquid and light inside it
-    this.cv.parentElement.style.setProperty("--cut", y.toFixed(1) + "px");
+    const cut = y.toFixed(1) + "px";
+    if (cut !== this.cut) this.cv.parentElement.style.setProperty("--cut", this.cut = cut);
   }
 };
 // Tilting a phone tilts the liquid. Browsers refuse this inside a framed page, so it is not asked for there.
-if (self === top) addEventListener("deviceorientation", (e) => { if (e.gamma !== null && Math.abs(e.gamma) < 80) Orb.tiltTo = Math.max(-0.3, Math.min(0.3, -e.gamma * Math.PI / 180 * 0.55)); });
+if (self === top) addEventListener("deviceorientation", (e) => { if (e.gamma !== null && Math.abs(e.gamma) < 80) {
+  const to = Math.max(-0.3, Math.min(0.3, -e.gamma * Math.PI / 180 * 0.55));
+  if (Math.abs(to - Orb.tiltTo) > 0.03) { Orb.tiltTo = to; Orb.wake(2500); }
+} });
+addEventListener("pointerdown", () => Orb.cv?.isConnected && Orb.wake(), { passive: true });
 
 // ---- cards lean towards the pointer, desktop only
 const HOVER = matchMedia("(hover: hover) and (pointer: fine)");

@@ -10,12 +10,16 @@ const LEX = {
   outings: "movie movies cinema theatre outing trip party game gaming bowling mall pvr inox turf concert fest trek picnic tour museum zoo park arcade snooker oyo stay ticket tickets resort entry",
   college: "book books pen pens pencil print prints printing printout printouts xerox photocopy lab notebook notes fee fees exam record stationery file files assignment calculator course udemy project tuition college library textbook",
   phone: "recharge jio airtel vi bsnl data wifi internet sim mobile netflix spotify hotstar youtube subscription icloud phone topup",
-  shopping: "shirt tshirt shoes shoe amazon flipkart myntra dress clothes jeans hoodie jacket sweater cap watch bag backpack sandals chappal slippers socks belt perfume uniqlo zara decathlon ajio meesho trousers pants earbuds earphones headphones charger cable gadget mouse keyboard bedsheet blanket bucket pillow lamp shopping gloves thermals cover case temperedglass stand",
+  shopping: "shirt tshirt shoes shoe amazon flipkart myntra dress clothes jeans hoodie jacket sweater cap watch bag backpack sandals chappal slippers socks belt perfume uniqlo zara decathlon ajio meesho trousers pants earbuds earphones headphones charger cable gadget mouse keyboard bedsheet blanket bucket pillow lamp saree sari churidar kurta kurti toy teddy shopping gloves thermals cover case temperedglass stand",
   health: "medicine medicines tablet tablets doctor pharmacy hospital gym protein whey creatine haircut barber salon clinic checkup dentist ors shampoo soap toothpaste facewash moisturizer sunscreen lotion trimmer razor health",
-  other: "laundry donation zakat sadaqah charity fine repair courier locker tip gift tailor rent electricity maintenance bangles"
+  other: "laundry donation zakat sadaqah charity fine repair courier locker tip gift tailor flowers flower bouquet rent electricity maintenance bangles"
 };
 const FAMILY = "mom mum mummy mother umma amma dad daddy father uppa achan papa parents home family ikka chettan brother sister bro uncle aunt aunty grandpa grandma vappa".split(" ");
 const NOBODY = new Set("me my mine him her them someone friend friends everyone guard driver beggar shop shopkeeper waiter sir teacher owner landlord barber the this that it bank atm work office college hostel mess canteen store online job shopkeeper back his cousin boss client customer seller selling sale food zerodha groww trading broker market company app website refund".split(" "));
+// "maybe he pays back" on its own says something about the entry next to it.
+const ABOUT_BACK = /\b(may ?be|might|not sure|idk|dunno|don'?t know|no idea|my treat|pays? (?:me |it )*back|(?:will|won'?t|would|may|does ?n'?t|need ?n'?t) (?:not |have to |need to )?(?:pay|return|give))\b/i;
+// Words after "for" that are never a person, however unfamiliar they look.
+const THINGS = new Set("semester sem month months week weeks year years day days night nights class classes trip room rooms work project office birthday event function fest festival eid onam vishu christmas diwali ramadan journey use fun free later tomorrow tonight today morning evening afternoon exam test interview meeting presentation event dept department batch group team club hour hours minute minutes person people persons two three four five six seven eight nine ten one all both each poor needy charity masjid mosque church temple orphanage community".split(" "));
 const FILL = new Set("i we me my a an the some of is was were am are been be had have has just also really so ok okay hey please pls paid pay paying spent spend spending bought buy buying purchased purchase took take taken got get cost costs costed worth total bill around about approx roughly only rs rupees did do done made make went came log add note put entry expense expenses there here now then again today and for on at to from in by with via using through each per it its this that vangi vaangi kazhichu".split(" "));
 const EDGE = new Set("and for on at to from in by with via using through of the a an my is was - & :".split(" "));
 // Words that say little on their own: "metro recharge" is about the metro.
@@ -189,6 +193,7 @@ const cap1 = (x) => x[0].toUpperCase() + x.slice(1);
 function understand(S, text, today, now) {
   const W = learn(S), M = methods(S), out = { items: [], misses: [], quiet: [], bad: null };
   const caps = new Set((text.match(/(?<=\S\s+)\p{Lu}\p{Ll}+/gu) || []).map((x) => x.toLowerCase()));
+  text = text.replace(/\b((?:will|'ll|gonna|going to)\s+(?:pay|return|give)\b[^,.;\d]*?)\s+(?:by |on )?(?:tomorrow|tmrw|tmr|next (?:week|month)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/gi, "$1");      // when they will pay is not when you paid
   const { s: marked, bad } = markDates(tidyText(text), today);
   if (bad) { out.bad = bad; return out; }
   if (/\b(no|zero|nothing|didn'?t|did not|haven'?t|not) (?:\w+ )?(?:spen[dt]|spending|expenses?)\b|\bspent (?:nothing|zero|0)\b|\bno[- ]spend\b|^ *nothing(?: +(?:@\S+|at all|so far))* *$/i.test(marked) && !/[¤\s]\d/.test(marked.replace(/@\S+/g, "").replace(/spent 0/i, ""))) { out.quiet.push(marked.match(/@(\d{4}-\S+)/)?.[1] || today); return out; }
@@ -202,6 +207,7 @@ function understand(S, text, today, now) {
   for (let i = 0; i < clauses.length; i++) {
     const c = clauses[i];
     if (c.nums) { list.push(c); continue; }
+    if (ABOUT_BACK.test(c.t) && (list.length || clauses[i + 1])) { const to = list.at(-1) || clauses[i + 1]; to === list.at(-1) ? to.t = to.t.trimEnd() + c.t : to.t = c.t.trimEnd() + to.t; to.date ||= c.date; continue; }
     const w = c.t.trim().split(" ").filter((x) => x && !FILL.has(x.toLowerCase()) && !/^(all|everything|both|total|cash)$/i.test(x) && !/^[@%]/.test(x));
     if (!w.length) {
       if (c.date) i === 0 ? c.first = true : all.date = c.date;
@@ -236,6 +242,7 @@ function understand(S, text, today, now) {
     }
     if (!p.acc && all.acc && item.t && ["expense", "refund"].includes(item.t.type) && isSpendable(S.accounts[item.t.account])) item.t.account = all.acc;
     out.items.push(item);
+    for (const x of item.also || []) out.items.push({ kind: "got", sure: true, date: item.date, t: { ...x, date: item.date, ...(item.t.time ? { time: item.t.time } : {}) } });
     for (const x of item.more || []) out.items.push({ kind: "lend", sure: true, date: item.date, t: { ...x, date: item.date, ...(item.t.time ? { time: item.t.time } : {}), account: item.t.account } });
   }
   return out;
@@ -306,16 +313,42 @@ function noteOf(t) {
 function meaning(S, W, M, p, caps, today) {
   const a = price(p.t);
   if (!a || !(a.v > 0) || !Number.isSafeInteger(a.v)) return null;
+  // Did they say whether it is coming back? Take that out of the words, so it does not end up in the note.
+  let tone = null;
+  const says = (t, re) => { if (re.test(a.rest)) { tone ??= t; a.rest = a.rest.replace(re, " "); } };
+  says("no", /\b(?:(?:as )?my treat\b|treat\b|for free|(?:and |but )?(?:he|she|they)? ?(?:no need|need ?n[o']?t|does ?n[o']?t have|won'?t|will not|not going|never)(?: to)? (?:pay|return|give)\b[^#]*)/i);
+  says("maybe", /\b(?:and |but )?(?:i |i'?m )?(?:may ?be|might|not sure|idk|dunno|(?:do not|don'?t) know|no idea|let'?s see)\b(?:(?: (?:if|whether|when))?(?: \p{L}+)? (?:will|would|can|might|may|pays|returns|gives)(?: (?:pay|return|give))?(?: (?:me|it))*(?: back)?|[^#]*$|)/iu);
+  says("maybe", /\b(?:and |but )?(?:if (?:he|she|they)|(?:he|she|they)? ?may (?:or|not|pay|return|give|come))\b(?:[^#]*$|)/i);
+  says("yes", /\b(?:and |but )?(?:he|she|they)?(?: (?:said|says|told me|promised))?(?: (?:he|she|they))? ?(?:will|'ll|gonna|should|has to|have to|must) (?:pay|return|give)\b[^#]*/i);
+  if (/\b(gift|gifted|treated)\b/i.test(a.rest)) tone ??= "no";
   const s = a.rest.toLowerCase().replace(/ +/g, " "), fr = vals(S, "accounts").find((x) => x.type === "friends")?.id || "friends", bank = M.bank?.id || M.list[0]?.id;
-  const isName = (w, strong) => !!w && !FAMILY.includes(w) && !NOBODY.has(w) && (W.people.has(w) || !FILL.has(w) && /^\p{L}{3,}$/u.test(w) && (caps.has(w) || strong && !known(W, w)));
+  const isName = (w, strong) => !!w && !FAMILY.includes(w) && !CLOSE.has(w) && !NOBODY.has(w) && (W.people.has(w) || !FILL.has(w) && /^\p{L}{3,}$/u.test(w) && (caps.has(w) || strong && !known(W, w)));
   const N = "(\\p{L}+)", try_ = (...res) => { for (const [re, strong] of res) { const m = s.match(new RegExp(re, "iu")); const n = m?.slice(1).find((x) => x && isName(x, strong)); if (n) return { n, m }; } return null; };
   const usualAcc = (note) => { const k = W.notes.get(words(note).join(" ")), l = k && Object.entries(k.accs).filter(([id]) => isSpendable(S.accounts[id]) && !S.accounts[id].archived).sort((x, y) => y[1] - x[1])[0]?.[0]; const u = l || usual(S, "expense", "account"); return isSpendable(S.accounts[u]) && !S.accounts[u].archived ? u : bank; };
-  const strip = (n, ...more) => noteOf(a.rest.replace(new RegExp(`\\b(?:to|from|for|by|with)? ?${n}(?:'s)?\\b`, "iu"), " ").replace(new RegExp(`\\b(${["lent", "lend", "loaned", "gave", "given", "give", "sent", "send", "transferred", "returned", "repaid", "back", "borrowed", "owes?", "me", "received", "got", "collected", "paid", "loan", "koduthu", "diya", "diye", "thannu", "ko", "ne", ...more].join("|")})\\b`, "gi"), " "));
+  const strip = (n, ...more) => noteOf(a.rest.replace(new RegExp(`\\b(?:(?:to|from|for|by|with) (?:(?:my|our|a) )?(?:(?:friend|frnd|roommate|classmate|senior|junior) )?)?${n}(?:'s)?\\b`, "iu"), " ").replace(new RegExp(`\\b(${["lent", "lend", "loaned", "gave", "given", "give", "sent", "send", "transferred", "returned", "repaid", "back", "borrowed", "owes?", "me", "received", "got", "collected", "paid", "loan", "koduthu", "diya", "diye", "thannu", "ko", "ne", "treated", "gifted", ...more].join("|")})\\b`, "gi"), " "));
   const friend = (n, way, note = strip(n)) => ({ kind: way ? "back" : "lend", sure: true, t: { type: "transfer", amount: a.v, account: way ? fr : p.acc || usualAcc(note), to: way ? p.acc || bank : fr, person: cap1(n), note, tags: [] } });
   const spend = (note, o = {}) => {
     const g = guess(S, note), other = vals(S, "cats").find((c) => c.kind === "expense" && !c.archived && (c.id === "other" || /^other/i.test(c.name)))?.id || W.live[0]?.id, cat = g.p >= 0.35 ? g.cat : other;
     const label = /\b(regret)\b/.test(s) ? "regret" : /\bneed(ed)?\b/.test(s) ? "need" : /\bwant(ed)?\b/.test(s) ? "want" : null, n2 = label ? noteOf(note.replace(/\b(need(ed)?|want(ed)?|regret)\b/gi, " ")) : note;
     return { kind: "expense", sure: g.p >= 0.6, list: g.cat ? [...new Set([...g.list.filter((x) => x !== "unrecorded").slice(0, 4), other])] : W.live.filter((x) => x.id !== "unrecorded").sort((x, y) => (x.rank ?? 9) - (y.rank ?? 9)).map((x) => x.id).slice(0, 9), t: { type: "expense", amount: a.v, account: p.acc || usualAcc(n2), note: n2, tags: [], parts: [{ cat, amount: a.v }], label: label || guessLabel(S, n2, cat), ...o } };
+  };
+  const nameOf = (n) => /^(gf|bf)$/.test(n) ? n.toUpperCase() : cap1(n);
+  // Money for someone: a loan, a maybe or a treat. soft means only "for rahul" was said, so a new name gets asked about.
+  const forWhom = (n, note, soft) => {
+    const old = W.people.has(n) || CLOSE.has(n), will = tone || (soft && !old ? "maybe" : willOf(S, n, a.v));
+    if (will === "yes") return friend(n, false, note);
+    const e = spend(note, { person: nameOf(n), gave: will === "no" ? "gift" : "maybe" });
+    if (!note) e.sure = true;
+    if (!old && !tone) e.will = nameOf(n);
+    return e;
+  };
+  // Money back pays off a loan first, then what might come back. Anything more is a loan to you.
+  const gotBack = (n) => {
+    const e = friend(n, true), loan = Math.max(0, friendBook(S).find((q) => q.key === n)?.balance || 0), { list, left } = paysFor(S, n, a.v - Math.min(a.v, loan)), into = e.t.to;
+    if (!list.length) return e;
+    const refunds = list.map((q) => refundOf(q.t, q.v, into)), rest = Math.min(a.v, loan) + left;
+    if (rest) { e.t.amount = rest; e.also = refunds; return e; }
+    return { kind: "got", sure: true, t: refunds[0], also: refunds.slice(1) };
   };
   const earn = (note, why) => { const c = suggest(S, `${note} ${why || ""}`, "income"), other = vals(S, "cats").find((x) => x.kind === "income" && !x.archived && /^other/i.test(x.name))?.id || vals(S, "cats").find((x) => x.kind === "income" && !x.archived)?.id; return { kind: "income", sure: !!c, list: vals(S, "cats").filter((x) => x.kind === "income" && !x.archived).sort((x, y) => (x.rank ?? 9) - (y.rank ?? 9)).map((x) => x.id).slice(0, 4), t: { type: "income", amount: a.v, account: p.acc || bank, note, tags: [], parts: [{ cat: c || other, amount: a.v }] } }; };
   const move = (from, to, note, extra) => from && to && from !== to ? { kind: "move", sure: true, t: { type: "transfer", amount: a.v, account: from, to, note, tags: [], ...extra } } : null;
@@ -342,13 +375,27 @@ function meaning(S, W, M, p, caps, today) {
   }
   if ((x = s.match(/\bsplit (?:in |into |between |among )?(\d+|#)? ?(?:ways|people)?/)) && /\bways\b/.test(s)) { const n = +(p.t.match(/(\d+) ways/)?.[1] || 0); if (n > 1) { const e = spend(noteOf(a.rest.replace(/\bsplit.*$/i, " "))); e.t.amount = splitEven(a.v, n)[0]; e.t.parts[0].amount = e.t.amount; e.sure = false; return e; } }
 
+  // family and partner: never a debt unless you say lent or borrowed
+  const Q = `(?:my )?(${[...CLOSE].join("|")})`, near = s.match(new RegExp(`\\b${Q}\\b`))?.[1];
+  if (near) {
+    const go = (re) => new RegExp(re).test(s);
+    if (go(`\\b(?:lent|loaned)\\b.*\\b${Q}\\b`)) return friend(near, false);
+    if (go(`\\bborrowed\\b.*\\bfrom ${Q}\\b`)) return friend(near, true);
+    if (go(`\\b(?:returned|repaid|paid back|gave back)\\b.*\\b${Q}\\b`) && friendBook(S).some((q) => q.key === near && q.balance < 0)) return friend(near, false);
+    if (!go(`\\bfrom ${Q}\\b|\\b(?:received|allowance|pocket money|salary|refund)\\b`) && go(`\\b(?:gave|given|give|sent|send|transferred|paid|bought|got|gift|gifted|ordered|recharged|for|to)\\b(?:.* |  *)${Q}\\b|^ ${Q}(?:'s)? (?!gave|give|gives|sent|send|sends|paid|pays|transferred|returned|lent|loaned|got|bought|#)\\p{L}`.replace("\\p{L}", "[a-z]"))) return forWhom(near, strip(near));
+  }
   // friends: they paid for me, I owe them
   if ((r = try_([`^ ${N} paid (?:# )?(?:for )(?:my |our |me)`, true], [`\\bi owe ${N}`, true], [`\\bowe ${N} #`, true]))) { const e = spend(strip(r.n, "owe", "i"), { account: fr, person: cap1(r.n) }); return e; }
   // money coming back or borrowed
-  if ((r = try_([`\\b(?:got|received|collected|took|borrowed|get)\\b.*\\bfrom ${N}`, true], [`^ ${N} (?:has |have )?(?:returned|repaid|gave|gives|sent|transferred|paid)\\b(?=.*\\b(?:me|back)\\b)`, true], [`^ ${N} (?:returned|repaid)\\b`, true], [`^ ${N} (?:lent|loaned|gave|sent) (?:me )?#`, true], [`\\b${N} (?:se|ne) # (?:diya|diye|liya|mila)`, true], [`^ ${N} # thannu`, true]))) return friend(r.n, true);
+  if ((r = try_([`\\b(?:got|received|collected|took|borrowed|get)\\b.*\\bfrom ${N}`, true], [`^ ${N} (?:has |have )?(?:returned|repaid|gave|gives|sent|transferred|paid)\\b(?=.*\\b(?:me|back)\\b)`, true], [`^ ${N} (?:returned|repaid)\\b`, true], [`^ ${N} (?:lent|loaned|gave|sent) (?:me )?#`, true], [`\\b${N} (?:se|ne) # (?:diya|diye|liya|mila)`, true], [`^ ${N} # thannu`, true]))) return /\b(borrowed|took|lent|loaned)\b/.test(s) ? friend(r.n, true) : gotBack(r.n);
   // money going to a friend
-  if ((r = try_([`\\b(?:returned|repaid|paid back|gave back|give back)\\b.*?\\b(?:to )?${N}`, false], [`\\b(?:returned|repaid|paid back|gave back)\\b.*?\\bto ${N}`, true], [`\\bpaid ${N} back\\b`, true], [`\\b(?:lent|lend|loaned|gave|given|give|sent|send|transferred)\\b(?: #)?(?: to)? ${N}`, true], [`\\b(?:lent|lend|loaned|gave|sent|transferred)\\b.*\\bto ${N}`, true], [`^ ${N} (?:owes|borrowed)\\b`, true], [`^ ${N}(?:inu|nu)? # koduthu`, true], [`\\b${N} ko # (?:diya|diye)`, true]))) return friend(/koduthu/.test(s) ? r.n.replace(/(i?nu)$/, "") || r.n : r.n, false);
-  if ((r = try_([`\\bpaid\\b.*\\bfor ${N}`, false], [`\\b(?:bought|got)\\b.*\\bfor ${N}`, false]))) { const e = friend(r.n, false); e.sure = W.people.has(r.n); e.maybe = "gift"; return e; }
+  if ((r = try_([`\\b(?:returned|repaid|paid back|gave back|give back)\\b.*?\\b(?:to )?${N}`, false], [`\\b(?:returned|repaid|paid back|gave back)\\b.*?\\bto ${N}`, true], [`\\bpaid ${N} back\\b`, true], [`\\b(?:lent|lend|loaned)\\b(?: #)?(?: to)? ${N}`, true], [`\\b(?:lent|lend|loaned)\\b.*\\bto ${N}`, true], [`^ ${N} (?:owes|borrowed)\\b`, true], [`^ ${N}(?:inu|nu)? # koduthu`, true], [`\\b${N} ko # (?:diya|diye)`, true]))) return friend(/koduthu/.test(s) ? r.n.replace(/(i?nu)$/, "") || r.n : r.n, false);
+  if ((r = try_([`\\b(?:gave|given|give|sent|send|transferred|treated|gifted)\\b(?: #)?(?: to)? ${N}`, true], [`\\b(?:gave|sent|transferred)\\b.*\\bto ${N}`, true]))) return forWhom(r.n, strip(r.n), false);
+  if ((r = try_([`\\b(?:bought|got|ordered) ${N} (?:a|an|some|the|his|her)\\b`, true], [`\\bpaid ${N} #`, false]))) return forWhom(r.n, strip(r.n), true);
+  if ((r = s.match(/\bfor (?:my |our |a )?(?:friend |frnd |roommate |classmate |senior |junior )?(\p{L}+)(?:'s)?(?= )/u)) && !THINGS.has(r[1]) && !CLOSE.has(r[1])) {
+    const n = r[1], end = new RegExp(`\\bfor (?:\\p{L}+ )*${n} (?:# *)?$`, "u").test(s), note = strip(n);
+    if (isName(n, false) || end && isName(n, true) && guess(S, note).p >= 0.6) return forWhom(n, note, true);
+  }
   if ((r = try_([`^ ${N} paid\\b`, false], [`^ ${N} paid\\b.*\\bfor\\b`, true]))) { const e = spend(strip(r.n), { account: fr, person: cap1(r.n) }); return e; }
 
   if (/\brefund(ed)?\b|\breturned\b.*\bgot\b|\bgot\b.*\b(refund|for returning)\b/.test(s)) { const e = spend(noteOf(a.rest.replace(/\b(refund(ed)?|returned|returning|got|received|back)\b/gi, " "))); delete e.t.label; e.t.type = "refund"; e.kind = "refund"; return e; }
@@ -427,13 +474,22 @@ function answer(S, text, today) {
   const bill = has(/\b(paid|pay)\b/) && vals(S, "recur").find((r) => r.type === "expense" && words(r.name).some((w) => w.length > 3 && words(s).includes(w)));
   if (bill) { const l = txns.filter((t) => t.recur === bill.id).sort((a, b) => a.date < b.date ? 1 : -1)[0], due = pending({ ...S, recur: { [bill.id]: bill } }, addDays(today, 40))[0]; return out(`${l ? `${bill.name} was last paid on ${niceDate(l.date)}.` : `${bill.name} has not been paid yet.`}${due ? ` ${f(bill.amount)} is ${due.date < today ? "overdue since" : "due on"} ${niceDate(due.date)}.` : ""}`); }
   // friends
-  const fr = friendBalances(S), who = fr.find((x) => s.includes(` ${x.person.toLowerCase()} `) || s.includes(` ${x.person.toLowerCase()}'s `)) || [...W.people].filter((x) => s.includes(` ${x} `)).map((x) => ({ person: cap1(x), balance: 0 }))[0];
+  const fr = friendBalances(S), who = fr.find((x) => s.includes(` ${x.person.toLowerCase()} `) || s.includes(` ${x.person.toLowerCase()}'s `)) || [...W.people].filter((x) => s.includes(` ${x} `)).map((x) => ({ person: txns.find((t) => t.person?.trim().toLowerCase() === x)?.person || cap1(x), balance: 0 }))[0];
+  const gb = gaveBook(S), his = who && gb.find((x) => x.key === who.person.toLowerCase()), open = gb.filter((x) => x.open).sort((x, y) => y.open - x.open), openSum = open.reduce((a, x) => a + x.open, 0), names = (l, v) => l.map((x) => `${x.person} ${f(v(x))}`).join(", "), people = { a: "go", to: "plan-friends", text: "See the list" };
+  if (has(/\b(maybe|may|might|could)\b.*\b(back|return|pay)\b|\bmaybes?\b/) && !/\d/.test(s)) { const l = his ? open.filter((x) => x === his) : open; return out(l.length ? `${f(l.reduce((a, x) => a + x.open, 0))} may come back: ${names(l, (x) => x.open)}.` : his ? `Nothing from ${who.person} is waiting to come back.` : "Nothing is waiting to come back.", l.length ? { act: people } : {}); }
   if (!has(/\b(card|cc)\b/) && has(/\b(owe|owes|owed|debts?|lent|borrowed)\b/) || who && has(/\b(settle|balance|square)\b/)) {
-    if (who) return out(who.balance > 0 ? `${who.person} owes you ${f(who.balance)}, since ${niceDate(who.since)}.` : who.balance < 0 ? `You owe ${who.person} ${f(-who.balance)}, since ${niceDate(who.since)}.` : `You and ${who.person} are square.`, who.balance ? { act: { a: "settle", id: who.person, text: "Settle it" } } : {});
+    if (who) return out(`${who.balance > 0 ? `${who.person} owes you ${f(who.balance)}, since ${niceDate(who.since)}.` : who.balance < 0 ? `You owe ${who.person} ${f(-who.balance)}, since ${niceDate(who.since)}.` : `You and ${who.person} are square.`}${his?.open ? ` Another ${f(his.open)} may come back.` : ""}`, who.balance ? { act: { a: "settle", id: who.person, text: "Settle it" } } : {});
     const mine = has(/\bdo i owe\b|\bi owe\b/), l = fr.filter((x) => mine ? x.balance < 0 : x.balance > 0).sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance));
-    return out(l.length ? `${mine ? "You owe" : "You are owed"} ${f(l.reduce((a, x) => a + Math.abs(x.balance), 0))}: ${l.map((x) => `${x.person} ${f(Math.abs(x.balance))}`).join(", ")}.${mine ? "" : " Ask for the oldest one today."}` : mine ? "You owe nobody." : "Nobody owes you anything.");
+    return out((l.length ? `${mine ? "You owe" : "You are owed"} ${f(l.reduce((a, x) => a + Math.abs(x.balance), 0))}: ${l.map((x) => `${x.person} ${f(Math.abs(x.balance))}`).join(", ")}.${mine ? "" : " Ask for the oldest one today."}` : mine ? "You owe nobody." : "Nobody owes you anything.") + (!mine && openSum ? ` ${f(openSum)} more may come back: ${names(open, (x) => x.open)}.` : ""));
   }
-  if (who && has(/\b(give|gave|given|lend|sent|paid)\b/)) { const l = txns.filter((t) => (t.person || "").toLowerCase() === who.person.toLowerCase() && S.accounts[t.to]?.type === "friends"); return out(`You have given ${who.person} ${f(l.reduce((a, t) => a + t.amount, 0))} in all. ${who.balance > 0 ? `${f(who.balance)} is still owed to you.` : who.balance < 0 ? `You owe ${f(-who.balance)}.` : "You are square now."}`); }
+  if (who && has(/\bhow (many times|often)\b|\b(pays?|paid|gives?|gave) (me )?back\b|\breturns?\b/) && his?.tries) return out(`${who.person} paid you back ${his.paid} of ${plural2(his.tries, "time")}.${his.open ? ` ${f(his.open)} is still open.` : ""}`);
+  if ((who || has(/\b(people|others|friends|everyone|someone|family)\b/)) && has(/\b(spen[dt]|spending|cost|give|gave|given|treat(ed|s)?|gift(s|ed)?|how much|total|paid|send|sent)\b/)) {
+    const all = p.plain, a = all ? "0000" : p.a, z = all ? "9999" : p.z, when = all ? "so far" : p.n;
+    if (!who) { const l = gb.map((x) => ({ person: x.person, v: keptIn(x, a, z) })).filter((x) => x.v).sort((x, y) => y.v - x.v); return out(l.length ? `${f(l.reduce((t, x) => t + x.v, 0))} on other people ${when}: ${names(l.slice(0, 5), (x) => x.v)}.` : `Nothing on other people ${when}.`, l.length ? { act: people } : {}); }
+    const l = (his?.items || []).filter((i) => i.t.date >= a && i.t.date <= z && i.t.amount > i.got), v = l.reduce((t, i) => t + i.t.amount - i.got, 0);
+    const lent = txns.filter((t) => (t.person || "").toLowerCase() === who.person.toLowerCase() && S.accounts[t.to]?.type === "friends" && t.date >= a && t.date <= z).reduce((t, x) => t + x.amount, 0);
+    return out(`${l.length ? `${f(v)} on ${who.person} ${when}, ${l.length === 1 ? "one time" : `across ${l.length} times`}.` : lent ? "" : `Nothing on ${who.person} ${when}.`}${lent ? `${l.length ? " You also" : "You"} lent ${who.person} ${f(lent)}${l.length ? "" : ` ${when}`}.` : ""}${who.balance > 0 ? ` ${f(who.balance)} is still owed to you.` : who.balance < 0 ? ` You owe ${who.person} ${f(-who.balance)}.` : ""}`, { ids: l.sort((x, y) => byWhen(y.t, x.t)).slice(0, 3).map((i) => i.t.id) });
+  }
   // will it last
   if (has(/\b(run out|last (me )?(till|until)|make it|end of (the )?month|month end|enough)\b/) || has(/\bwill i\b/) && has(/\b(over|spend)\b/)) {
     const q = projection(S, today);

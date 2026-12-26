@@ -16,6 +16,7 @@ function read() {
   if (lastTab[a]) { const k = VIEW[h] ? b : lastTab[a]; lastTab[a] = k; return `${a}-${k}`; }
   return VIEW[h] && h !== "welcome" ? h : "home";
 }
+let openedIn = 0;
 let seenDay = today$();
 function today$() { return localToday(); }
 draw = () => {
@@ -114,12 +115,17 @@ applyLook();
   for (const id of ["#sheet", "#recap"]) $(id).addEventListener("close", () => stale && setTimeout(catchUp, 0));
   document.addEventListener("focusout", () => stale && setTimeout(catchUp, 0));
   onFail = (text) => toast(text, { tone: "warn", long: true });
+  const quick = readCopy(), sign = (S) => TABLES.map((t) => Object.values(S[t]).reduce((a, r) => a + (r.u || 0) % 1e9 + 1, 0)).join();
+  route = read();
+  if (quick) { state = quick; applyLook(); draw(); }
+  const seen = quick && sign(quick), shownAs = route;
   await openStore();
   applyLook();
-  oldData = await readOld();
-  route = read();
   if (accs().length) await autoLog();
-  draw();
+  if (!quick || sign(state) !== seen) quick && route === shownAs ? catchUp() : draw();
+  openedIn = Math.round(performance.now());
+  // The first Chillara's data matters only before this one has any, so it never holds up a normal opening.
+  setTimeout(() => readOld().then((o) => { if ((oldData = o) && (!accs().length || route === "prefs")) catchUp(); }), accs().length ? 4000 : 0);
   if (mode === "memory") toast("This browser is not saving your entries.", { sub: "Open the page in a normal window, not a private one.", tone: "warn", long: true });
   if (!conf().demo && vals(state, "txns").length > 20 && Date.now() - (+conf().backupAt || +conf().askedAt || 0) > 14 * 864e5 && mode !== "cloud") { await commit([setting({ askedAt: Date.now() })]); toast("Two weeks without a backup.", { act: { a: "backup", text: "Save one" }, long: true }); }
 })();

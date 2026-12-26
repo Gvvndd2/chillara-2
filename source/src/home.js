@@ -128,7 +128,7 @@ const catChips = (list, on, attrs) => `<div class="opts">${list.map((c) => `<but
 function saidCard() {
   if (!SAID) return "";
   const a = SAID, ids = (a.ids || []).filter((id) => state.txns[id]), un = a.unsure || {};
-  const item = (id) => { const t = state.txns[id], u = un[id]; return row(t).replace("</li>", "").replace('class="swipe"', 'class="saidrow"').replace(/<i aria-hidden="true">.*?<\/i>(?=<button)/, "") + (t.date !== today() && a.logged ? `<small class="when">${dayName(t.date)}</small>` : "") + (u ? `<div class="fix"><small>Where does this go? I will remember.</small>${catChips(u.list, t.parts?.[0]?.cat, `data-id="${esc(id)}"`).replace("</div>", u.who ? `<button class="btn sm" data-a="aifriend" data-id="${esc(id)}">Lent to ${esc(u.who)}</button></div>` : "</div>")}</div>` : "") + "</li>"; };
+  const item = (id) => { const t = state.txns[id], u = un[id]; return row(t).replace("</li>", "").replace('class="swipe"', 'class="saidrow"').replace(/<i aria-hidden="true">.*?<\/i>(?=<button)/, "") + (t.date !== today() && a.logged ? `<small class="when">${dayName(t.date)}</small>` : "") + (u?.will ? `<div class="fix"><small>Will ${esc(u.will)} pay you back? I will remember.</small><div class="opts">${[["yes", "Yes"], ["maybe", "Maybe"], ["no", "No, my treat"], ["not", "Not a person"]].map(([v, x]) => `<button class="btn sm" data-a="aiwill" data-id="${esc(id)}" data-v="${v}"${v === "maybe" ? ' aria-pressed="true"' : ""}>${x}</button>`).join("")}</div></div>` : "") + (u?.list ? `<div class="fix"><small>Where does this go? I will remember.</small>${catChips(u.list, t.parts?.[0]?.cat, `data-id="${esc(id)}"`).replace("</div>", u.who ? `<button class="btn sm" data-a="aifriend" data-id="${esc(id)}">Lent to ${esc(u.who)}</button></div>` : "</div>")}</div>` : "") + "</li>"; };
   return `<section class="panel said${a.fresh ? " fresh" : ""}" id="said" aria-live="polite"><header><p class="q">${esc(a.q)}</p><button class="icb" data-a="hush" aria-label="Close this reply">${icon("x")}</button></header>
   ${a.text ? `<p class="${/\d/.test(a.text) ? "m " : ""}a">${esc(a.text)}</p>` : ""}${ids.length ? `<ul class="rows">${ids.map(item).join("")}</ul>` : ""}
   ${(a.hold || []).map((h, i) => `<div class="note"><p>Is <b class="m">${f(h.t.amount)}</b> for "${esc(h.t.note)}" something you paid for?</p><div class="btns" style="margin-top:8px"><button class="btn sm main" data-a="aihold" data-i="${i}">Yes, log it</button><button class="btn sm" data-a="hush">No</button></div></div>`).join("")}
@@ -153,8 +153,18 @@ ACT.aifix = async (el) => {
   if (!t?.parts) return;
   const v = { ...t, parts: [{ cat: c, amount: t.amount }], fixed: true };
   if (t.type === "expense") v.label = state.cats[c].essential ? "need" : "want";
-  if (SAID?.unsure) delete SAID.unsure[t.id];
+  if (SAID?.unsure?.[t.id]) { delete SAID.unsure[t.id].list; if (!SAID.unsure[t.id].will) delete SAID.unsure[t.id]; }
   await save([{ t: "txns", id: t.id, v }], `${t.note ? `"${t.note}"` : "That"} goes in ${catName(c)}. Learned.`, { sound: "saved", undo: false });
+};
+// The answer is kept on the entry, so the next one for this person starts with it.
+ACT.aiwill = async (el) => {
+  const t = state.txns[el.dataset.id], a = el.dataset.v, who = SAID.unsure[t.id].will, v = { ...t };
+  if (a === "not") { delete v.person; delete v.gave; v.note = `${t.note || ""} for ${who}`.trim(); }
+  else if (a === "yes") { Object.assign(v, { type: "transfer", to: friendAcc()?.id || "friends" }); for (const k of ["parts", "label", "gave", "fixed"]) delete v[k]; }
+  else v.gave = a === "no" ? "gift" : "maybe";
+  delete SAID.unsure[t.id].will;
+  if (!SAID.unsure[t.id].list || a === "yes") delete SAID.unsure[t.id];
+  await save([...(a === "yes" ? needFriends() : []), { t: "txns", id: t.id, v }], { yes: `${who} owes you ${f(t.amount)}`, maybe: `${f(t.amount)} may come back from ${who}`, no: `Your treat for ${who}`, not: "Fixed. It is your own spending." }[a], { sound: "saved", undo: false });
 };
 ACT.aifriend = async (el) => {
   const t = state.txns[el.dataset.id], who = SAID.unsure[t.id].who, fr = needFriends(), v = { ...t, type: "transfer", to: friendAcc()?.id || "friends", person: who, note: "" };
@@ -198,14 +208,14 @@ FORM.quick = async () => {
     const x = rec("txns", { ...stampNow(i.t), created: now + n });
     ops.push(x);
     ids.push(x.id);
-    if (!i.sure && i.list) unsure[x.id] = { list: i.list, who: i.who };
+    if (!i.sure && i.list || i.will) unsure[x.id] = { ...(!i.sure && i.list ? { list: i.list, who: i.will ? null : i.who } : {}), will: i.will };
   });
   done();
   const keep = (p) => p.catch((e) => { const now = $("#q"); if (now) now.value = q; throw e; });      // a failed save gives you your words back
   const one = ids.length === 1 && go.length === 1 && !Object.keys(unsure).length && !hold.length && !r.misses.length, t = go.find((i) => i.t)?.t;
   if (one) {
     SAID = null;
-    const info = go[0].kind === "lend" ? `Given to ${t.person}` : go[0].kind === "back" ? `From ${t.person}` : t.parts ? `${catName(t.parts[0].cat)}, ${accName(t.account)}${t.label ? `, ${t.label}` : ""}${t.date === d ? "" : `, ${dayName(t.date).toLowerCase()}`}${t.time ? `, ${niceTime(t.time)}` : ""}` : `${accName(t.account)} to ${accName(t.to)}`;
+    const info = t.gave ? `For ${t.person}, ${t.gave === "maybe" ? "may come back" : "your treat"}` : go[0].kind === "got" ? `${t.person} paid you back` : go[0].kind === "lend" ? `Given to ${t.person}` : go[0].kind === "back" ? `From ${t.person}` : t.parts ? `${catName(t.parts[0].cat)}, ${accName(t.account)}${t.label ? `, ${t.label}` : ""}${t.date === d ? "" : `, ${dayName(t.date).toLowerCase()}`}${t.time ? `, ${niceTime(t.time)}` : ""}` : `${accName(t.account)} to ${accName(t.to)}`;
     await keep(save(ops, `${f(t.amount)} saved`, { sound: "saved", act: { a: "edit", id: ids[0], text: "Edit" }, after: () => landed(t, from), info }));
     if (HOVER.matches) $("#q")?.focus();
     return;

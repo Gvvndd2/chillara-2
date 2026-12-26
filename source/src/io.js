@@ -37,11 +37,11 @@ var guard = (s) => /^[=+\-@\t]/.test(s) || /^'/.test(s) ? "'" + s : s;
 var unguard = (s) => /^'[=+\-@\t']/.test(s) ? s.slice(1) : s;
 var cell = (s) => /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 var writeCSV = (rows) => "\uFEFF" + rows.map((r) => r.map((x) => cell(String(x ?? ""))).join(",")).join("\r\n") + "\r\n";
-var HEAD = ["Date", "Time", "Type", "Amount", "Account", "To account", "Category", "Note", "Person", "Tags", "Need or want", "ID"];
+var HEAD = ["Date", "Time", "Type", "Amount", "Account", "To account", "Category", "Note", "Person", "Tags", "Need or want", "Paid for them", "ID"];
 function exportCSV(S, list = vals(S, "txns")) {
-  const c = cfg(S), rows = [HEAD];
+  const c = cfg(S), rows = [HEAD], open = new Map(gaveBook(S).flatMap((x) => x.items.map((i) => [i.t.id, i.open]))), kind = (t) => t.gave === "gift" ? "treat" : t.gave === "gone" ? "let go" : t.gave ? open.get(t.id) ? "maybe" : "came back" : "";
   for (const t of [...list].sort(byWhen)) {
-    const line = (amt, cat) => rows.push([t.date, t.time || "", t.type, plain(amt, c.dec), guard(S.accounts[t.account]?.name || ""), guard(S.accounts[t.to]?.name || ""), guard(cat), guard(t.note || ""), guard(t.person || ""), guard((t.tags || []).join(" ")), t.label || "", t.id]);
+    const line = (amt, cat) => rows.push([t.date, t.time || "", t.type, plain(amt, c.dec), guard(S.accounts[t.account]?.name || ""), guard(S.accounts[t.to]?.name || ""), guard(cat), guard(t.note || ""), guard(t.person || ""), guard((t.tags || []).join(" ")), t.label || "", kind(t), t.id]);
     if (t.type === "transfer") line(t.amount, "");
     else for (const p of t.parts) line(p.amount, S.cats[p.cat]?.name || "");
   }
@@ -61,6 +61,7 @@ var NAMES = {
   person: ["person"],
   tags: ["tags", "tag"],
   label: ["label", "need or want"],
+  gave: ["paid for them"],
   id: ["id"]
 };
 function guessMap(head) {
@@ -169,7 +170,7 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
     const own = parseClock(get(r, "time")), inDate = parseClock(get(r, "date").replace(/^\S+(?=[ T])/, "").replace(/^T/, " ")), time = own || (inDate === "00:00" ? "" : inDate);      // midnight in a date column means no time was kept
     const id = get(r, "id"), aName = get(r, "account");
     if (type === "transfer" && !get(r, "to") && !get(r, "cat")) return bad("The transfer has no destination account");
-    const g = { line, id, date, time, type, amt, aName, toName: get(r, "to") || get(r, "cat"), cat: get(r, "cat"), note: get(r, "note"), person: get(r, "person"), tags: get(r, "tags").split(/[\s,]+/).filter(Boolean), label: norm(get(r, "label")) };
+    const g = { line, id, date, time, type, amt, aName, toName: get(r, "to") || get(r, "cat"), cat: get(r, "cat"), note: get(r, "note"), person: get(r, "person"), tags: get(r, "tags").split(/[\s,]+/).filter(Boolean), label: norm(get(r, "label")), gave: { maybe: "maybe", "let go": "gone", treat: "gift" }[norm(get(r, "gave"))] };
     if (id && byId[id] && type !== "transfer") byId[id].parts.push([g.cat, amt]);
     else {
       g.parts = [[g.cat, amt]];
@@ -198,6 +199,7 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
     if (g.type === "transfer") t.to = acc(g.toName);
     else t.parts = g.parts.map(([n, a]) => ({ cat: cat(n, g.type === "income" ? "income" : "expense"), amount: a }));
     if (g.person) t.person = g.person;
+    if (g.gave && g.person && t.type === "expense") t.gave = g.gave;
     if (["need", "want", "regret"].includes(g.label)) t.label = g.label;
     const e = checkTxn(t, T);
     if (e) res.errors.push({ line: g.line, why: e });

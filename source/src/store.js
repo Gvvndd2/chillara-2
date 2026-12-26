@@ -4,10 +4,31 @@
 //   3. memory only, with a clear warning
 // Every write is a list of {t: table, id, v: record or null}. commit() returns the list that undoes it.
 const DB_NAME = "chillara-2", STORE = "rec";
-let state = emptyState(), idb = null, cloud = null, chan = null, mode = "memory", queue = Promise.resolve();
+let state = emptyState(), idb = null, cloud = null, chan = null, mode = "memory", ready;
+// Nothing is written before storage has answered. Until then the screen shows the quick copy below.
+let queue = new Promise((ok) => { ready = ok; });
 let onOutside = () => {}, onFail = () => {};
 const ask = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const finished = (tx) => new Promise((ok, no) => { tx.oncomplete = ok; tx.onerror = tx.onabort = () => no(tx.error || new Error("Saving failed")); });
+
+/* A quick copy of everything in localStorage, which can be read before the first paint. Real storage can take from a
+   tenth of a second to a few seconds to answer. The copy is only for showing: real storage always replaces it. */
+const COPY = "chillara2.copy";
+let copyTimer;
+function readCopy() {
+  try { const o = JSON.parse(localStorage.getItem(COPY) || "null"); return o?.v === 1 && Object.keys(o.s.accounts).length ? { ...emptyState(), ...o.s } : null; } catch { return null; }
+}
+function writeCopy() {
+  clearTimeout(copyTimer);
+  copyTimer = 0;
+  try {
+    const t = Object.keys(state.accounts).length && mode !== "memory" ? JSON.stringify({ v: 1, s: state }) : "";
+    if (t && t.length < 2e6) localStorage.setItem(COPY, t); else localStorage.removeItem(COPY);
+  } catch { try { localStorage.removeItem(COPY); } catch {} }
+}
+const copySoon = () => { clearTimeout(copyTimer); copyTimer = setTimeout(writeCopy, 900); };
+addEventListener("pagehide", () => copyTimer && writeCopy());
+document.addEventListener("visibilitychange", () => document.hidden && copyTimer && writeCopy());
 
 async function readAll(db) {
   const st = db.transaction(STORE).objectStore(STORE), [keys, recs] = await Promise.all([ask(st.getAllKeys()), ask(st.getAll())]), N = emptyState();
@@ -23,7 +44,7 @@ async function openLocal() {
   mode = "local";
   try {
     chan = new BroadcastChannel(DB_NAME);
-    chan.onmessage = async () => { state = await readAll(idb); onOutside(); };
+    chan.onmessage = async () => { state = await readAll(idb); copySoon(); onOutside(); };
   } catch {}
   navigator.storage?.persist?.().catch(() => {});
 }
@@ -69,7 +90,7 @@ async function openCloud(use) {
       if (busy && live) return;
       const N = build(snap), same = live && JSON.stringify(N) === JSON.stringify(state);
       state = N;
-      if (!live) { live = true; clearTimeout(timer); ok(); } else if (!same) onOutside();
+      if (!live) { live = true; clearTimeout(timer); ok(); } else if (!same) { copySoon(); onOutside(); }
     }, (e) => { clearTimeout(timer); live ? onFail("The online copy stopped answering. Reload the page before adding more.") : no(e); });
   });
   cloud = {
@@ -105,13 +126,19 @@ async function openCloud(use) {
   return true;
 }
 async function openStore() {
-  const use = window.claude?.use?.bind(window.claude);
-  if (use) try { if (await openCloud(use)) return; } catch (e) { console.warn("Online copy unavailable", e); }
-  try { await openLocal(); } catch (e) { console.warn("Browser storage unavailable", e); idb = null; }
+  const use = window.claude?.use?.bind(window.claude), had = Object.keys(state.accounts).length > 0;
+  try {
+    if (use) try { if (await openCloud(use)) return; } catch (e) {
+      console.warn("Online copy unavailable", e);
+      if (had) { mode = "away"; onFail("The online copy did not answer. You can look, but nothing saves until you reload."); return; }
+    }
+    try { await openLocal(); } catch (e) { console.warn("Browser storage unavailable", e); idb = null; }
+  } finally { if (mode !== "memory" && mode !== "away") copySoon(); ready(); }
 }
 
 function commit(ops) {
   const run = queue.then(async () => {
+    if (mode === "away") throw new Error("The online copy is not connected");
     const now = Date.now(), all = [], back = [], was = state;
     for (const { t, id, v } of ops) {
       const old = was[t][id], tk = t + ":" + id;
@@ -135,6 +162,7 @@ function commit(ops) {
     }
     if (cloud) await cloud.write(all, was);
     state = N;
+    copySoon();
     return back;
   });
   queue = run.catch(() => {});
@@ -151,6 +179,7 @@ function replaceAll(N) {
     }
     if (cloud) await cloud.replace(N);
     state = N;
+    writeCopy();
   });
   queue = run.catch(() => {});
   return run;

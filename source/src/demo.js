@@ -34,6 +34,8 @@ function demo(today, now) {
     if (i === 24) tx(d, { type: "transfer", amount: 6e4, to: "friends", person: "Rahul", note: "Trip share" });
     if (i === 20) tx(d, { note: "Stationery and snacks", amount: 26e3, parts: [{ cat: "college", amount: 18e3 }, { cat: "food", amount: 8e3 }] });
     if (i === 12) tx(d, { type: "transfer", amount: 2e5, account: "invest", to: "bank1", note: "Withdrawal" });
+    if (i === 15) tx(d, { note: "Recharge", amount: 29900, person: "Mom", gave: "gift", cat: "phone", label: "need" });
+    if (i === 6 || i === 2) tx(d, { note: "Chai", amount: i === 6 ? 4000 : 1000, account: "cash", person: "Amal", gave: "maybe", cat: "food", label: "want" });
     if (i === 9) tx(d, { note: "Lunch, Anu paid", amount: 14e3, account: "friends", person: "Anu", cat: "food" });
   }
   put("goals", { id: "g1", name: "Emergency fund", target: 1e6, monthly: 1e5, account: "savings", rank: 0 });

@@ -263,6 +263,50 @@ function friendBook(S) {
   });
 }
 var friendBalances = (S) => friendBook(S).filter((x) => x.balance !== 0);
+
+/* Money paid for someone that is not a plain loan. On an expense, "gave" says which kind:
+     maybe  it may come back. It stays open until you say it came back or you let it go.
+     gone   you let it go. A loan that is let go becomes an expense from the friends account.
+     gift   for someone you never expect it back from.
+   All of it counts as spending from the start, so money left is never too hopeful. Money that does come back is a
+   refund entry, and its "of" names the entry it belongs to. */
+var CLOSE = new Set("mom mum mummy mother umma ummi amma dad daddy father uppa vappa abba achan papa parents family sister brother chechi chettan ikka itha grandma grandpa gf girlfriend bf boyfriend wife husband fiancee fiance".split(" "));
+var isClose = (n) => CLOSE.has(n.trim().toLowerCase().replace(/^my /, ""));
+function gaveBook(S) {
+  const back = {}, o = {};
+  for (const t of vals(S, "txns")) if (t.type === "refund" && t.of) back[t.of] = (back[t.of] || 0) + t.amount;
+  for (const t of vals(S, "txns")) if (t.gave && t.type === "expense") {
+    const p = (t.person || "Someone").trim(), k = p.toLowerCase(), got = Math.min(t.amount, back[t.id] || 0), open = t.gave === "maybe" ? t.amount - got : 0;
+    const x = o[k] ||= { key: k, person: p, items: [], kept: 0, open: 0, tries: 0, paid: 0 };
+    x.items.push({ t, got, open });
+    x.kept += t.amount - got;
+    x.open += open;
+    if (got || t.gave === "gone") { x.tries++; if (got) x.paid++; }      // one that is still open has not been missed yet
+  }
+  return Object.values(o).map((x) => { x.items.sort((a, b) => byWhen(a.t, b.t)); return x; });
+}
+var keptIn = (x, a, z) => x.items.reduce((s, i) => s + (i.t.date >= a && i.t.date <= z ? i.t.amount - i.got : 0), 0);
+// Which open entries does this money pay for? One of exactly that size, otherwise the oldest first.
+function paysFor(S, key, v, only) {
+  const l = (gaveBook(S).find((x) => x.key === key)?.items || []).filter((i) => i.open > 0 && (!only || i.t.id === only)), same = l.find((i) => i.open === v), out = [];
+  let left = v;
+  for (const i of same ? [same] : l) { const a = Math.min(left, i.open); if (a > 0) out.push({ t: i.t, v: a }); left -= a; }
+  return { list: out, left };
+}
+function refundOf(t, v, account) {
+  let left = v;
+  const parts = t.parts.map((p) => { const a = Math.min(p.amount, left); left -= a; return { cat: p.cat, amount: a }; }).filter((p) => p.amount > 0);
+  return { type: "refund", amount: v, account, note: t.note || "", tags: [], parts, person: t.person, of: t.id };
+}
+// Will they pay you back? Goes by what you answered last time, for small amounts and bigger ones apart.
+var SMALL = 5000;
+function willOf(S, name, v) {
+  const k = name.trim().toLowerCase(), said = (t) => t.type === "transfer" && S.accounts[t.to]?.type === "friends" ? "yes" : t.type !== "expense" || !t.gave ? null : t.gave === "gift" ? "no" : "maybe";
+  const l = vals(S, "txns").filter((t) => t.person && t.person.trim().toLowerCase() === k && said(t)).sort((a, b) => b.created - a.created), same = l.find((t) => t.amount <= SMALL === v <= SMALL);
+  if (same) return said(same);
+  if (l.length ? said(l[0]) === "no" : isClose(name)) return "no";
+  return v > 0 && v <= SMALL ? "maybe" : "yes";
+}
 function dailyAverage(S, today2) {
   const first = vals(S, "txns").filter((t) => t.type === "expense" && !t.recur && t.date <= today2).map((t) => t.date).sort()[0];
   const span2 = first ? Math.min(60, diffDays(first, today2) + 1) : 0;
@@ -407,7 +451,7 @@ function favourites(S, today2, n = 4) {
 }
 function findSubs(S, today2) {
   const g = {}, known = new Set(vals(S, "recur").map((r) => words(r.name).join(" "))), out = [];
-  for (const t of vals(S, "txns")) if (t.type === "expense" && !t.recur && t.note && t.parts.length === 1) {
+  for (const t of vals(S, "txns")) if (t.type === "expense" && !t.recur && !t.gave && t.note && t.parts.length === 1) {
     const k = words(t.note).join(" ");
     if (!known.has(k)) (g[k] ||= []).push(t);
   }
