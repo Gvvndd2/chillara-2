@@ -14,7 +14,7 @@ const app = page(`${csp}\n<link rel="icon" href="icon.svg"><link rel="apple-touc
   let last = Date.now();
   sw.register("sw.js").then((r) => document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - last > 36e5) { last = Date.now(); r.update().catch(() => {}); } })).catch(() => {});
   ACT.reload = () => location.reload();
-  if (had) sw.addEventListener("controllerchange", () => toast("A new version is ready.", { act: { a: "reload", text: "Reload" }, long: true }));
+  if (had) sw.addEventListener("controllerchange", () => toast("A new version is ready.", { act: { a: "reload", text: "Reload" }, stay: true }));
 }\n`);
 w("dist/app/index.html", app);
 w("dist/artifact/index.html", page(""));

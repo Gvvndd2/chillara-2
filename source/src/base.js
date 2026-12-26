@@ -60,14 +60,14 @@ ACT.go = (el) => go(el.dataset.to);
 
 // ---- messages
 let undoOps = null, toastTimer;
-function toast(text, { sub, tone = "", undo, act, long } = {}) {
+function toast(text, { sub, tone = "", undo, act, long, stay } = {}) {
   const t = $("#toast");
   undoOps = undo || null;
   t.className = tone;
   t.innerHTML = `<p>${esc(text)}${sub ? `<small>${esc(sub)}</small>` : ""}</p>${act ? `<button data-a="${act.a}" data-id="${esc(act.id || "")}">${esc(act.text)}</button>` : ""}${undo ? '<button data-a="undo">Undo</button>' : ""}`;
   try { if (t.matches(":popover-open")) t.hidePopover(); t.showPopover(); } catch {}
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(hideToast, undo || long ? 8000 : 4500);
+  toastTimer = setTimeout(hideToast, stay ? 6e4 : undo || long ? 8000 : 4500);
 }
 const hideToast = () => { try { $("#toast").hidePopover(); } catch {} };
 ACT.undo = async () => {
