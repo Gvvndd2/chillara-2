@@ -162,7 +162,7 @@ function markDates(s, today) {
 const UNIT = "ml|gm|gms|kg|kgs|ltr|litres?|gb|mb|km|kms|hrs?|hours?|mins?|minutes?|people|persons|pcs|pieces|plates?";
 function tidyText(text) {
   let s = " " + text.replace(/[“”"()]/g, " ").replace(/[’‘`]/g, "'").replace(/\s*\n+\s*/g, " ; ") + " ";
-  s = s.replace(/\d{1,3}(?:,\d{2,3})+(?![\d,]*\d)/g, (x) => x.replace(/,/g, ""));
+  s = s.replace(/\d{1,3}(?:,\d{2,3})*,\d{3}(?![\d,]*\d)/g, (x) => x.replace(/,/g, ""));
   s = s.replace(/(\d+(?:\.\d+)?)((?:\+\d+(?:\.\d+)?)+)/g, (x) => String(x.split("+").reduce((a, b) => a + Math.round(+b * 100), 0) / 100));
   s = s.replace(/(\d+(?:\.\d+)?) ?[x×*] ?(\d+)(?![\d.])/gi, (_, a, b) => ` ₹${Math.round(+a * +b * 100) / 100} `);
   s = s.replace(/([,;&])/g, " $1 ").replace(/\.(?=\s)/g, " . ").replace(/([!?])/g, " ").replace(/ +/g, " ");

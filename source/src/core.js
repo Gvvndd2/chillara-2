@@ -22,10 +22,14 @@ var addMonths = (ym2, n) => {
 };
 var weekday = (d) => (toDay(d) + 4) % 7;
 var isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "") && fromDay(toDay(d)) === d;
+// A date somebody could mean. Half-typed years such as 0002 are real dates to a computer.
+var okDay = (d) => typeof d === "string" && isDate(d) && d >= "1970" && d < "2200";
 var localToday = (now = /* @__PURE__ */ new Date()) => `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 var weekStart = (d) => addDays(d, -((weekday(d) + 6) % 7));
 function parseMoney(text, dec = 2) {
-  let s = String(text ?? "").trim().replace(/[₹$€£¥\s]|rs\.?|inr/gi, "").replace(/,/g, "");
+  let s = String(text ?? "").trim().replace(/[₹$€£¥\s]|rs\.?|inr/gi, "");
+  // Commas may only group digits, as in 1,00,000 or 100,000. "12,50" means 12.50 to whoever typed it, and 1250 would be wrong by a hundred times.
+  if (s.includes(",")) { if (!/^[+-]?\d{1,3}(,\d{2,3})*,\d{3}(\.\d*)?[kl]?$/i.test(s)) return null; s = s.replace(/,/g, ""); }
   const m = /^([+-]?)(\d*)(?:\.(\d*))?(k|l)?$/i.exec(s);
   if (!m || !m[2] && !m[3]) return null;
   let int = m[2] || "0", frac = m[3] || "";
@@ -96,19 +100,42 @@ function byWhen(a, b) {
 function checkTxn(t, S) {
   if (!["expense", "income", "refund", "transfer"].includes(t.type)) return "Choose what kind of entry this is.";
   if (!Number.isSafeInteger(t.amount) || t.amount <= 0) return "Enter an amount above zero.";
-  if (!isDate(t.date)) return "Pick a valid date.";
+  if (!okDay(t.date)) return "Pick a valid date.";
   if (t.time && !isTime(t.time)) return "Pick a valid time.";
-  if (!S.accounts[t.account]) return "Choose an account.";
+  if (!Object.hasOwn(S.accounts, t.account)) return "Choose an account.";
   if (t.type === "transfer") {
-    if (!S.accounts[t.to]) return "Choose where the money went.";
+    if (!Object.hasOwn(S.accounts, t.to)) return "Choose where the money went.";
     if (t.to === t.account) return "The two accounts must be different.";
   } else {
-    if (!t.parts?.length || t.parts.some((p) => !S.cats[p.cat])) return "Choose a category.";
+    if (!t.parts?.length || t.parts.some((p) => !Object.hasOwn(S.cats, p.cat))) return "Choose a category.";
     if (t.parts.some((p) => !Number.isSafeInteger(p.amount) || p.amount <= 0)) return "Every part of the split needs an amount.";
     const sum = t.parts.reduce((s, p) => s + p.amount, 0);
     if (sum !== t.amount) return "The split must add up to the total.";
   }
   return null;
+}
+/* Is one stored record whole enough to draw and to add up? Storage can be damaged, and a backup file can be edited.
+   Returns the record, or a copy with harmless parts put right, or null when it cannot be used. */
+var isPaise = Number.isSafeInteger, isText = (x) => typeof x === "string" && x !== "", orNone = (x, ok) => x === undefined || x === null || x === "" || ok(x);
+var WHOLE = {
+  settings: () => true,
+  accounts: (r) => isText(r.name) && Object.hasOwn(ACC_TYPES, r.type) && orNone(r.opening, isPaise) && orNone(r.limit, isPaise),
+  cats: (r) => isText(r.name) && ["expense", "income"].includes(r.kind),
+  txns: (r) => ["expense", "income", "refund", "transfer"].includes(r.type) && isPaise(r.amount) && r.amount > 0 && okDay(r.date) && isText(r.account) && (r.type === "transfer" ? isText(r.to) : Array.isArray(r.parts) && r.parts.length > 0 && r.parts.every((p) => p && isText(p.cat) && isPaise(p.amount) && p.amount > 0) && r.parts.reduce((s, p) => s + p.amount, 0) === r.amount),
+  budgets: (r) => isText(r.cat) && /^\d{4}-(0[1-9]|1[0-2])$/.test(r.from) && orNone(r.amount, (v) => isPaise(v) && v >= 0),
+  recur: (r) => ["expense", "income", "transfer"].includes(r.type) && isText(r.name) && isPaise(r.amount) && r.amount > 0 && ["daily", "weekly", "monthly", "yearly"].includes(r.freq) && orNone(r.every, (v) => isPaise(v) && v > 0 && v < 1e4) && okDay(r.start) && orNone(r.end, okDay) && orNone(r.skipped, (l) => Array.isArray(l) && l.every(isText)) && isText(r.account) && isText(r.type === "transfer" ? r.to : r.cat),
+  goals: (r) => isText(r.name) && isPaise(r.target) && r.target > 0 && orNone(r.monthly, (v) => isPaise(v) && v >= 0) && orNone(r.opening, isPaise) && isText(r.account) && orNone(r.by, okDay),
+  impulses: (r) => isText(r.name) && isPaise(r.amount) && r.amount > 0 && ["waiting", "skipped", "bought"].includes(r.status) && Number.isFinite(r.ready),
+  reviews: (r) => okDay(r.id), checkins: (r) => okDay(r.id), exports: (r) => orNone(r.ids, (o) => typeof o === "object"), badges: () => true, tomb: (r) => r.id.includes(":")
+};
+var SOFT = { created: [Number.isFinite, 0], u: [Number.isFinite, 0], rank: [Number.isFinite, 99], decided: [Number.isFinite, 0], at: [Number.isFinite, 0], tags: [(l) => Array.isArray(l) && l.every((x) => typeof x === "string"), []], time: [(x) => isTime(x), undefined], label: [(x) => ["", "need", "want", "regret"].includes(x), undefined], gave: [(x) => ["maybe", "gone", "gift"].includes(x), undefined], ...Object.fromEntries(["note", "person", "icon", "mm", "action", "win", "of", "goal", "recur", "recurDate", "importKey"].map((k) => [k, [(x) => typeof x === "string", undefined]])) };
+var canFormat = (o) => { try { new Intl.NumberFormat(o.locale || "en-IN", { style: "currency", currency: o.code || "INR" }).format(1); return true; } catch { return false; } };
+var SETTINGS = { code: (x) => typeof x === "string" && canFormat({ code: x }), locale: (x) => typeof x === "string" && canFormat({ locale: x }), dec: (x) => [0, 2, 3].includes(x), cap: (x) => isPaise(x) && x >= 0, hourly: (x) => isPaise(x) && x >= 0, workHours: (x) => x > 0 && x <= 744, volume: (x) => x >= 0 && x <= 1, nextIncome: (x) => okDay(x) };
+function wholeRec(t, id, r) {
+  if (!r || typeof r !== "object" || Array.isArray(r) || r.id !== id || id === "__proto__" || !WHOLE[t](r)) return null;
+  let v = r;
+  for (const [k, [ok, good]] of Object.entries(t === "settings" ? Object.fromEntries(Object.entries(SETTINGS).map(([k, f]) => [k, [f]])) : SOFT)) if (r[k] !== undefined && r[k] !== null && !ok(r[k])) { v = { ...v }; if (good === undefined) delete v[k]; else v[k] = good; }
+  return v;
 }
 function eachSpend(S, from, to, fn) {
   for (const t of vals(S, "txns")) {
@@ -184,6 +211,22 @@ function pending(S, to, kinds) {
     for (const d of occurrences(r, r.start, to)) if (!h.has(r.id + "|" + d)) out.push({ r, date: d });
   }
   return out.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+}
+/* A bill whose dates change keeps what was already paid. A new date is not due again when its month was already paid or
+   skipped (for a bill that is not monthly: when the nearest old date was). If it now repeats differently, everything up
+   to the last date that was dealt with counts as done. */
+function alreadyDone(S, old, r, today) {
+  const h = handled(S), skip = new Set(old.skipped || []), before = occurrences({ ...old, skipped: [], end: undefined }, old.start, addDays(today, 800)), done = before.filter((d) => skip.has(d) || h.has(old.id + "|" + d)), last = done.at(-1);
+  if (!last) return [];
+  const fresh = occurrences({ ...r, skipped: [], end: undefined }, r.start, addDays(today, 400)).filter((d) => !h.has(old.id + "|" + d)), every = r.every || 1;
+  if (old.freq !== r.freq || (old.every || 1) !== every) return fresh.filter((d) => d <= last);
+  if (r.freq === "monthly" && every === 1) { const months = new Set(done.map(monthOf)); return fresh.filter((d) => months.has(monthOf(d))); }
+  const ok = new Set(done);
+  let i = 0;
+  return fresh.filter((d) => {
+    while (i + 1 < before.length && Math.abs(diffDays(before[i + 1], d)) <= Math.abs(diffDays(before[i], d))) i++;
+    return ok.has(before[i]);
+  });
 }
 function recurTxn(r, date, id, now, paidOn = date) {
   const t = { id, type: r.type, date: paidOn, amount: r.amount, account: r.account, note: r.name, tags: [], recur: r.id, recurDate: date, created: now, u: now };
@@ -321,7 +364,7 @@ function dailyAverage(S, today2) {
   const b = budgets(S, monthOf(today2)).filter((x) => !billCats.has(x.cat)).reduce((s, x) => s + x.amount, 0);
   return { sum: b, span: daysIn(monthOf(today2)), basis: b ? "your budgets, until there are 7 days of entries" : "no spending history yet" };
 }
-var words = (s) => (s || "").toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+var words = (s) => (s || "").toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}\u200c\u200d]*/gu) || [];      // \p{M}: vowel signs in Hindi, Telugu and Malayalam are part of the word
 function usual(S, type, field2) {
   const n = {};
   const list2 = vals(S, "txns").filter((t) => t.type === type).sort((a, b) => b.created - a.created).slice(0, 40);

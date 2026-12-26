@@ -54,16 +54,17 @@ ACT.foundsub = async (el) => {
   await save([rec("recur", { type: "expense", name: t.note, amount: t.amount, account: t.account, cat: t.parts[0].cat, freq: "monthly", every: 1, sub: true, start: occurrences({ freq: "monthly", start: t.date }, addDays(t.date, 1), addDays(t.date, 40))[0] })], `${t.note} is tracked now`);
 };
 ACT.paid = async (el) => {
-  const r = state.recur[el.dataset.id], b = el.getBoundingClientRect(), t = recurTxn(r, el.dataset.date, uid(), Date.now(), today());
+  const r = state.recur[el.dataset.id], b = el.getBoundingClientRect(), t = recurTxn(r, el.dataset.date, `auto-${r.id}-${el.dataset.date}`, Date.now(), today());      // one id per due date, so it can never be paid twice
+  if (handled(state).has(r.id + "|" + el.dataset.date)) return;
   if (t.date === today()) t.time = nowTime();
   const bad = checkTxn(t, state);
   if (bad) return toast(bad, { tone: "warn" });
   await save([{ t: "txns", id: t.id, v: t }], `${r.name}: ${f(r.amount)} logged`, { sound: "saved", act: { a: "edit", id: t.id, text: "Edit" }, after: () => { Orb.splash(); if (r.type === "expense") fly({ x: b.x + b.width / 2, y: b.y + 20 }, r.cat); } });
 };
-ACT.skipbill = async (el) => { const r = state.recur[el.dataset.id]; await save([{ t: "recur", id: r.id, v: { ...r, skipped: [...r.skipped || [], el.dataset.date] } }], `${r.name} skipped for ${niceDate(el.dataset.date)}`); };
+ACT.skipbill = async (el) => { const r = state.recur[el.dataset.id]; if (r.skipped?.includes(el.dataset.date)) return; await save([{ t: "recur", id: r.id, v: { ...r, skipped: [...r.skipped || [], el.dataset.date] } }], `${r.name} skipped for ${niceDate(el.dataset.date)}`); };
 ACT.bill = (el) => {
   const r = el.dataset.id ? state.recur[el.dataset.id] : { type: el.dataset.k || "expense" }, inc = r.type === "income", tr = r.type === "transfer", acc = r.account || startAcc("expense"), own = (a) => a.type !== "friends";
-  sheet(r.id ? r.name : inc ? "New regular income" : tr ? "New regular transfer" : "New bill", `<form data-f="bill" data-id="${esc(r.id || "")}" data-k="${r.type}">${field("Name", input("name", r.name || "", `autocapitalize="sentences" maxlength="60" ${r.id ? "" : "autofocus"}`))}
+  sheet(r.id ? r.name : inc ? "New regular income" : tr ? "New regular transfer" : "New bill", `<form data-f="bill" data-id="${esc(r.id || "")}" data-k="${esc(r.type)}">${field("Name", input("name", r.name || "", `autocapitalize="sentences" maxlength="60" ${r.id ? "" : "autofocus"}`))}
   <div class="two">${field("Amount", moneyIn("amount", r.amount))}${field(r.id ? "First date" : inc ? "Next date" : "Next due", input("start", r.start || today(), 'type="date"'))}</div>
   <div class="two">${field("Repeats every", input("every", r.every || 1, 'type="number" min="1" max="60" inputmode="numeric"'))}${field("Period", select("freq", FREQ.map(([v, t]) => [v, t + "s"]), r.freq || "monthly"))}</div>
   ${tr ? `<div class="two">${field("From", select("account", accOpts(own, acc), acc))}${field("To", select("to", accOpts(own, r.to), r.to || accs((a) => own(a) && a.id !== acc)[0]?.id))}</div>` : `${opts("account", accOpts(isSpendable, acc), acc, inc ? "Into" : "Paid with")}${catPick(inc ? "income" : "expense", r.cat || cats(inc ? "income" : "expense")[0]?.id)}`}
@@ -74,13 +75,14 @@ FORM.bill = async (form) => {
   const d = data(form), old = state.recur[form.dataset.id], k = form.dataset.k, amount = money(d.amount), every = Number(d.every);
   if (!d.name.trim()) return fail(form, "Give it a name.");
   if (!(amount > 0)) return fail(form, "Enter an amount above zero.");
-  if (!isDate(d.start)) return fail(form, "Pick a date.");
+  if (!okDay(d.start)) return fail(form, "Pick a date.");
   if (!Number.isInteger(every) || every < 1 || every > 60) return fail(form, "Repeats every must be a whole number from 1 to 60.");
   if (d.end && d.end < d.start) return fail(form, "The end date is before the first date.");
   if (k === "transfer" && d.to === d.account) return fail(form, "The two must be different.");
   if (k !== "transfer" && !d.cat) return fail(form, "Choose a category.");
   const r = { ...old || {}, type: k, name: d.name.trim(), amount, account: d.account, freq: d.freq, every, start: d.start, auto: !!d.auto, end: d.end || undefined, sub: !!d.sub };
   if (k === "transfer") r.to = d.to; else r.cat = d.cat;
+  if (old && (old.start !== r.start || old.freq !== r.freq || (old.every || 1) !== every)) r.skipped = [...old.skipped || [], ...alreadyDone(state, old, r, today())];
   closeSheet();
   await save([rec("recur", r)], `${r.name} saved`);
   await autoLog();
@@ -124,7 +126,7 @@ FORM.goal = async (form) => {
   if (!d.name.trim()) return fail(form, "Give the goal a name.");
   if (!(target > 0)) return fail(form, "Enter a target above zero.");
   if (monthly === null || monthly < 0 || opening === null || opening < 0) return fail(form, "One of the amounts is not a number.");
-  if (d.by && !isDate(d.by)) return fail(form, "Pick a valid date.");
+  if (d.by && !okDay(d.by)) return fail(form, "Pick a valid date.");
   const ops = [];
   let account = old?.account || accs((a) => a.type === "savings")[0]?.id;
   if (!account) { account = "savings"; ops.push(rec("accounts", { id: account, name: "Savings", type: "savings", opening: 0, rank: 9 })); }

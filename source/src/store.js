@@ -8,6 +8,8 @@ let state = emptyState(), idb = null, cloud = null, chan = null, mode = "memory"
 // Nothing is written before storage has answered. Until then the screen shows the quick copy below.
 let queue = new Promise((ok) => { ready = ok; });
 let onOutside = () => {}, onFail = () => {};
+let aside = [];                                     // records in storage that are too damaged to use, kept there untouched
+let lost = null;                                    // the quick copy, when the browser has thrown the real storage away
 const ask = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const finished = (tx) => new Promise((ok, no) => { tx.oncomplete = ok; tx.onerror = tx.onabort = () => no(tx.error || new Error("Saving failed")); });
 
@@ -18,11 +20,13 @@ let copyTimer;
 function readCopy() {
   try { const o = JSON.parse(localStorage.getItem(COPY) || "null"); return o?.v === 1 && Object.keys(o.s.accounts).length ? { ...emptyState(), ...o.s } : null; } catch { return null; }
 }
-function writeCopy() {
+function writeCopy(erased) {
   clearTimeout(copyTimer);
   copyTimer = 0;
+  // Without working storage, or with nothing in it, this copy may be the last one there is. Only erasing removes it.
+  if (erased !== true && (mode === "memory" || !Object.keys(state.accounts).length)) return;
   try {
-    const t = Object.keys(state.accounts).length && mode !== "memory" ? JSON.stringify({ v: 1, s: state }) : "";
+    const t = erased === true ? "" : JSON.stringify({ v: 1, s: state });
     if (t && t.length < 2e6) localStorage.setItem(COPY, t); else localStorage.removeItem(COPY);
   } catch { try { localStorage.removeItem(COPY); } catch {} }
 }
@@ -32,19 +36,43 @@ document.addEventListener("visibilitychange", () => document.hidden && copyTimer
 
 async function readAll(db) {
   const st = db.transaction(STORE).objectStore(STORE), [keys, recs] = await Promise.all([ask(st.getAllKeys()), ask(st.getAll())]), N = emptyState();
-  keys.forEach((k, i) => { const j = k.indexOf(":"), t = k.slice(0, j); if (N[t]) N[t][k.slice(j + 1)] = recs[i]; });
+  const bad = [];
+  keys.forEach((k, i) => {
+    const j = String(k).indexOf(":"), t = String(k).slice(0, j), id = String(k).slice(j + 1);
+    if (!Object.hasOwn(N, t)) return;
+    const v = wholeRec(t, id, recs[i]);
+    if (v) N[t][id] = v; else bad.push({ key: k, rec: recs[i] });
+  });
+  if (db === idb) aside = bad;
   return N;
 }
-async function openLocal() {
+async function openDb() {
   const rq = indexedDB.open(DB_NAME, 1);
   rq.onupgradeneeded = () => rq.result.createObjectStore(STORE);
   idb = await ask(rq);
   idb.onversionchange = () => idb.close();
+}
+/* One write, all of it or none of it. Phones can close storage behind a page that sat in the background, and every save
+   after that would fail. So open it once more, and if it came back empty, put everything on screen back in as well. */
+async function write(fn) {
+  const go = (extra) => { const tx = idb.transaction(STORE, "readwrite"), st = tx.objectStore(STORE), end = finished(tx); extra?.(st); fn(st); return end; };
+  try { await go(); } catch (e) {
+    if (e?.name !== "InvalidStateError") throw e;
+    await openDb();
+    const n = await ask(idb.transaction(STORE).objectStore(STORE).count());
+    await go(n ? null : (st) => { for (const t of TABLES) for (const [id, v] of Object.entries(state[t])) st.put(v, t + ":" + id); });
+  }
+}
+async function openLocal() {
+  const quick = Object.keys(state.accounts).length ? state : null;
+  await openDb();
   state = await readAll(idb);
+  if (quick && !Object.keys(state.accounts).length && !Object.keys(state.txns).length) lost = quick;
   mode = "local";
   try {
     chan = new BroadcastChannel(DB_NAME);
-    chan.onmessage = async () => { state = await readAll(idb); copySoon(); onOutside(); };
+    // In line with this tab's own saves, so that neither can overwrite what the other just read.
+    chan.onmessage = () => { queue = queue.then(async () => { state = await readAll(idb); lost = null; copySoon(); onOutside(); }).catch((e) => console.warn("Could not read the other tab's change", e)); };
   } catch {}
   navigator.storage?.persist?.().catch(() => {});
 }
@@ -151,17 +179,16 @@ function commit(ops) {
         all.push(["tomb", tk, { id: tk, u: Math.max(now, (old.u || 0) + 1) }]);
       }
     }
-    const N = { ...was };
-    for (const t of new Set(all.map((a) => a[0]))) N[t] = { ...N[t] };
-    for (const [t, id, v] of all) if (v) N[t][id] = v; else delete N[t][id];
     if (idb) {
-      const tx = idb.transaction(STORE, "readwrite"), st = tx.objectStore(STORE);
-      for (const [t, id, v] of all) v ? st.put(v, t + ":" + id) : st.delete(t + ":" + id);
-      await finished(tx);
+      await write((st) => { for (const [t, id, v] of all) v ? st.put(v, t + ":" + id) : st.delete(t + ":" + id); });
       chan?.postMessage(1);
     }
     if (cloud) await cloud.write(all, was);
+    const N = { ...state };
+    for (const t of new Set(all.map((a) => a[0]))) N[t] = { ...N[t] };
+    for (const [t, id, v] of all) if (v) N[t][id] = v; else delete N[t][id];
     state = N;
+    lost = null;
     copySoon();
     return back;
   });
@@ -171,15 +198,17 @@ function commit(ops) {
 function replaceAll(N) {
   const run = queue.then(async () => {
     if (idb) {
-      const tx = idb.transaction(STORE, "readwrite"), st = tx.objectStore(STORE);
-      st.clear();
-      for (const t of TABLES) for (const [id, v] of Object.entries(N[t])) st.put(v, t + ":" + id);
-      await finished(tx);
+      await write((st) => {
+        st.clear();
+        for (const t of TABLES) for (const [id, v] of Object.entries(N[t])) st.put(v, t + ":" + id);
+      });
+      aside = [];
       chan?.postMessage(1);
     }
     if (cloud) await cloud.replace(N);
     state = N;
-    writeCopy();
+    lost = null;
+    writeCopy(!Object.keys(N.accounts).length);
   });
   queue = run.catch(() => {});
   return run;

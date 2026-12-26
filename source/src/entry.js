@@ -20,7 +20,7 @@ function openEntry(e) {
   E.time ??= E.date === today() ? nowTime() : "";
   const back = document.activeElement;
   renderEntry();
-  if (!E.id) $("#i-amount")?.focus();
+  if (!E.id) $("#sheet #i-amount")?.focus();
 }
 function renderEntry() {
   const inc = E.mode === "income", fr = E.mode === "friends", mv = E.mode === "move", ref = E.mode === "refund", old = E.id && state.txns[E.id], many = old?.parts?.length > 1;
@@ -46,10 +46,10 @@ function readEntry(form) {
   for (const k of ["amount", "note", "account", "to", "cat", "label", "person", "dir", "share", "date", "time", "will"]) if (d[k] !== undefined) E[k] = d[k];
 }
 function costLine() {
-  const el = $("#cost"), v = money($("#i-amount")?.value), out = [];
+  const el = $("#cost"), v = money($("#sheet #i-amount")?.value), out = [];
   if (!el) return;
   if (v > 0) {
-    if (/\+/.test($("#i-amount").value)) out.push(`= ${f(v)}`);
+    if (/\+/.test($("#sheet #i-amount").value)) out.push(`= ${f(v)}`);
     if (conf().hoursOn && E.mode === "expense") { const h = sayMinutes(workMinutes(state, v, today())); if (h) out.push(`${h} of your work`); }
   }
   el.textContent = out.join(", ");
@@ -65,7 +65,7 @@ LIVE.entry = (form, el) => {
     const card = E.mode === "move" && accs((a) => a.type === "card")[0];
     if (E.mode === "move" && !E.to) E.to = card ? card.id : accs((a) => a.id !== E.account && a.type !== "friends")[0]?.id || "";
     renderEntry();
-    $("#i-amount").focus();
+    $("#sheet #i-amount").focus();
     return;
   }
   if (el.name === "dir") return renderEntry();
@@ -92,9 +92,10 @@ ACT.torefund = () => { readEntry($("#sheet form")); E.mode = "refund"; renderEnt
 FORM.entry = async (form) => {
   readEntry(form);
   const amount = money(E.amount), old = E.id && state.txns[E.id], ops = [], note = E.note.trim().slice(0, 200);
-  if (amount === null) { $("#i-amount").focus(); return fail(form, "That amount is not a number."); }
-  if (!(amount > 0)) { $("#i-amount").focus(); return fail(form, "Enter an amount above zero."); }
+  if (amount === null) { $("#sheet #i-amount").focus(); return fail(form, "That amount is not a number."); }
+  if (!(amount > 0)) { $("#sheet #i-amount").focus(); return fail(form, "Enter an amount above zero."); }
   if (!isDate(E.date)) return fail(form, "Pick a date.");
+  if (!okDay(E.date)) return fail(form, "Check the year of that date.");
   if (E.date > today()) return fail(form, "That date is in the future. Add it under Plan, Bills instead.");
   if (E.time) E.time = E.time.slice(0, 5);
   if (E.time && !isTime(E.time)) return fail(form, "That time is not complete.");

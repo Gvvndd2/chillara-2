@@ -13,13 +13,28 @@ function nav() {
 ACT.tab = (el) => { const t = el.dataset.to; go(lastTab[t] ? `${t}-${lastTab[t]}` : t); };
 function read() {
   const h = location.hash.slice(1), [a, b] = h.split("-");
-  if (lastTab[a]) { const k = VIEW[h] ? b : lastTab[a]; lastTab[a] = k; return `${a}-${k}`; }
-  return VIEW[h] && h !== "welcome" ? h : "home";
+  if (Object.hasOwn(lastTab, a)) { const k = Object.hasOwn(VIEW, h) ? b : lastTab[a]; lastTab[a] = k; return `${a}-${k}`; }
+  return Object.hasOwn(VIEW, h) && h !== "welcome" ? h : "home";
 }
 let openedIn = 0;
 let seenDay = today$();
 function today$() { return localToday(); }
-draw = () => {
+// If a page cannot be drawn, say so and offer a way out. A blank page or a stuck "Opening" would look like lost money.
+draw = () => { try { paint(); } catch (e) { console.error(e); trouble(); } };
+function trouble(slow) {
+  const n = vals(state, "txns").length;
+  onScreen = "trouble";
+  $("#app").innerHTML = `<div class="hello"><h1>${slow ? "Your storage is not answering" : "This page could not open"}</h1><section class="panel"><p>${slow ? "Your entries are most likely fine. This device is just not handing them over. Close other tabs of this app, or restart the browser, then try again." : "Your entries are still on this device. Nothing was deleted."}</p><div class="btns" style="margin-top:14px"><button class="btn main" data-a="again$">Try again</button>${slow && !n ? "" : '<button class="btn" data-a="rescue">Save a rescue file</button>'}</div></section>${slow ? "" : "<small>The rescue file holds everything that is stored. Keep it safe, because anyone who has it can read it.</small>"}</div>`;
+  try { nav(); } catch {}
+}
+ACT.again$ = () => location.reload();
+// Everything as it is stored, read past the parts of the app that may be broken.
+ACT.rescue = async () => {
+  let S = state, bad = aside;
+  try { if (idb) { S = await readAll(idb); bad = aside; } } catch (e) { console.warn("Reading storage again failed", e); }
+  if (await saveFile(`chillara-rescue-${today()}.json`, JSON.stringify(makeBackup(S, Date.now(), bad)), "application/json")) toast("Rescue file saved", { sub: "It opens with Restore a backup." });
+};
+function paint() {
   const app = $("#app"), q = $("#q")?.value, ready = accs().length > 0, view = ready ? route : "welcome", same = onScreen === view;
   if (!ready) document.documentElement.dataset.health = "idle";
   app.innerHTML = VIEW[view]();
@@ -35,8 +50,16 @@ draw = () => {
   whatIfOut();
   if (same) roll(app); else for (const el of $$("[data-n]", app)) { if (shown[el.dataset.n] !== undefined && lively()) { roll(app); break; } shown[el.dataset.n] = el.textContent; }
   document.title = ready && view === "home" ? "Chillara 2" : `${{ entries: "Entries", prefs: "Settings", welcome: "Welcome" }[view] || (view.startsWith("plan") ? "Plan" : view.startsWith("insights") ? "Insights" : "Chillara")}, Chillara 2`;
-};
+}
 addEventListener("hashchange", () => {
+  // Back was pressed with a window open. Close the window and stay, instead of changing the page behind it.
+  if ($("dialog[open]") && read() !== route) {
+    $$("dialog[open]").forEach((d) => d.close());
+    history.forward();
+    setTimeout(() => { if (read() !== route) turn(); }, 300);
+  } else if (read() !== route || onScreen === "trouble") turn();
+});
+function turn() {
   SAID = null;
   const was = ORDER.indexOf(route.split("-")[0]);
   route = read();
@@ -44,23 +67,31 @@ addEventListener("hashchange", () => {
   document.documentElement.style.setProperty("--dir", Math.sign(now - was));
   draw();
   scrollTo(0, 0);
-});
+}
 
+// These save something with one tap. A second tap within a moment is a slip of the finger, and by then the next bill may have moved under it.
+const ONCE = new Set(["paid", "skipbill", "again", "letgo", "letloan", "skipit", "dropit", "aihold", "foundsub", "takeall", "takemerge", "unlose", "sample", "unsample"]), tapped = {};
 document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-a]");
+  const b = e.target.closest("[data-a]"), a = b?.dataset.a, now = performance.now();
   if (!b || b.disabled) return;
-  const fn = ACT[b.dataset.a];
-  if (fn) Promise.resolve(fn(b)).catch((err) => { console.error(err); if (!$("#toast").matches(":popover-open")) toast("That did not save. Nothing was changed.", { tone: "warn" }); });
+  if (now - shut.at < 400 && (e.pointerType === "touch" || e.detail > 1) && Math.hypot(e.clientX - shut.x, e.clientY - shut.y) < 24) return;      // second half of a double tap on a window that just closed
+  if (ONCE.has(a)) { if (now - (tapped[a] ?? -1e4) < 700) return; tapped[a] = now; }
+  const fn = Object.hasOwn(ACT, a) ? ACT[a] : null;
+  if (fn) (async () => fn(b))().catch((err) => { console.error(err); if (!$("#toast").matches(":popover-open")) toast("That did not save. Nothing was changed.", { tone: "warn" }); });
 });
 let sending = false;
 document.addEventListener("submit", async (e) => {
-  const fm = e.target, fn = FORM[fm.dataset.f];
+  const fm = e.target, fn = FORM[fm.dataset.f], box = fm.closest("dialog");
   e.preventDefault();
   if (!fn || sending) return;
   sending = true;                                   // a double tap must not save twice
   const err = $(".err", fm);
   if (err) err.hidden = true;
-  try { await fn(fm); } catch (x) { console.error(x); } finally { sending = false; }
+  try { await fn(fm); } catch (x) {
+    console.error(x);
+    // Saving failed after the window closed. Open it again with everything still typed in.
+    if (box && !box.open && fm.isConnected) { hideToast(); box.showModal(); if (err) fail(fm, "That did not save, and nothing was changed. This device may be out of space. Free some up and press save again."); }
+  } finally { sending = false; }
 });
 // Enter sends. Shift and Enter starts a new line. Some phone keyboards only report the line break, so both are caught.
 document.addEventListener("beforeinput", (e) => { if (e.target.id === "q" && e.inputType === "insertLineBreak" && !shiftDown) { e.preventDefault(); e.target.form.requestSubmit(); } });
@@ -118,14 +149,17 @@ applyLook();
   const quick = readCopy(), sign = (S) => TABLES.map((t) => Object.values(S[t]).reduce((a, r) => a + (r.u || 0) % 1e9 + 1, 0)).join();
   route = read();
   if (quick) { state = quick; applyLook(); draw(); }
-  const seen = quick && sign(quick), shownAs = route;
+  const seen = quick && sign(quick), shownAs = route, late = setTimeout(() => quick ? toast("Your storage is not answering yet.", { sub: "You see the last copy. New entries are only safe once it answers.", act: { a: "again$", text: "Try again" }, tone: "warn", stay: true }) : trouble(true), 8000);
   await openStore();
+  clearTimeout(late);
+  if (onScreen === "trouble") { onScreen = ""; draw(); }
   applyLook();
-  if (accs().length) await autoLog();
+  if (accs().length) await autoLog().catch((e) => console.error(e));
   if (!quick || sign(state) !== seen) quick && route === shownAs ? catchUp() : draw();
   openedIn = Math.round(performance.now());
   // The first Chillara's data matters only before this one has any, so it never holds up a normal opening.
   setTimeout(() => readOld().then((o) => { if ((oldData = o) && (!accs().length || route === "prefs")) catchUp(); }), accs().length ? 4000 : 0);
+  if (aside.length) toast(`${plural(aside.length, "damaged record")} could not be read.`, { sub: "Nothing was deleted. Settings says more.", tone: "warn", long: true });
   if (mode === "memory") toast("This browser is not saving your entries.", { sub: "Open the page in a normal window, not a private one.", tone: "warn", long: true });
   if (!conf().demo && vals(state, "txns").length > 20 && Date.now() - (+conf().backupAt || +conf().askedAt || 0) > 14 * 864e5 && mode !== "cloud") { await commit([setting({ askedAt: Date.now() })]); toast("Two weeks without a backup.", { act: { a: "backup", text: "Save one" }, long: true }); }
-})();
+})().catch((e) => { console.error(e); trouble(); });

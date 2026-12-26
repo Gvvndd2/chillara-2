@@ -116,7 +116,7 @@ var norm = (s) => (s || "").trim().toLowerCase().replace(/\s+/g, " ");
 var natural = (S, t) => [t.date, t.type, t.amount, norm(S.accounts[t.account]?.name), norm(S.accounts[t.to]?.name), norm(t.note)].join("|");
 function buildImport(S, rows, map, { order = "dmy", account, positive = "expense", mkId, now }) {
   const c = cfg(S), T = { ...S, accounts: { ...S.accounts }, cats: { ...S.cats } }, res = { add: [], dups: 0, errors: [], accounts: [], cats: [] };
-  const seen = {};
+  const seen = Object.create(null);
   for (const t of vals(S, "txns")) {
     const k = t.importKey || natural(S, t);
     seen[k] = (seen[k] || 0) + 1;
@@ -125,7 +125,8 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
   const acc = (name) => {
     const n = norm(name), hit = vals(T, "accounts").find((a2) => norm(a2.name) === n);
     if (hit) return hit.id;
-    const a = { id: mkId(), name: name.trim(), type: "bank", opening: 0, u: now, created: now };
+    // The names this app gives its own methods say what they are. Loans to friends must not come back as money in a bank.
+    const a = { id: mkId(), name: name.trim(), type: { friends: "friends", savings: "savings", investments: "invest", cash: "cash", "credit card": "card", loan: "loan" }[n] || "bank", opening: 0, u: now, created: now };
     T.accounts[a.id] = a;
     res.accounts.push(a);
     return a.id;
@@ -138,7 +139,7 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
     res.cats.push(x);
     return x.id;
   };
-  const groups = [], byId = {};
+  const groups = [], byId = Object.create(null);
   rows.slice(1).forEach((r, i) => {
     const line = i + 2, bad = (why) => res.errors.push({ line, why });
     const date = parseDate(get(r, "date"), order);
@@ -179,7 +180,7 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
     }
   });
   for (const g of groups) {
-    if (g.id && S.txns[g.id]) {
+    if (g.id && Object.hasOwn(S.txns, g.id)) {
       res.dups++;
       continue;
     }
@@ -253,14 +254,16 @@ function calendar(S, today, nightly) {
   L.push("END:VCALENDAR");
   return L.join("\r\n") + "\r\n";
 }
-var makeBackup = (S, now) => ({ app: "chillara", v: 2, at: now, data: Object.fromEntries(TABLES.map((t) => [t, S[t]])) });
+// aside: records too damaged to show. They go along untouched, so that nothing is ever quietly lost.
+var makeBackup = (S, now, aside = []) => ({ app: "chillara", v: 2, at: now, data: Object.fromEntries(TABLES.map((t) => [t, S[t]])), ...(aside.length ? { aside } : {}) });
 function readBackup(o) {
-  if (!o || o.app !== "chillara" || !o.data) throw new Error("This is not a Chillara backup.");
+  if (!o || o.app !== "chillara" || !o.data || typeof o.data !== "object" || !TABLES.some((t) => o.data[t] && typeof o.data[t] === "object")) throw new Error("This is not a Chillara backup.");
   if (o.v > 2) throw new Error("This backup was made by a newer version of Chillara. Update the app first.");
   const S = emptyState();
   for (const t of TABLES) for (const [id, r] of Object.entries(o.data[t] || {})) {
-    if (!r || typeof r !== "object" || r.id !== id || id === "__proto__") throw new Error("The backup is damaged, so nothing was changed.");
-    S[t][id] = r;
+    const v = wholeRec(t, id, r);
+    if (!v) throw new Error(`The backup has a broken ${{ accounts: "payment method", cats: "category", txns: "entry", budgets: "budget", recur: "bill or income", goals: "goal", impulses: "wait list item" }[t] || "part"}${t === "txns" && okDay(r?.date) ? ` (${r.date})` : isText(r?.name) ? ` (${r.name.slice(0, 40)})` : ""}, so nothing was changed.`);
+    S[t][id] = v;
   }
   for (const t of vals(S, "txns")) {
     const e = checkTxn(t, S);

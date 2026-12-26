@@ -1,6 +1,11 @@
 // ---------------------------------------------------------------- first run
 let oldData = null;
-VIEW.welcome = () => `<div class="hello">
+// The browser threw the real storage away, but the quick copy of it is still here.
+const lostView = () => { const l = vals(lost, "txns"), d = l.map((t) => t.date).sort().at(-1); return `<div class="hello"><h1>Your entries can be brought back</h1>
+  <section class="panel"><p>This browser cleared the app's storage. A copy with <b>${plural(l.length, "entry", "entries")}</b>${d ? `, the last from ${niceDate(d)} ${d.slice(0, 4)},` : ""} is still on this device.</p><div class="btns" style="margin-top:14px"><button class="btn main" data-a="unlose">Bring them back</button><button class="btn" data-a="restore">Open a backup file instead</button><button class="btn bad" data-a="dropcopy">Start empty</button></div></section></div>`; };
+ACT.unlose = async () => { const N = { ...emptyState(), ...lost }, n = vals(N, "txns").length; await replaceAll(N); applyLook(); go("home"); draw(); toast(`${plural(n, "entry", "entries")} brought back`, { sub: "Save a backup file now, in case it happens again.", act: { a: "backup", text: "Save one" }, long: true }); };
+ACT.dropcopy = () => confirmSheet("Delete the copy?", "It is the last copy on this device. Without a backup file, these entries are gone for good.", "Delete it", async () => { await replaceAll(emptyState()); draw(); });
+VIEW.welcome = () => lost ? lostView() : `<div class="hello">
   <span class="orb" style="--cut:42%"><canvas aria-hidden="true"></canvas></span>
   <h1>Know what is left before you spend it</h1>
   ${oldData ? `<div class="note"><b>Your old Chillara is on this device.</b> It has ${plural(vals(oldData, "txns").length, "entry", "entries")}. Bring them over and nothing in the old app changes.<div class="btns" style="margin-top:10px"><button class="btn main" data-a="bringold">Bring in my old data</button></div></div>` : ""}
@@ -60,13 +65,13 @@ function keys(p, s) {
   return `<dl class="keys tilt">
   <button data-a="how"><span>Safe per day</span><strong>${m(p.perDay, "perday")}</strong><span>${p.free <= 0 ? "nothing spare" : over ? `${m(-p.todayLeft)} over today` : p.spentToday > 0 ? `${m(p.todayLeft)} left today` : `for ${plural(p.days, "day")}`}</span></button>
   <button data-a="go" data-to="insights-overview"><span>Spent this month</span><strong>${m(s.spent, "spent")}</strong><span>${p.spentToday > 0 ? `${m(p.spentToday)} today` : "nothing today"}</span></button>
-  <button data-a="go" data-to="insights-overview"><span>Against last month</span><strong class="${s.diff > 0 ? "" : s.diff < 0 ? "plus" : ""}">${s.diff === null ? "–" : m((s.diff > 0 ? "+" : "") + f(s.diff), "diff")}</strong><span>${s.diff === null ? "no data yet" : s.diff > 0 ? "more by this day" : s.diff < 0 ? "less by this day" : "the same so far"}</span></button>
+  <button data-a="go" data-to="insights-overview"><span>Against last month</span><strong class="${s.diff > 0 ? "" : s.diff < 0 ? "plus" : ""}">${s.diff === null ? "–" : m((s.diff > 0 ? "+" : "") + f(s.diff), "diff")}</strong><span>${s.diff === null ? "no data yet" : s.partial ? `${s.diff > 0 ? "more" : s.diff < 0 ? "less" : "the same"} by this day` : `${s.diff > 0 ? "more than" : s.diff < 0 ? "less than" : "same as"} last month`}</span></button>
   <button data-a="rate"><span>Savings rate</span><strong>${s.rate === null ? "–" : `<span class="m" data-n="rate" style="font:inherit;color:inherit">${s.rate < -999 ? "−999" : String(s.rate).replace("-", "−")}%</span>`}</strong><span>${s.rate === null ? "log income to see it" : s.rate < 0 ? "spent more than earned" : "of income kept"}</span></button></dl>`;
 }
 const orbSize = (t) => { const n = t.length; return n <= 6 ? 46 : n <= 7 ? 42 : n <= 9 ? 34 : n <= 11 ? 28 : n <= 14 ? 22 : 17; };
 function orb(p) {
   const t = f(p.left), days = plural(p.days, "day"), label = p.capped ? "Left of your limit" : "Money left", foot = p.left < 0 ? "you are over" : p.days === 1 ? "last day" : `${days} to go`;
-  const face = (c, extra = "") => `<span class="face ${c}" ${extra}><span>${label}</span><strong class="m"${c === "dry" ? ' data-n="left"' : ' data-n="left2"'} style="--fs:${orbSize(t)}px">${t}</strong><span>${foot}</span></span>`;
+  const face = (c, extra = "") => `<span class="face ${c}" ${extra}><span>${label}</span><strong class="m"${c === "dry" ? ' data-n="left"' : ' data-n="left2"'} style="--fs:${orbSize(t)}">${t}</strong><span>${foot}</span></span>`;
   return `<button class="orb" data-a="how" data-on="${liquidOf(p.health).on}" aria-label="${label}, ${foot}. ${TONE[p.health]}. Show how this is worked out"><canvas aria-hidden="true"></canvas>${face("dry")}${face("wet", 'aria-hidden="true"')}</button>`;
 }
 VIEW.home = () => {

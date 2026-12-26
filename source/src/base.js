@@ -10,7 +10,7 @@ function money(text) {
   const parts = String(text ?? "").trim().replace(/\+\s*$/, "").split("+").map((x) => parseMoney(x, conf().dec));
   return parts.some((x) => x === null) ? null : parts.reduce((a, b) => a + b, 0);
 }
-const m = (v, key) => `<span class="m num"${key ? ` data-n="${key}"` : ""}>${typeof v === "number" ? f(v) : v}</span>`;
+const m = (v, key) => `<span class="m num"${key ? ` data-n="${esc(key)}"` : ""}>${typeof v === "number" ? f(v) : v}</span>`;
 const byRank = (a, b) => (a.rank ?? 99) - (b.rank ?? 99) || (a.created || 0) - (b.created || 0);
 const accs = (fn = () => true) => vals(state, "accounts").filter((a) => !a.archived && fn(a)).sort(byRank);
 const cats = (kind = "expense") => vals(state, "cats").filter((c) => c.kind === kind && !c.archived).sort(byRank);
@@ -55,7 +55,7 @@ const icoin = (n, cls = "") => `<span class="coin ${cls}">${icon(n)}</span>`;
 
 // ---- drawing
 let draw = () => {};
-const go = (r) => { closeSheet(); if (location.hash === "#" + r) { draw(); scrollTo(0, 0); } else location.hash = r; };
+const go = (r) => { closeSheet(); if ($("#recap").open) $("#recap").close(); if (location.hash === "#" + r) { draw(); scrollTo(0, 0); } else location.hash = r; };
 ACT.go = (el) => go(el.dataset.to);
 
 // ---- messages
@@ -128,7 +128,10 @@ function sheet(title, body) {
   $("[autofocus]", d)?.focus();
   return d;
 }
-const closeSheet = () => { const d = $("#sheet"); if (d.open) d.close(); };
+let shut = { at: -1e4 };                            // when and where a tap last closed a sheet
+const closeSheet = () => { const d = $("#sheet"); if (d.open) { d.close(); shut = { at: performance.now(), x: lastTap.x, y: lastTap.y }; } };
+const lastTap = { x: -99, y: -99 };
+addEventListener("pointerdown", (e) => { lastTap.x = e.clientX; lastTap.y = e.clientY; }, true);
 ACT.close = closeSheet;
 let sureFn = null;
 function confirmSheet(title, text, yes, fn) {

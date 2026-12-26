@@ -6,5 +6,11 @@ self.addEventListener("install", (e) => e.waitUntil(caches.open(V).then((c) => c
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("chillara2-") && x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.open(V).then(async (c) => (await c.match(e.request.mode === "navigate" ? "index.html" : e.request, { ignoreSearch: true })) || fetch(e.request)));
+  e.respondWith(caches.open(V).then(async (c) => {
+    const page = e.request.mode === "navigate", hit = await c.match(page ? "index.html" : e.request, { ignoreSearch: true });
+    if (hit) return hit;
+    // Another site on this address can empty the stored copy, so fill it again as soon as there is a connection.
+    if (page) e.waitUntil(c.addAll(FILES.map((f) => new Request(f, { cache: "reload" }))).catch(() => {}));
+    return fetch(e.request);
+  }));
 });

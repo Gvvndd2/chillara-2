@@ -14,10 +14,15 @@
 <body>
 <div class="glow" aria-hidden="true"></div>
 <nav class="nav" aria-label="Main" hidden></nav>
-<main class="app" id="app" tabindex="-1" style="outline:0"><p class="dim" style="padding:40px 0">Opening your money…</p></main>
+<main class="app" id="app" tabindex="-1" style="outline:0"><p class="dim" id="wait" style="padding:40px 0">Opening your money…</p></main>
+<noscript><p style="padding:0 16px">Chillara needs JavaScript. Your entries are still on this device.</p></noscript>
 <dialog id="sheet" aria-labelledby="sh"></dialog>
 <dialog id="recap" aria-label="Month recap"></dialog>
 <div id="toast" role="status" popover="manual"></div>
+<script>
+// In plain old JavaScript and on its own, so it still speaks when the app itself cannot start.
+setTimeout(function () { var w = document.getElementById("wait"); if (w) w.innerHTML = "Chillara could not start here. Your entries are still on this device, and nothing was deleted.<br><br>Update your browser, then open this page again."; }, 15000);
+</script>
 <script>
 /*JS*/
 </script>
