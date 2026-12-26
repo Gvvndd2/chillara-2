@@ -17,6 +17,7 @@ class App:
     async def toast(s): await s.p.wait_for_selector('#toast:popover-open'); return await s.t('#toast p')
     async def click(s,sel): await s.p.locator(sel).first.click(); await s.p.wait_for_timeout(90)
     async def sounds(s): n=await s.p.evaluate('__s.length'); await s.p.evaluate('__s.length=0'); return n
+    async def say(s,x): await s.go('home'); await s.p.fill('#q',x); await s.p.press('#q','Enter'); await s.p.wait_for_selector('#said'); await s.p.wait_for_timeout(120); return await s.t('#said')
     async def quick(s,x): await s.go('home'); await s.p.fill('#q',x); await s.p.press('#q','Enter'); await s.p.wait_for_timeout(120); return await s.toast()
 async def ctx(b,w,h,touch,**k):
     c=await b.new_context(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,accept_downloads=True,**k); await c.add_init_script(HOOK); pg=await c.new_page(); errs=[]
@@ -36,7 +37,7 @@ async def main_flow(b,w,h,touch,calm=False):
         eq('motion off',await p.evaluate("document.documentElement.dataset.motion"),'off'); await a.sounds()
     m=await a.quick('250 lunch cash'); yes(tag+' quick add',m.startswith('₹250 saved') and 'Food, Cash, need' in m,m); eq(tag+' left after',await a.left(),'₹6,249.50')
     n=await a.sounds(); yes(tag+' saved sound',(n>0)!=calm,n)
-    await a.quick('nonsense'); yes(tag+' quick add explains',"amount" in await a.toast()); eq(tag+' nothing saved',await a.left(),'₹6,249.50')
+    await a.say('nonsense'); yes(tag+' says what is missing','No price for' in await a.t('#said'),await a.t('#said')); await a.click('#said [data-a=hush]'); eq(tag+' nothing saved',await a.left(),'₹6,249.50')
     # full form
     if touch: await a.click('.nav .add')
     else: await p.keyboard.press('Escape'); await p.evaluate('document.activeElement.blur()'); await p.keyboard.press('n')
@@ -54,7 +55,7 @@ async def main_flow(b,w,h,touch,calm=False):
     # income, search, filter, sort
     await a.quick('+8000 home'); eq(tag+' income',await a.left(),'₹14,049.50'); yes(tag+' savings rate','94%' in await a.t('.keys'),await a.t('.keys'))
     await a.quick('90 bus upi yesterday'); await a.go('entries'); await p.fill('#find','bus'); eq(tag+' search',await p.locator('#results .row').count(),1); await p.fill('#find','zzz'); yes(tag+' no match','Nothing matches' in await a.t('#results')); await a.click('#results [data-a=clearq]')
-    await p.select_option('#i-acc','card'); eq(tag+' filter method',await p.locator('#results .row').count(),1); await p.select_option('#i-acc',''); await p.select_option('#i-type','income'); eq(tag+' filter kind',await p.locator('#results .row').count(),1); await p.select_option('#i-type','expense'); await p.select_option('#i-sort','high'); eq(tag+' sort',await p.locator('#results .row b').all_inner_texts(),['lunch','Movie','bus']); await a.click('#results .row'); await a.click('#sheet [data-a=close]')
+    await p.select_option('#i-acc','card'); eq(tag+' filter method',await p.locator('#results .row').count(),1); await p.select_option('#i-acc',''); await p.select_option('#i-type','income'); eq(tag+' filter kind',await p.locator('#results .row').count(),1); await p.select_option('#i-type','expense'); await p.select_option('#i-sort','high'); eq(tag+' sort',await p.locator('#results .row b').all_inner_texts(),['Lunch','Movie','Bus']); await a.click('#results .row'); await a.click('#sheet [data-a=close]')
     # budgets
     await a.go('plan-budgets'); await a.click('[data-a=budget][data-id=food]'); await p.fill('#i-amount','500'); await a.click('#sheet .foot .main'); await a.sounds()
     m=await a.quick('150 dinner'); yes(tag+' 80% warning','80% of its budget' in m,m); m=await a.quick('100 snacks'); yes(tag+' 100% warning','whole budget' in m,m); m=await a.quick('1 toffee food'); yes(tag+' over warning','₹1 over' in m,m)
@@ -129,6 +130,26 @@ async def settings(b):
     async with p.expect_download() as d: await a.click('#sheet .foot .main')
     yes('calendar file',(await d.value).suggested_filename.endswith('.ics')); eq('settings errors',errs,[]); await c.close()
 
+async def talk(b,touch):
+    tag='phone ai' if touch else 'laptop ai'
+    c,p,a,errs=await ctx(b,390 if touch else 1300,780,touch); await setup(a); await c.set_offline(True); await a.sounds()
+    m=await a.say('lunch 120 cash, auto 60 and lent rahul 200'); yes(tag+' logs three','Logged 3. ₹180 spent' in m and 'Gave Rahul' in m,m); eq(tag+' money left after three',await a.left(),'₹6,119.50'); eq(tag+' one sound',(await a.sounds())>0,True)
+    if touch: yes('keyboard put away',await p.evaluate("document.activeElement.id!=='q'"))
+    await p.wait_for_timeout(400); bx=await p.locator('#said').bounding_box(); yes(tag+' reply is on screen',bx['y']<560,bx)
+    await a.click('#said [data-a=saidundo]'); eq(tag+' undo all',await a.left(),'₹6,499.50')
+    m=await a.say('zorbing 500'); yes(tag+' asks where it goes','Where does this go' in m,m); await a.click('#said [data-a=aifix][data-cat=other]') if await p.locator('#said [data-cat=outings]').count()==0 else await a.click('#said [data-cat=outings]'); yes(tag+' learned','Learned' in await a.toast()); 
+    m=await a.quick('zorbing 700'); yes(tag+' remembers next time','saved' in m and ('Outings' in m or 'Other' in m) ,m); eq(tag+' both counted',await a.left(),'₹5,299.50')
+    m=await a.say('my roll number is 45'); yes(tag+' does not log a non-expense','something you paid for' in m,m); eq(tag+' still the same',await a.left(),'₹5,299.50'); await a.click('#said [data-a=hush]')
+    m=await a.say('chai 15, samosa, bus 20'); yes(tag+' says which price is missing','No price for "samosa"' in m and 'Logged 2' in m,m)
+    m=await a.say('how much on food this month?'); yes(tag+' answers','₹15 on Food this month' in m,m); m=await a.say('and travel?'); yes(tag+' follows up','₹20 on Travel this month' in m,m)
+    m=await a.say('how much is left'); yes(tag+' answer matches the orb',(await a.left()) in m,m)
+    m=await a.say('can i afford 3000 shoes?'); yes(tag+' affords','Safe per day drops' in m,m); await a.click('#said [data-a=waitfor]'); await a.go('plan-wait'); yes(tag+' on the wait list','Shoes' in await a.t('#app'))
+    m=await a.quick('set food budget 3000'); yes(tag+' budget by typing','Food budget: ₹3,000' in m,m); m=await a.quick('delete last'); yes(tag+' delete by typing','deleted' in m,m)
+    m=await a.say('who is the president'); yes(tag+' admits limits',"can't answer" in m,m); await a.click('#said [data-a=sayit]'); await p.wait_for_timeout(100); yes(tag+' suggestion works','last week' in await a.t('#said'))
+    await a.go('entries'); await a.go('home'); eq(tag+' reply cleared on leaving',await p.locator('#said').count(),0)
+    await p.fill('#q','line one'); await p.press('#q','Shift+Enter'); await p.keyboard.type('tea 10'); eq(tag+' new line',await p.input_value('#q'),'line one\ntea 10'); await p.fill('#q','')
+    eq(tag+' errors',errs,[]); await c.close()
+
 async def sample_and_old(b):
     c,p,a,errs=await ctx(b,390,780,True); await a.click('[data-a=sample]'); await p.wait_for_selector('.demo'); await a.quick('77 mine cash'); await a.click('[data-a=unsample]'); await p.wait_for_timeout(200); eq('own entry survives',await a.left(),'−₹77'); await a.go('entries'); eq('only mine left',await p.locator('#results .row').count(),1); yes('label gone',await p.locator('.demo').count()==0)
     # swipe
@@ -148,7 +169,8 @@ async def old_part(b):
 async def run():
     async with async_playwright() as pw:
         b=await pw.chromium.launch()
-        which=sys.argv[1:] or ['phone','laptop','calm','settings','old']
+        which=sys.argv[1:] or ['ai','phone','laptop','calm','settings','old']
+        if 'ai' in which: await talk(b,True); await talk(b,False)
         if 'phone' in which: await main_flow(b,390,780,True)
         if 'laptop' in which: await main_flow(b,1440,900,False)
         if 'calm' in which: await main_flow(b,390,780,True,True)

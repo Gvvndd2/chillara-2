@@ -36,6 +36,7 @@ draw = () => {
   document.title = ready && view === "home" ? "Chillara 2" : `${{ entries: "Entries", prefs: "Settings", welcome: "Welcome" }[view] || (view.startsWith("plan") ? "Plan" : view.startsWith("insights") ? "Insights" : "Chillara")}, Chillara 2`;
 };
 addEventListener("hashchange", () => {
+  SAID = null;
   const was = ORDER.indexOf(route.split("-")[0]);
   route = read();
   const now = ORDER.indexOf(route.split("-")[0]);
@@ -60,8 +61,13 @@ document.addEventListener("submit", async (e) => {
   if (err) err.hidden = true;
   try { await fn(fm); } catch (x) { console.error(x); } finally { sending = false; }
 });
+// Enter sends. Shift and Enter starts a new line. Some phone keyboards only report the line break, so both are caught.
+document.addEventListener("beforeinput", (e) => { if (e.target.id === "q" && e.inputType === "insertLineBreak" && !shiftDown) { e.preventDefault(); e.target.form.requestSubmit(); } });
+let shiftDown = false;
+document.addEventListener("keydown", (e) => { shiftDown = e.shiftKey; if (e.target.id === "q" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); } }, true);
 document.addEventListener("input", (e) => {
   const el = e.target;
+  if (el.id === "q" && !CSS.supports("field-sizing", "content")) { el.style.height = "auto"; el.style.height = Math.min(140, el.scrollHeight) + "px"; }
   if (el.id === "find") { Q.q = el.value; Q.n = 80; $("#results").innerHTML = resultList(); return; }
   if (el.dataset.cut) { cuts[el.dataset.cut] = +el.value; whatIfOut(); return; }
   const fm = el.closest("form[data-l]");

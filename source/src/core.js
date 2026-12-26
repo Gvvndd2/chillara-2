@@ -253,43 +253,7 @@ function dailyAverage(S, today2) {
   const b = budgets(S, monthOf(today2)).filter((x) => !billCats.has(x.cat)).reduce((s, x) => s + x.amount, 0);
   return { sum: b, span: daysIn(monthOf(today2)), basis: b ? "your budgets, until there are 7 days of entries" : "no spending history yet" };
 }
-var SEED = {
-  food: "chai tea coffee lunch dinner breakfast snack snacks food mess canteen biryani swiggy zomato juice porotta shawarma pizza burger meals water milk maggi hotel restaurant",
-  travel: "auto bus cab uber ola rapido train metro petrol fuel flight ticket taxi irctc parking toll",
-  outings: "movie outing trip party cinema game bowling mall",
-  college: "book books pen print printing xerox lab notebook fee exam record stationery",
-  phone: "recharge jio airtel vi data wifi internet",
-  shopping: "shirt shoes amazon flipkart myntra dress clothes jeans",
-  health: "medicine doctor pharmacy hospital gym protein haircut"
-};
 var words = (s) => (s || "").toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
-function suggest(S, note, kind2 = "expense") {
-  const w = words(note);
-  if (!w.length) return null;
-  const full = w.join(" "), score = {};
-  for (const t of vals(S, "txns")) {
-    if (t.type !== kind2 || t.parts?.length !== 1 || !t.note) continue;
-    const tw = words(t.note), cat = t.parts[0].cat;
-    if (S.cats[cat]?.archived) continue;
-    const recent = 1 + (t.u || 0) / 1e15;
-    if (tw.join(" ") === full) score[cat] = (score[cat] || 0) + 5 * recent;
-    else {
-      const hit = w.filter((x) => x.length > 2 && tw.includes(x)).length;
-      if (hit) score[cat] = (score[cat] || 0) + hit * recent / tw.length;
-    }
-  }
-  const corrected = vals(S, "txns").filter((t) => t.fixed && t.type === kind2 && t.parts?.length === 1 && words(t.note).join(" ") === full).sort((a, b) => b.u - a.u)[0];
-  if (corrected && S.cats[corrected.parts[0].cat]) return corrected.parts[0].cat;
-  const best = Object.entries(score).sort((a, b) => b[1] - a[1])[0];
-  if (best) return best[0];
-  if (kind2 !== "expense") return vals(S, "cats").find((c) => c.kind === kind2 && !c.archived && words(c.name).some((x) => x !== "from" && x !== "other" && x !== "income" && w.includes(x)))?.id || null;
-  for (const c of vals(S, "cats")) if (c.kind === "expense" && !c.archived) {
-    const n = words(c.name);
-    if (w.some((x) => n.includes(x))) return c.id;
-    for (const [k, list2] of Object.entries(SEED)) if (n.includes(k) && w.some((x) => list2.split(" ").includes(x))) return c.id;
-  }
-  return null;
-}
 function usual(S, type, field2) {
   const n = {};
   const list2 = vals(S, "txns").filter((t) => t.type === type).sort((a, b) => b.created - a.created).slice(0, 40);
@@ -300,73 +264,6 @@ function usual(S, type, field2) {
   return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
 }
 var DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-function parseQuick(S, text, today2) {
-  const c = cfg(S);
-  let s = " " + text.trim().replace(/\s+/g, " ") + " ";
-  const take = (re) => {
-    const m2 = re.exec(s);
-    if (m2) s = (s.slice(0, m2.index) + " " + s.slice(m2.index + m2[0].length)).replace(/ +/g, " ");
-    return m2;
-  };
-  const tags = [];
-  for (let m2; m2 = take(/ #([\p{L}\p{N}_-]+)(?= )/u); ) tags.push(m2[1].toLowerCase());
-  let date = today2, m;
-  if (take(/ (yesterday|ystd)(?= )/i)) date = addDays(today2, -1);
-  else if (take(/ today(?= )/i)) date = today2;
-  else if ((m = take(/ (\d{1,2})[/-](\d{1,2})(?:[/-](\d{4}))?(?= )/)) || (m = take(/ (\d{1,2}) (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?= )/i))) {
-    const mo = /\d/.test(m[2]) ? +m[2] : MON.findIndex((x) => x.toLowerCase() === m[2].toLowerCase()) + 1;
-    let y = +(m[3] || today2.slice(0, 4)), d = `${y}-${pad(mo)}-${pad(+m[1])}`;
-    if (!isDate(d)) return { error: "That date does not exist." };
-    if (!m[3] && d > today2) d = `${y - 1}${d.slice(4)}`;
-    if (!isDate(d)) return { error: "That date does not exist." };
-    date = d;
-  } else if (m = take(/ (?:on |last )?(sun|mon|tue|wed|thu|fri|sat)(?:day|sday|nesday|rsday|urday)?(?= )/i)) {
-    const w = DAYS.findIndex((x) => x.startsWith(m[1].toLowerCase()));
-    date = addDays(today2, -((weekday(today2) - w + 7) % 7 || 7));
-  }
-  if (date > today2) return { error: "That date is in the future. Add it as a bill in Plan instead." };
-  let label = (m = take(/ (need|want|regret)(?= )/i)) ? m[1].toLowerCase() : null;
-  let account = null;
-  const firstBank = vals(S, "accounts").filter((a) => !a.archived && a.type === "bank").sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))[0]?.id;
-  const accs2 = vals(S, "accounts").filter((a) => !a.archived).sort((a, b) => b.name.length - a.name.length);
-  for (const a of accs2) {
-    const names = [a.name, ...a.type === "card" ? ["credit card", "card", "cc"] : a.type === "cash" ? ["cash"] : a.id === firstBank ? ["gpay", "phonepe", "paytm", "upi", "bank"] : [], ...a.name.includes(" ") ? [a.name.split(" ")[0]] : []];
-    for (const n of names) if (n.length > 1 && take(new RegExp(` (?:by |from |via |in |with )?${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?= )`, "i"))) {
-      account = a.id;
-      break;
-    }
-    if (account) break;
-  }
-  m = take(/ ([+-]?)(?:₹|rs\.?|inr)? ?(\d[\d,]*(?:\.\d+)?|\.\d+)(k)?(?: ?(?:₹|rs|rupees))?(?= )/i);
-  if (!m) return { error: 'Start with an amount, like "80 chai".' };
-  const amount = parseMoney(m[2] + (m[3] || ""), c.dec);
-  if (!amount) return { error: "Enter an amount above zero." };
-  let type = m[1] === "+" ? "income" : "expense", person = null, to = null;
-  const friends = accs2.find((a) => a.type === "friends");
-  if ((m = take(/ (?:lent|lend|gave)(?: to)? ([\p{L}]+)(?= )/iu))) {
-    type = "transfer";
-    person = m[1];
-    to = friends?.id || null;
-    if (friends && account === friends.id) account = null;
-  } else if (take(/ refund(?:ed)?(?= )/i)) type = "refund";
-  else if (take(/ (?:received|got|income)(?= )/i)) type = "income";
-  const note = s.replace(/ (?:for|on|to)(?= *$)/i, "").trim().replace(/\s+/g, " ");
-  account ||= type === "income" ? usual(S, "income", "account") : null;
-  account ||= type === "income" ? firstBank || null : usual(S, "expense", "account");
-  if (!S.accounts[account] || S.accounts[account].archived) account = accs2.filter(isSpendable).sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))[0]?.id;
-  const t = { type, date, amount, account, note, tags };
-  if (label) t.label = label;
-  if (type === "transfer") {
-    t.to = to;
-    t.person = person[0].toUpperCase() + person.slice(1);
-    return { t, sure: true };
-  }
-  const kind2 = type === "income" ? "income" : "expense";
-  const known = suggest(S, note, kind2), other = vals(S, "cats").find((x) => x.kind === kind2 && /^other/i.test(x.name) && !x.archived);
-  const cat = known || (kind2 === "income" ? usual(S, "income", "cat") : null) || other?.id || vals(S, "cats").find((x) => x.kind === kind2 && !x.archived)?.id;
-  t.parts = [{ cat, amount }];
-  return { t, sure: !!known };
-}
 function streak(S, today2) {
   const days = /* @__PURE__ */ new Set([...vals(S, "txns").filter((t) => !t.recur).map((t) => t.date), ...Object.keys(S.checkins)]);
   const done2 = days.has(today2);

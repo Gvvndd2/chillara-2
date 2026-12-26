@@ -77,11 +77,11 @@ VIEW.home = () => {
   document.documentElement.dataset.health = p.health;
   const last = addMonths(ym, -1), hasLast = +d.slice(8) <= 7 && vals(state, "txns").some((t) => t.type === "expense" && monthOf(t.date) === last);
   return `<header class="top"><h1>${longMonth(ym)}</h1><button class="streak${st.done ? "" : " off"}" data-a="streak" aria-label="${st.count} day logging streak${st.done ? "" : ", today not logged yet"}">${icon("flame")}<span class="num" data-n="streak">${st.count}</span></button>${headBtns()}</header>${demoBar()}
-  <div class="home enter"><div class="orbp">${orb(p)}${keys(p, s)}${quickForm()}${fav.length ? `<div class="favs">${fav.map((t) => `<button class="chip" data-a="again" data-id="${esc(t.id)}">${esc(t.note)} ${m(t.amount)}</button>`).join("")}</div>` : ""}</div>
+  <div class="home enter"><div class="orbp">${orb(p)}${keys(p, s)}${quickForm()}${saidCard()}${fav.length ? `<div class="favs">${fav.map((t) => `<button class="chip" data-a="again" data-id="${esc(t.id)}">${esc(t.note)} ${m(t.amount)}</button>`).join("")}</div>` : ""}</div>
   <div class="stack">
   ${hasLast ? panel("", `<div class="row"><span class="t"><b>Your ${longMonth(last)} recap is ready</b><small>A one-minute look back</small></span><button class="btn main sm" data-a="recap" data-id="${last}">${icon("play")}Watch</button></div>`) : ""}
   ${wait ? panel("", `<div class="row"><span class="t"><b>Still want ${esc(wait.name)}?</b><small>The 24 hours are up</small></span><button class="btn main sm" data-a="go" data-to="plan-wait">Decide</button></div>`) : ""}
-  ${panel("Where it is going", list.length ? `<div class="coins">${list.map((c) => { const b = bud[c.id], l = b ? level(b) : "", pc = b ? pctOf(b) : undefined; return `<button class="coinb" data-a="catsheet" data-id="${esc(c.id)}" aria-label="${esc(c.name)}, ${f(by[c.id] || 0)}${b ? `, ${pc}% of budget` : ""}"><span class="coin ${b ? "lim" : ""} ${l === "near" || l === "full" ? "near" : l === "over" ? "over" : ""}" data-coin="${esc(c.id)}"${b ? ` style="--p:${Math.min(100, pc)}"` : ""}>${catIcon(c.id)}</span><span>${esc(c.name)}<br><b>${m(by[c.id] || 0, "c-" + c.id)}</b></span></button>`; }).join("")}</div>` : empty("food", "No spending this month", "Type something like 80 chai above, or press the plus button."), list.length ? '<button class="link" data-a="go" data-to="plan-budgets">Budgets</button>' : "")}
+  ${panel("Where it is going", list.length ? `<div class="coins">${list.map((c) => { const b = bud[c.id], l = b ? level(b) : "", pc = b ? pctOf(b) : undefined; return `<button class="coinb" data-a="catsheet" data-id="${esc(c.id)}" aria-label="${esc(c.name)}, ${f(by[c.id] || 0)}${b ? `, ${pc}% of budget` : ""}"><span class="coin ${b ? "lim" : ""} ${l === "near" || l === "full" ? "near" : l === "over" ? "over" : ""}" data-coin="${esc(c.id)}"${b ? ` style="--p:${Math.min(100, pc)}"` : ""}>${catIcon(c.id)}</span><span>${esc(c.name)}<br><b>${m(by[c.id] || 0, "c-" + c.id)}</b></span></button>`; }).join("")}</div>` : empty("food", "No spending this month", "Type it the way you would say it: lunch 120, auto 60 and lent rahul 200."), list.length ? '<button class="link" data-a="go" data-to="plan-budgets">Budgets</button>' : "")}
   ${ins ? panel("", insightRow(ins)) : ""}
   ${card ? panel(card.a.name, `<p style="margin-bottom:10px"><b>${m(card.owed)}</b> owed of ${m(card.a.limit)}</p>${bar(card.owed * 100 / card.a.limit, card.owed > card.a.limit * 0.8 ? "near" : "")}<small style="display:block;margin-top:8px">Already taken out of money left.</small>`, `<button class="link" data-a="paycard" data-id="${esc(card.a.id)}">Pay it</button>`) : ""}</div>
   <div class="stack">
@@ -91,7 +91,7 @@ VIEW.home = () => {
 };
 const headBtns = () => `<button class="icb" data-a="priv" aria-pressed="${!!conf().privacy}" aria-label="${conf().privacy ? "Show amounts" : "Hide amounts"}">${icon(conf().privacy ? "hide" : "eye")}</button><button class="icb" data-a="go" data-to="prefs" aria-label="Settings">${icon("gear")}</button>`;
 const demoBar = () => conf().demo ? '<div class="demo"><span>This is sample data</span><button class="btn sm" data-a="unsample">Remove it</button></div>' : "";
-const quickForm = () => `<form class="quick" data-f="quick"><label class="sr" for="q">Quick add, for example 250 lunch cash</label><input id="q" name="q" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="250 lunch cash"><button class="btn main sm" id="qb">Add</button></form>`;
+const quickForm = () => `<form class="quick" data-f="quick"><label class="sr" for="q">Type what you spent, or ask a question</label><textarea id="q" name="q" rows="1" autocomplete="off" autocapitalize="off" enterkeyhint="send" placeholder="lunch 120, auto 60, or ask me"></textarea><button class="btn main sm" id="qb" aria-label="Send">${icon("up")}</button></form>`;
 const insightRow = (i) => `<div class="insight ${i.bad ? "bad" : ""}">${icon({ leak: "warn", proj: "trend", odd: "spark", draw: "warn", needs: "split" }[i.k])}<h3 class="${/₹/.test(i.title) ? "m" : ""}">${esc(i.title)}</h3><p class="m">${esc(i.text)}</p></div>`;
 
 ACT.priv = async () => { await commit([setting({ privacy: !conf().privacy })]); applyLook(); draw(); buzz(8); };
@@ -122,23 +122,100 @@ ACT.quiet = async (el) => {
   if (stay) ACT.streak();
 };
 
-// ---------------------------------------------------------------- quick add
-let lastFrom = null;
-FORM.quick = async (form) => {
-  const q = $("#q").value.trim();
+// ---------------------------------------------------------------- the box: type what happened, or ask
+let SAID = null;     // the last thing you said and what came of it
+const catChips = (list, on, attrs) => `<div class="opts">${list.map((c) => `<button class="btn sm" data-a="aifix" data-cat="${esc(c)}" ${attrs}${c === on ? ' aria-pressed="true"' : ""}>${esc(catName(c))}</button>`).join("")}</div>`;
+function saidCard() {
+  if (!SAID) return "";
+  const a = SAID, ids = (a.ids || []).filter((id) => state.txns[id]), un = a.unsure || {};
+  const item = (id) => { const t = state.txns[id], u = un[id]; return row(t).replace("</li>", "").replace('class="swipe"', 'class="saidrow"').replace(/<i aria-hidden="true">.*?<\/i>(?=<button)/, "") + (t.date !== today() && a.logged ? `<small class="when">${dayName(t.date)}</small>` : "") + (u ? `<div class="fix"><small>Where does this go? I will remember.</small>${catChips(u.list, t.parts?.[0]?.cat, `data-id="${esc(id)}"`).replace("</div>", u.who ? `<button class="btn sm" data-a="aifriend" data-id="${esc(id)}">Lent to ${esc(u.who)}</button></div>` : "</div>")}</div>` : "") + "</li>"; };
+  return `<section class="panel said${a.fresh ? " fresh" : ""}" id="said" aria-live="polite"><header><p class="q">${esc(a.q)}</p><button class="icb" data-a="hush" aria-label="Close this reply">${icon("x")}</button></header>
+  ${a.text ? `<p class="${/\d/.test(a.text) ? "m " : ""}a">${esc(a.text)}</p>` : ""}${ids.length ? `<ul class="rows">${ids.map(item).join("")}</ul>` : ""}
+  ${(a.hold || []).map((h, i) => `<div class="note"><p>Is <b class="m">${f(h.t.amount)}</b> for "${esc(h.t.note)}" something you paid for?</p><div class="btns" style="margin-top:8px"><button class="btn sm main" data-a="aihold" data-i="${i}">Yes, log it</button><button class="btn sm" data-a="hush">No</button></div></div>`).join("")}
+  ${a.misses?.length ? `<p class="note warn">No price for ${a.misses.map((x) => `"${esc(x)}"`).join(", ")}. Type it with one, like ${esc(a.misses[0].split(" ").slice(-2).join(" "))} 20.</p>` : ""}
+  ${a.back || a.act || a.chips ? `<div class="btns">${a.act ? `<button class="btn sm" data-a="${a.act.a}" data-id="${esc(a.act.id || "")}" data-to="${esc(a.act.to || "")}" data-v="${a.act.v || ""}" data-name="${esc(a.act.name || "")}">${esc(a.act.text)}</button>` : ""}${a.back ? `<button class="btn sm" data-a="saidundo">Undo ${ids.length > 1 ? "all" : "this"}</button>` : ""}${(a.chips || []).map((q) => `<button class="btn sm" data-a="sayit" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : ""}</section>`;
+}
+function say(o) {
+  SAID = { ...o, fresh: true };
+  if (!HOVER.matches) document.activeElement?.blur();          // put the phone keyboard away so the reply is visible
+  draw();
+  SAID.fresh = false;
+  $("#said")?.scrollIntoView({ block: "nearest", behavior: lively() ? "smooth" : "auto" });
+  if (HOVER.matches) $("#q")?.focus({ preventScroll: true });
+}
+ACT.hush = () => { SAID = null; draw(); };
+ACT.sayit = (el) => { $("#q").value = el.dataset.q; return FORM.quick(); };
+ACT.saidundo = async () => { const b = SAID?.back; if (!b) return; SAID = null; await commit(b); undoOps = null; hideToast(); draw(); Orb.splash(6); sound("deleted"); toast("Undone. Nothing was kept."); };
+ACT.waitfor = async (el) => { const now = Date.now(); SAID = null; await save([rec("impulses", { name: el.dataset.name, amount: +el.dataset.v, added: now, ready: now + 864e5, status: "waiting" })], `${el.dataset.name} can wait until tomorrow`, { sound: "saved" }); };
+// One tap puts it right, and the next time you type that word it knows.
+ACT.aifix = async (el) => {
+  const t = state.txns[el.dataset.id], c = el.dataset.cat;
+  if (!t?.parts) return;
+  const v = { ...t, parts: [{ cat: c, amount: t.amount }], fixed: true };
+  if (t.type === "expense") v.label = state.cats[c].essential ? "need" : "want";
+  if (SAID?.unsure) delete SAID.unsure[t.id];
+  await save([{ t: "txns", id: t.id, v }], `${t.note ? `"${t.note}"` : "That"} goes in ${catName(c)}. Learned.`, { sound: "saved", undo: false });
+};
+ACT.aifriend = async (el) => {
+  const t = state.txns[el.dataset.id], who = SAID.unsure[t.id].who, fr = needFriends(), v = { ...t, type: "transfer", to: friendAcc()?.id || "friends", person: who, note: "" };
+  delete v.parts; delete v.label;
+  delete SAID.unsure[t.id];
+  await save([...fr, { t: "txns", id: t.id, v }], `${who} owes you ${f(t.amount)}`, { sound: "saved", undo: false });
+};
+ACT.aihold = async (el) => { const h = SAID.hold[+el.dataset.i], x = rec("txns", h.t); SAID = { ...SAID, text: "", hold: [], logged: true, ids: [x.id], unsure: { [x.id]: { list: h.list } } }; SAID.back = await save([x], "", { sound: "saved", after: () => landed(h.t, { x: innerWidth / 2, y: innerHeight / 2 }) }); draw(); };
+
+FORM.quick = async () => {
+  const box = $("#q"), q = box.value.trim().slice(0, 1000);
   if (!q) return ACT.add({ dataset: {} });
-  const r = parseQuick(state, q, today());
-  if (r.error) return toast(r.error, { tone: "warn" });
-  const t = r.t, ops = [], b = $("#qb").getBoundingClientRect(), from = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
-  if (t.type === "transfer" && !t.to) { ops.push(...needFriends()); t.to = "friends"; }
-  if (t.type === "expense" && !t.label) t.label = guessLabel(state, t.note, t.parts[0].cat);
-  const bad = checkTxn(t, withOps(ops));
-  if (bad) return toast(bad, { tone: "warn" });
-  const x = rec("txns", t);
-  ops.push(x);
-  $("#q").value = "";
-  await save(ops, `${f(t.amount)} saved`, { sound: "saved", act: { a: "edit", id: x.id, text: "Edit" }, after: () => landed(t, from), info: t.parts ? `${catName(t.parts[0].cat)}, ${accName(t.account)}${t.label ? `, ${t.label}` : ""}${r.sure ? "" : ", category is a guess"}` : `${t.person} owes you` });
-  if (HOVER.matches) $("#q")?.focus();
+  const done = () => { box.value = ""; }, d = today(), cmd = command(state, q);
+  if (cmd) {
+    done();
+    if (cmd.undo) return SAID?.back ? ACT.saidundo() : undoOps ? ACT.undo() : toast("There is nothing to undo.");
+    if (cmd.drop) { const t = vals(state, "txns").sort((a, b) => b.created - a.created)[0]; SAID = null; return t ? ACT.del({ dataset: { id: t.id } }) : toast("There is nothing to delete."); }
+    SAID = null;
+    if (cmd.wait) return ACT.waitfor({ dataset: { name: cmd.wait, v: cmd.v } });
+    if (cmd.cap) return save([setting({ cap: cmd.v })], `Monthly limit: ${f(cmd.v)}`, { sound: "saved" });
+    const ym = monthOf(d), old = vals(state, "budgets").find((b) => b.cat === cmd.budget && b.from === ym);
+    return save([rec("budgets", { ...old || { cat: cmd.budget, from: ym }, amount: cmd.v, zero: cmd.v === 0 })], `${catName(cmd.budget)} budget: ${f(cmd.v)} a month`, { sound: "saved" });
+  }
+  if (isAsking(q)) { done(); return say({ q, ...answer(state, q, d) }); }
+  const r = understand(state, q, d);
+  if (r.bad) return say({ q, text: r.bad });
+  if (!r.items.length && !r.quiet.length) {
+    const a = answer(state, q, d);
+    if (!a.lost && !(r.misses.length && guess(state, r.misses[0]).cat)) { done(); return say({ q, ...a }); }
+    return say({ q, misses: r.misses.length ? r.misses : null, ...(r.misses.length ? {} : a) });
+  }
+  if (r.quiet.length) { done(); SAID = null; return ACT.quiet({ dataset: { id: r.quiet[0] } }); }
+
+  const b = $("#qb").getBoundingClientRect(), from = { x: b.x + b.width / 2, y: b.y + b.height / 2 }, now = Date.now(), ops = [], unsure = {}, ids = [], hold = r.items.filter((i) => i.doubt);
+  const go = r.items.filter((i) => !i.doubt);
+  if (go.some((i) => i.t && [i.t.account, i.t.to].includes("friends"))) ops.push(...needFriends());
+  go.forEach((i, n) => {
+    if (i.bill) return ops.push(rec("recur", { ...i.bill, start: d }));
+    const bad = checkTxn(i.t, withOps(ops));
+    if (bad) { r.misses.push(i.t.note || bad); return; }
+    const x = rec("txns", { ...i.t, created: now + n });
+    ops.push(x);
+    ids.push(x.id);
+    if (!i.sure && i.list) unsure[x.id] = { list: i.list, who: i.who };
+  });
+  done();
+  const keep = (p) => p.catch((e) => { const now = $("#q"); if (now) now.value = q; throw e; });      // a failed save gives you your words back
+  const one = ids.length === 1 && go.length === 1 && !Object.keys(unsure).length && !hold.length && !r.misses.length, t = go.find((i) => i.t)?.t;
+  if (one) {
+    SAID = null;
+    const info = go[0].kind === "lend" ? `Given to ${t.person}` : go[0].kind === "back" ? `From ${t.person}` : t.parts ? `${catName(t.parts[0].cat)}, ${accName(t.account)}${t.label ? `, ${t.label}` : ""}${t.date === d ? "" : `, ${dayName(t.date).toLowerCase()}`}` : `${accName(t.account)} to ${accName(t.to)}`;
+    await keep(save(ops, `${f(t.amount)} saved`, { sound: "saved", act: { a: "edit", id: ids[0], text: "Edit" }, after: () => landed(t, from), info }));
+    if (HOVER.matches) $("#q")?.focus();
+    return;
+  }
+  const spent = go.filter((i) => i.t?.type === "expense").reduce((a, i) => a + i.t.amount, 0), bills = go.filter((i) => i.bill).map((i) => `${i.bill.name} is now a ${i.bill.freq} bill.`);
+  let back = null;
+  SAID = null;
+  if (ops.length) back = await keep(save(ops, "", { sound: "saved", after: () => go.filter((i) => i.t).slice(0, 4).forEach((i, n) => setTimeout(() => landed(i.t, from), n * 70)) }));
+  say({ q, logged: true, ids, unsure, hold, misses: r.misses, back, text: [ids.length > 1 ? `Logged ${ids.length}.${spent ? ` ${f(spent)} spent.` : ""}` : ids.length ? "Logged." : "", ...bills].filter(Boolean).join(" ") });
+  undoOps = back;
 };
 const landed = (t, from) => { Orb.splash(); if (t.type === "expense") fly(from, t.parts[0].cat); };
 const withOps = (ops) => { const N = { ...state }; for (const o of ops) N[o.t] = { ...N[o.t], [o.id]: o.v }; return N; };

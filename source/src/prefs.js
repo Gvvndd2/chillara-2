@@ -15,7 +15,7 @@ VIEW.prefs = () => {
   ${["expense", "income"].map((k) => panel(k === "expense" ? "Spending categories" : "Income categories", `<ul class="rows">${vals(state, "cats").filter((x) => x.kind === k).sort((a, b) => !!a.archived - !!b.archived || byRank(a, b)).map((x) => `<li><button class="row" data-a="cat" data-id="${esc(x.id)}">${coin(x.id)}<span class="t"><b>${esc(x.name)}</b></span><span class="dim">${x.archived ? "hidden" : x.essential ? "usually a need" : x.draw ? "not counted as earned" : ""}</span></button></li>`).join("")}</ul>`, `<button class="link" data-a="cat" data-k="${k}">Add</button>`)).join("")}
   <p class="dim" style="padding:0 4px">Chillara 2. Font: Mona Sans, SIL Open Font License.</p></div></div>`;
 };
-const KEYS = [["N", "New expense"], ["/", "Search entries"], ["Q", "Type a quick entry"], ["1 to 4", "Switch tabs"], ["P", "Hide or show amounts"], ["Ctrl Z", "Undo the last change"], ["Esc", "Close"], ["?", "Show these keys"]];
+const KEYS = [["N", "New expense"], ["/", "Search entries"], ["Q", "Type an entry or a question"], ["1 to 4", "Switch tabs"], ["P", "Hide or show amounts"], ["Ctrl Z", "Undo the last change"], ["Esc", "Close"], ["?", "Show these keys"]];
 let prefTimer;
 LIVE.prefs = (form, el) => {
   const k = el.name, o = {};

@@ -67,8 +67,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .keys{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:20px;background:var(--card);overflow:hidden}
 .keys>*{padding:10px 14px;text-align:start;display:grid;align-content:start;border-top:1px solid var(--line)}.keys>*:nth-child(-n+2){border-top:0}.keys>*:nth-child(even){border-left:1px solid var(--line)}
 .keys>*>span{font-size:14px;color:var(--dim);line-height:1.25}.keys strong{font-size:22px;line-height:1.2;font-weight:680;font-stretch:112%;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.quick{display:flex;gap:6px;background:var(--card);border-radius:18px;padding:5px 5px 5px 16px;width:100%;align-items:center}.quick:focus-within{outline:3px solid var(--act)}
-.quick input{flex:1;border:0;background:none;outline:0;min-height:44px;font-size:17px}.quick input::placeholder,.search input::placeholder{color:var(--dim)}
+.quick{display:flex;gap:6px;background:var(--card);border-radius:18px;padding:5px 5px 5px 16px;width:100%;align-items:end}.quick:focus-within{outline:3px solid var(--act)}
+.quick textarea{flex:1;border:0;background:none;outline:0;min-height:44px!important;max-height:140px;font-size:17px!important;line-height:24px;padding-block:10px!important;resize:none;field-sizing:content;border-radius:0!important}#qb{width:46px;padding:0;border-radius:14px}.quick textarea::placeholder,.search input::placeholder{color:var(--dim)}
 .favs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-4px -16px 0;padding:4px 16px}.chip{flex:none;min-height:44px;padding:8px 14px;border-radius:22px;background:var(--card);font-weight:560;font-size:15px;transition:transform .28s var(--spring),background var(--t)}
 /* coins */
 .coin{--p:0;position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--wash);color:var(--act);font-weight:680}
@@ -94,7 +94,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .tabs{position:relative;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:2px -16px 14px;padding:2px 16px}.tabs button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;font-weight:600;color:var(--dim);transition:background var(--t),color var(--t)}.tabs button[aria-current]{background:var(--ink);color:var(--bg)}
 .field{display:grid;gap:6px}.field>span,legend{font-size:15px;font-weight:580}
 input:not([type=checkbox],[type=radio],[type=range]),select,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:10px 14px;font-size:16px}select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(-45deg,transparent 50%,var(--dim) 50%);background-size:6px 6px;background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-repeat:no-repeat;padding-inline-end:34px}
-.quick input,.search input,.amount input{border:0!important;background:none!important;padding:0!important}
+.quick textarea{border:0!important;background:none!important;padding-inline:0!important}.quick textarea::placeholder{white-space:nowrap}.search input,.amount input{border:0!important;background:none!important;padding:0!important}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
 .opts{display:flex;flex-wrap:wrap;gap:8px}.opts label{position:relative;display:block}.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.opts span{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:14px;background:var(--sunk);font-weight:560;font-size:15px;transition:background var(--t),color var(--t)}.opts input:checked+span{background:var(--ac);color:var(--on)}.opts input:focus-visible+span{outline:3px solid var(--act);outline-offset:2px}
 .opts.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;background:var(--sunk);border-radius:15px;padding:3px}.opts.seg span{background:none;justify-content:center;border-radius:12px;padding:8px 6px}.opts.seg input:checked+span{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
@@ -156,6 +156,8 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 @media(max-width:359px){.keys strong{font-size:19px}.two{grid-template-columns:1fr}}
 @media(max-height:700px) and (max-width:999px){.orb{width:min(218px,34dvh)}.keys>*{padding:7px 14px}}
 #toast:not(:popover-open){display:none}
+.said{width:100%;padding:12px 18px 16px;scroll-margin:70px 0 112px}.said>header{align-items:start;margin:0 -8px 4px 0;min-height:0}.said .q{color:var(--dim);padding-top:10px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.said .a{font-size:18px;line-height:1.45;font-weight:560}.said .rows{margin-top:6px}.said .btns{margin-top:14px}.said .note{margin-top:12px}.said .when{display:block;margin:-8px 0 8px 52px}.said .fix{padding:0 0 14px;display:grid;gap:8px}.said .fix .btn[aria-pressed=true]{background:var(--wash);color:var(--act)}
+:root[data-motion=full] .said.fresh{animation:pop .22s cubic-bezier(.3,1.3,.5,1)}:root[data-motion=reduced] .said.fresh{animation:fade .15s}
 </style>
 </head>
 <body>
@@ -423,43 +425,7 @@ function dailyAverage(S, today2) {
   const b = budgets(S, monthOf(today2)).filter((x) => !billCats.has(x.cat)).reduce((s, x) => s + x.amount, 0);
   return { sum: b, span: daysIn(monthOf(today2)), basis: b ? "your budgets, until there are 7 days of entries" : "no spending history yet" };
 }
-var SEED = {
-  food: "chai tea coffee lunch dinner breakfast snack snacks food mess canteen biryani swiggy zomato juice porotta shawarma pizza burger meals water milk maggi hotel restaurant",
-  travel: "auto bus cab uber ola rapido train metro petrol fuel flight ticket taxi irctc parking toll",
-  outings: "movie outing trip party cinema game bowling mall",
-  college: "book books pen print printing xerox lab notebook fee exam record stationery",
-  phone: "recharge jio airtel vi data wifi internet",
-  shopping: "shirt shoes amazon flipkart myntra dress clothes jeans",
-  health: "medicine doctor pharmacy hospital gym protein haircut"
-};
 var words = (s) => (s || "").toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
-function suggest(S, note, kind2 = "expense") {
-  const w = words(note);
-  if (!w.length) return null;
-  const full = w.join(" "), score = {};
-  for (const t of vals(S, "txns")) {
-    if (t.type !== kind2 || t.parts?.length !== 1 || !t.note) continue;
-    const tw = words(t.note), cat = t.parts[0].cat;
-    if (S.cats[cat]?.archived) continue;
-    const recent = 1 + (t.u || 0) / 1e15;
-    if (tw.join(" ") === full) score[cat] = (score[cat] || 0) + 5 * recent;
-    else {
-      const hit = w.filter((x) => x.length > 2 && tw.includes(x)).length;
-      if (hit) score[cat] = (score[cat] || 0) + hit * recent / tw.length;
-    }
-  }
-  const corrected = vals(S, "txns").filter((t) => t.fixed && t.type === kind2 && t.parts?.length === 1 && words(t.note).join(" ") === full).sort((a, b) => b.u - a.u)[0];
-  if (corrected && S.cats[corrected.parts[0].cat]) return corrected.parts[0].cat;
-  const best = Object.entries(score).sort((a, b) => b[1] - a[1])[0];
-  if (best) return best[0];
-  if (kind2 !== "expense") return vals(S, "cats").find((c) => c.kind === kind2 && !c.archived && words(c.name).some((x) => x !== "from" && x !== "other" && x !== "income" && w.includes(x)))?.id || null;
-  for (const c of vals(S, "cats")) if (c.kind === "expense" && !c.archived) {
-    const n = words(c.name);
-    if (w.some((x) => n.includes(x))) return c.id;
-    for (const [k, list2] of Object.entries(SEED)) if (n.includes(k) && w.some((x) => list2.split(" ").includes(x))) return c.id;
-  }
-  return null;
-}
 function usual(S, type, field2) {
   const n = {};
   const list2 = vals(S, "txns").filter((t) => t.type === type).sort((a, b) => b.created - a.created).slice(0, 40);
@@ -470,73 +436,6 @@ function usual(S, type, field2) {
   return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
 }
 var DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-function parseQuick(S, text, today2) {
-  const c = cfg(S);
-  let s = " " + text.trim().replace(/\s+/g, " ") + " ";
-  const take = (re) => {
-    const m2 = re.exec(s);
-    if (m2) s = (s.slice(0, m2.index) + " " + s.slice(m2.index + m2[0].length)).replace(/ +/g, " ");
-    return m2;
-  };
-  const tags = [];
-  for (let m2; m2 = take(/ #([\p{L}\p{N}_-]+)(?= )/u); ) tags.push(m2[1].toLowerCase());
-  let date = today2, m;
-  if (take(/ (yesterday|ystd)(?= )/i)) date = addDays(today2, -1);
-  else if (take(/ today(?= )/i)) date = today2;
-  else if ((m = take(/ (\d{1,2})[/-](\d{1,2})(?:[/-](\d{4}))?(?= )/)) || (m = take(/ (\d{1,2}) (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?= )/i))) {
-    const mo = /\d/.test(m[2]) ? +m[2] : MON.findIndex((x) => x.toLowerCase() === m[2].toLowerCase()) + 1;
-    let y = +(m[3] || today2.slice(0, 4)), d = `${y}-${pad(mo)}-${pad(+m[1])}`;
-    if (!isDate(d)) return { error: "That date does not exist." };
-    if (!m[3] && d > today2) d = `${y - 1}${d.slice(4)}`;
-    if (!isDate(d)) return { error: "That date does not exist." };
-    date = d;
-  } else if (m = take(/ (?:on |last )?(sun|mon|tue|wed|thu|fri|sat)(?:day|sday|nesday|rsday|urday)?(?= )/i)) {
-    const w = DAYS.findIndex((x) => x.startsWith(m[1].toLowerCase()));
-    date = addDays(today2, -((weekday(today2) - w + 7) % 7 || 7));
-  }
-  if (date > today2) return { error: "That date is in the future. Add it as a bill in Plan instead." };
-  let label = (m = take(/ (need|want|regret)(?= )/i)) ? m[1].toLowerCase() : null;
-  let account = null;
-  const firstBank = vals(S, "accounts").filter((a) => !a.archived && a.type === "bank").sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))[0]?.id;
-  const accs2 = vals(S, "accounts").filter((a) => !a.archived).sort((a, b) => b.name.length - a.name.length);
-  for (const a of accs2) {
-    const names = [a.name, ...a.type === "card" ? ["credit card", "card", "cc"] : a.type === "cash" ? ["cash"] : a.id === firstBank ? ["gpay", "phonepe", "paytm", "upi", "bank"] : [], ...a.name.includes(" ") ? [a.name.split(" ")[0]] : []];
-    for (const n of names) if (n.length > 1 && take(new RegExp(` (?:by |from |via |in |with )?${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?= )`, "i"))) {
-      account = a.id;
-      break;
-    }
-    if (account) break;
-  }
-  m = take(/ ([+-]?)(?:₹|rs\.?|inr)? ?(\d[\d,]*(?:\.\d+)?|\.\d+)(k)?(?: ?(?:₹|rs|rupees))?(?= )/i);
-  if (!m) return { error: 'Start with an amount, like "80 chai".' };
-  const amount = parseMoney(m[2] + (m[3] || ""), c.dec);
-  if (!amount) return { error: "Enter an amount above zero." };
-  let type = m[1] === "+" ? "income" : "expense", person = null, to = null;
-  const friends = accs2.find((a) => a.type === "friends");
-  if ((m = take(/ (?:lent|lend|gave)(?: to)? ([\p{L}]+)(?= )/iu))) {
-    type = "transfer";
-    person = m[1];
-    to = friends?.id || null;
-    if (friends && account === friends.id) account = null;
-  } else if (take(/ refund(?:ed)?(?= )/i)) type = "refund";
-  else if (take(/ (?:received|got|income)(?= )/i)) type = "income";
-  const note = s.replace(/ (?:for|on|to)(?= *$)/i, "").trim().replace(/\s+/g, " ");
-  account ||= type === "income" ? usual(S, "income", "account") : null;
-  account ||= type === "income" ? firstBank || null : usual(S, "expense", "account");
-  if (!S.accounts[account] || S.accounts[account].archived) account = accs2.filter(isSpendable).sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))[0]?.id;
-  const t = { type, date, amount, account, note, tags };
-  if (label) t.label = label;
-  if (type === "transfer") {
-    t.to = to;
-    t.person = person[0].toUpperCase() + person.slice(1);
-    return { t, sure: true };
-  }
-  const kind2 = type === "income" ? "income" : "expense";
-  const known = suggest(S, note, kind2), other = vals(S, "cats").find((x) => x.kind === kind2 && /^other/i.test(x.name) && !x.archived);
-  const cat = known || (kind2 === "income" ? usual(S, "income", "cat") : null) || other?.id || vals(S, "cats").find((x) => x.kind === kind2 && !x.archived)?.id;
-  t.parts = [{ cat, amount }];
-  return { t, sure: !!known };
-}
 function streak(S, today2) {
   const days = /* @__PURE__ */ new Set([...vals(S, "txns").filter((t) => !t.recur).map((t) => t.date), ...Object.keys(S.checkins)]);
   const done2 = days.has(today2);
@@ -846,6 +745,529 @@ const BADGES = [
   { id: "early", name: "Bills on time", text: "Pay 5 bills by their due date", at: 5, now: (S) => vals(S, "txns").filter((t) => t.recur && t.type === "expense" && t.date <= t.recurDate).length }
 ];
 const badgeState = (S, today) => { const s = streak(S, today).count; return BADGES.map((b) => { const n = b.streak ? s : b.now(S, today), got = S.badges[b.id]; return { ...b, n: Math.min(b.at, n), got: got?.at || 0, due: !got && n >= b.at }; }); };
+
+// ==================== ai.js
+// The offline assistant. Nothing here uses the internet.
+//   learn()  builds a word -> category table from a starter list plus your own entries. Your corrections count most.
+//   guess()  picks a category for a note with naive Bayes over that table, and forgives spelling mistakes.
+//   understand() turns a sentence into entries: "lunch 120, auto 60 and lent rahul 200" is three.
+//   answer() replies to questions by running the same sums as the rest of the app.
+
+const LEX = {
+  food: "bfast brkfst veg nonveg chai tea chaya coffee kaapi lunch dinner breakfast brunch supper snack snacks food foods mess canteen biryani biriyani swiggy zomato juice porotta parotta paratha parantha shawarma pizza burger meals meal water milk milkshake maggi hotel restaurant cafe dosa idli puttu kappa mandi alfaham chicken beef mutton fish egg eggs omelette rice choru curry roti naan samosa vada pakoda momos noodles manchurian fries sandwich roll wrap icecream cake biscuit biscuits chips chocolate kurkure lays pepsi coke cola sprite soda lassi lime sharbat shake fruit fruits banana apple mango orange bread jam butter groceries grocery vegetables curd blinkit instamart zepto dominos kfc mcdonalds subway bakery thattukada dhaba kulcha chole bhature rajma tiffin nuts peanuts kebab soup pasta donut puffs thali ate eat drink drinks buttermilk popcorn sweets halwa",
+  travel: "auto rickshaw bus cab uber ola rapido train metro petrol fuel diesel flight ticket tickets taxi irctc parking toll scooter ride fare travel redbus airport railway bike cycle pass",
+  outings: "movie movies cinema theatre outing trip party game gaming bowling mall pvr inox turf concert fest trek picnic tour museum zoo park arcade snooker oyo stay ticket tickets resort entry",
+  college: "book books pen pens pencil print prints printing printout printouts xerox photocopy lab notebook notes fee fees exam record stationery file files assignment calculator course udemy project tuition college library textbook",
+  phone: "recharge jio airtel vi bsnl data wifi internet sim mobile netflix spotify hotstar youtube subscription icloud phone topup",
+  shopping: "shirt tshirt shoes shoe amazon flipkart myntra dress clothes jeans hoodie jacket sweater cap watch bag backpack sandals chappal slippers socks belt perfume uniqlo zara decathlon ajio meesho trousers pants earbuds earphones headphones charger cable gadget mouse keyboard bedsheet blanket bucket pillow lamp shopping gloves thermals cover case temperedglass stand",
+  health: "medicine medicines tablet tablets doctor pharmacy hospital gym protein whey creatine haircut barber salon clinic checkup dentist ors shampoo soap toothpaste facewash moisturizer sunscreen lotion trimmer razor health",
+  other: "laundry donation zakat sadaqah charity fine repair courier locker tip gift tailor rent electricity maintenance bangles"
+};
+const FAMILY = "mom mum mummy mother umma amma dad daddy father uppa achan papa parents home family ikka chettan brother sister bro uncle aunt aunty grandpa grandma vappa".split(" ");
+const NOBODY = new Set("me my mine him her them someone friend friends everyone guard driver beggar shop shopkeeper waiter sir teacher owner landlord barber the this that it bank atm work office college hostel mess canteen store online job shopkeeper back his cousin boss client customer seller selling sale food zerodha groww trading broker market company app website refund".split(" "));
+const FILL = new Set("i we me my a an the some of is was were am are been be had have has just also really so ok okay hey please pls paid pay paying spent spend spending bought buy buying purchased purchase took take taken got get cost costs costed worth total bill around about approx roughly only rs rupees did do done made make went came log add note put entry expense expenses there here now then again today and for on at to from in by with via using through each per it its this that vangi vaangi kazhichu".split(" "));
+const EDGE = new Set("and for on at to from in by with via using through of the a an my is was - & :".split(" "));
+// Words that say little on their own: "metro recharge" is about the metro.
+const WEAK = new Set("recharge ticket tickets pass entry subscription bottle fee fees file record stay card order delivery".split(" "));
+const esc4re = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// ---------------------------------------------------------------- learning
+let brain = null;
+function learn(S) {
+  if (brain && brain.t === S.txns && brain.c === S.cats) return brain;
+  const table = new Map(), notes = new Map(), people = new Set(), mine = new Set(), byKey = {};
+  const put = (w, cat, v) => { let r = table.get(w); if (!r) table.set(w, r = {}); r[cat] = (r[cat] || 0) + v; };
+  const live = vals(S, "cats").filter((c) => c.kind === "expense" && !c.archived);
+  for (const c of live) {
+    const n = words(c.name);
+    for (const w of n) if (w.length > 2) put(w, c.id, 5);
+    for (const k of Object.keys(LEX)) if (c.id === k || n.includes(k)) byKey[k] ??= c.id;
+  }
+  for (const [k, list] of Object.entries(LEX)) if (byKey[k]) for (const w of new Set(list.split(" "))) put(w, byKey[k], 2);
+  for (const t of vals(S, "txns")) {
+    if (t.person) people.add(t.person.toLowerCase());
+    if (!t.note || t.type !== "expense" || t.parts?.length !== 1 || !S.cats[t.parts[0].cat] || S.cats[t.parts[0].cat].archived) continue;
+    const w = words(t.note), cat = t.parts[0].cat, v = t.fixed ? 8 : 1.5, key = w.join(" ");
+    for (const x of new Set(w)) if (x.length > 1 && !FILL.has(x) && !/^\d+$/.test(x)) { put(x, cat, v); mine.add(x); }
+    const n = notes.get(key) || { cats: {}, accs: {}, last: 0 };
+    n.cats[cat] = (n.cats[cat] || 0) + (t.fixed ? 20 : 1);
+    if (SPEND.has(S.accounts[t.account]?.type) || S.accounts[t.account]?.type === "card") n.accs[t.account] = (n.accs[t.account] || 0) + 1;
+    notes.set(key, n);
+  }
+  return brain = { t: S.txns, c: S.cats, table, notes, people, mine, live };
+}
+// Spelling distance, stopped early when it is already too far.
+function far(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const r = [i];
+    let low = i;
+    for (let j = 1; j <= b.length; j++) { r[j] = Math.min(p[j] + 1, r[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); low = Math.min(low, r[j]); }
+    if (low > max) return max + 1;
+    p = r;
+  }
+  return p[b.length];
+}
+function known(W, w) {
+  const hit = W.table.get(w) || (w.length > 3 && w.endsWith("s") && W.table.get(w.slice(0, -1)));
+  if (hit) return { r: hit, k: 1 };
+  if (w.length < 4) return null;
+  const max = w.length > 6 ? 2 : 1;
+  let best = null, d = max + 1;
+  for (const v of W.table.keys()) if (v.length > 3 && v[0] === w[0]) { const x = far(w, v, max); if (x < d) { d = x; best = v; } }
+  return best ? { r: W.table.get(best), k: 0.7 - d * 0.1, as: best } : null;
+}
+function guess(S, note) {
+  const W = learn(S), w = words(note).filter((x) => !FILL.has(x) || ["for", "at", "from", "in", "with", "to"].includes(x)), n = W.notes.get(words(note).join(" "));
+  if (n) { const l = Object.entries(n.cats).sort((a, b) => b[1] - a[1]), all = l.reduce((s, x) => s + x[1], 0); return { cat: l[0][0], p: l[0][1] / all, list: l.map((x) => x[0]), seen: true }; }
+  const C = Math.max(1, W.live.length), score = Object.fromEntries(W.live.map((c) => [c.id, 0]));
+  let proof = 0, after = false;
+  const items = w.filter((x) => !EDGE.has(x)), hits = [];
+  for (const x of w) {
+    if (EDGE.has(x)) { after = items.length > 1; continue; }
+    const k = known(W, x);
+    if (k) hits.push({ x, k, after, weak: WEAK.has(x) && !W.mine.has(x) });
+  }
+  // Vague words, and words after "at" or "for", only step back when something better was said.
+  const clear = hits.some((h) => !h.weak && !h.after), solid = hits.some((h) => !h.weak);
+  for (const h of hits) {
+    const all = Object.values(h.k.r).reduce((a, b) => a + b, 0), wt = h.k.k * (h.weak && solid ? 0.4 : 1) * (h.after && clear ? 0.45 : 1) * (h.x === items.at(-1) && !h.after ? 1.15 : 1);
+    proof += wt;
+    for (const c of W.live) score[c.id] += wt * Math.log(((h.k.r[c.id] || 0) + 0.12) / (all + 0.12 * C));   // naive Bayes: words vote independently
+  }
+  const l = Object.entries(score).sort((a, b) => b[1] - a[1]);
+  if (!proof || !l.length) return { cat: null, p: 0, list: [] };
+  const top = l[0][1], sum = l.reduce((s, x) => s + Math.exp(x[1] - top), 0);
+  return { cat: l[0][0], p: 1 / sum, list: l.map((x) => x[0]), seen: false };
+}
+function suggest(S, note, kind = "expense") {
+  if (kind === "expense") { const g = guess(S, note); return g.p >= 0.5 ? g.cat : null; }
+  const w = words(note), full = w.join(" ");
+  if (!w.length) return null;
+  const same = vals(S, "txns").filter((t) => t.type === kind && t.parts?.length === 1 && words(t.note).join(" ") === full && S.cats[t.parts[0].cat]).sort((a, b) => b.u - a.u)[0];
+  if (same) return same.parts[0].cat;
+  const has = (re) => w.some((x) => re.test(x)), c = (id, re) => vals(S, "cats").find((x) => x.kind === kind && !x.archived && (x.id === id || re.test(x.name)))?.id;
+  return vals(S, "cats").find((x) => x.kind === kind && !x.archived && words(x.name).some((y) => !["from", "other", "income"].includes(y) && w.includes(y)))?.id
+    || has(/^(zerodha|trading|trade|trades|stocks?|shares?|profits?|withdrawal|groww)$/) && c("trading", /trad|invest/i)
+    || has(new RegExp(`^(${FAMILY.join("|")}|allowance|pocket)$`)) && c("home", /home|allowance|parents/i)
+    || has(/^(gift|eidi|birthday|prize|won)$/) && c("gift", /gift/i)
+    || has(/^(salary|stipend|freelance|work|shop|sold|selling|sale|client|internship|job|earned|tuition|project)$/) && c("work", /earn|work|salary|job/i) || null;
+}
+
+// ---------------------------------------------------------------- numbers and dates in words
+const ONES = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fourty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, nooru: 100, irunooru: 200, munnooru: 300, anjooru: 500, ayiram: 1e3, pathu: 10, irupathu: 20, muppathu: 30, nalpathu: 40, ambathu: 50, pachas: 50 };
+const TIMES = { hundred: 100, sau: 100, thousand: 1e3, hazar: 1e3, lakh: 1e5, lac: 1e5 };
+function wordNumbers(s) {
+  const w = s.split(" "), out = [];
+  for (let i = 0; i < w.length; i++) {
+    const big = /^(₹|rs\.?)?\d+(\.\d+)?$/i.test(w[i]) && TIMES[w[i + 1]?.toLowerCase()];     // "1.5 lakh", "5 hundred"
+    if (big) { out.push(String(Math.round(+w[i].replace(/^\D+/, "") * big * 100) / 100)); i++; continue; }
+    let j = i, total = 0, cur = 0, any = false;
+    for (; j < w.length; j++) {
+      const x = w[j].toLowerCase().replace(/-/g, " ").split(" "), y = x.map((q) => ONES[q]);
+      if (y.every((q) => q !== undefined)) { const v = y.reduce((a, b) => a + b, 0); if (any && cur % 100 && !(cur % 10 === 0 && v < 10)) break; cur += v; any = true; }
+      else if (TIMES[x[0]] && x.length === 1 && (any || x[0] !== "sau")) { const k = TIMES[x[0]]; cur = (cur || 1) * k; if (k >= 1e3) { total += cur; cur = 0; } any = true; }
+      else if (x[0] === "and" && any && (cur && cur % 100 === 0 || total) && ONES[w[j + 1]?.toLowerCase()] !== undefined && !/^\d/.test(w[j + 2] || "")) continue;
+      else if (/^(a|half)$/.test(x[0]) && !any && TIMES[w[j + 1]?.toLowerCase()]) continue;
+      else break;
+    }
+    if (any) { out.push(String(total + cur)); i = j - 1; } else out.push(w[i]);
+  }
+  return out.join(" ");
+}
+const MONTHS = "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?";
+const WEEK = "sun(?:day)?|mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:rs?(?:day)?)?|fri(?:day)?|sat(?:urday)?";
+const monthNo = (x) => MON.findIndex((y) => y.toLowerCase() === x.slice(0, 3).toLowerCase()) + 1;
+// Replaces every date in the text by " @2026-12-25 ".
+function markDates(s, today) {
+  let bad = null;
+  const put = (d) => { if (!isDate(d)) { bad = "That date does not exist."; return " "; } if (d > today) { bad = "That date is in the future. Add it under Plan, Bills."; return " "; } return ` @${d.replace(/-/g, "")} `; };   // written without dashes here, so a later rule cannot read it as another date
+  const past = (mo, day, y) => { const Y = y ? +(String(y).length === 2 ? "20" + y : y) : +today.slice(0, 4), d = `${Y}-${pad(mo)}-${pad(day)}`; return put(!y && isDate(d) && d > addDays(today, 45) ? `${Y - 1}${d.slice(4)}` : d); };   // "25 dec" said on 20 dec is a future date, said in January it was last month
+  const R = (re, fn) => { s = s.replace(new RegExp(re, "gi"), (...a) => fn(...a)); };
+  R("\\b(?:at )?\\d{1,2}(?:[:.]\\d{2})? ?(?:am|pm)\\b|\\bat \\d{1,2}:\\d{2}\\b", () => " ");
+  R("\\b(?:the )?day before (?:yesterday|yday)\\b", () => put(addDays(today, -2)));
+  R("\\b(?:yesterday|ystd|yday|yesterdy|yesterda|yest|innale|last night)\\b(?:'s)?(?: (?:morning|evening|night|afternoon))?", () => put(addDays(today, -1)));
+  R("\\bkal\\b", () => put(addDays(today, -1)));
+  R("\\b(?:today|tdy|aaj|innu|tonight|this (?:morning|evening|afternoon))\\b(?:'s)?", () => put(today));
+  R("\\btomorrow\\b", () => put(addDays(today, 1)));
+  R("\\b(\\d{1,3}) days? (?:ago|back|before)\\b", (_, n) => put(addDays(today, -n)));
+  R("\\b(?:a|1) week (?:ago|back)\\b", () => put(addDays(today, -7)));
+  R("\\b(\\d{1,2})[/-](\\d{1,2})(?:[/-](\\d{4}|\\d{2}))?\\b(?![/-])", (_, a, b, y) => past(+b, +a, y));
+  R(`\\b(?:on )?(?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?: of)? (${MONTHS})\\b(?: (20\\d{2})\\b)?`, (_, a, b, y) => past(monthNo(b), +a, y));
+  R(`\\b(?:on )?(${MONTHS}) (\\d{1,2})(?:st|nd|rd|th)?\\b(?!\\d|\\.\\d)`, (_, b, a) => past(monthNo(b), +a));
+  R("\\b(?:on )?(?:the )?(\\d{1,2})(?:st|nd|rd|th)\\b", (_, a) => { const ym = +a <= +today.slice(8) ? monthOf(today) : addMonths(monthOf(today), -1); return put(`${ym}-${pad(+a)}`); });
+  R(`\\b(?:on |last |this )?(${WEEK})\\b(?:'s)?`, (_, a) => put(addDays(today, -((weekday(today) - DAYS.findIndex((x) => x.startsWith(a.slice(0, 3).toLowerCase())) + 7) % 7 || 7))));
+  return { s: s.replace(/@(\d{4})(\d\d)(\d\d)/g, "@$1-$2-$3"), bad };
+}
+const UNIT = "ml|gm|gms|kg|kgs|ltr|litres?|gb|mb|km|kms|hrs?|hours?|mins?|minutes?|people|persons|pcs|pieces|plates?";
+function tidyText(text) {
+  let s = " " + text.replace(/[“”"()]/g, " ").replace(/[’‘`]/g, "'").replace(/\s*\n+\s*/g, " ; ") + " ";
+  s = s.replace(/\d{1,3}(?:,\d{2,3})+(?![\d,]*\d)/g, (x) => x.replace(/,/g, ""));
+  s = s.replace(/(\d+(?:\.\d+)?)((?:\+\d+(?:\.\d+)?)+)/g, (x) => String(x.split("+").reduce((a, b) => a + Math.round(+b * 100), 0) / 100));
+  s = s.replace(/(\d+(?:\.\d+)?) ?[x×*] ?(\d+)(?![\d.])/gi, (_, a, b) => ` ₹${Math.round(+a * +b * 100) / 100} `);
+  s = s.replace(/([,;&])/g, " $1 ").replace(/\.(?=\s)/g, " . ").replace(/([!?])/g, " ").replace(/ +/g, " ");
+  s = s.replace(/(\p{L})[-=:](?=[₹\d])/gu, "$1 ");
+  s = wordNumbers(s);
+  s = s.replace(new RegExp(`(\\d+(?:\\.\\d+)?) ?(${UNIT})\\b`, "gi"), "$1$2");
+  s = s.replace(/(^|\s)(\+)\s?(?:₹|rs\.? ?)?(?=\d)/gi, "$1 @in ");
+  const num = (n, k) => Math.round(+n * (k ? /^k/i.test(k) ? 1e3 : 1e5 : 1) * 100) / 100;
+  s = s.replace(/(?:₹|\brs\.?|\binr) ?(\d+(?:\.\d+)?) ?(k|lakhs?|lac)?\b(?: ?\/-)?/gi, (_, n, k) => ` ¤${num(n, k)} `);
+  s = s.replace(/(^|\s)(\d+(?:\.\d+)?) ?(k|lakhs?|lac)?\s?(?:₹|rs\b\.?|rupees?\b|rupaye\b|roopa\b|bucks\b|inr\b|\/-)/gi, (_, a, n, k) => `${a} ¤${num(n, k)} `);
+  s = s.replace(/(^|\s)(\d+(?:\.\d+)?)(k)\b/gi, (_, a, n, k) => `${a}¤${num(n, k)} `);
+  s = s.replace(/\b(\p{L}{3,})(\d{2,})\b/gu, "$1 $2").replace(/(^|\s)(\d{2,})(\p{L}{3,})\b/gu, (x, a, n, w) => new RegExp(`^(${UNIT})$`, "i").test(w) ? x : `${a}${n} ${w}`);
+  return s.replace(/ [-=:] /g, " ").replace(/:(?=\s)/g, " ").replace(/ +/g, " ");
+}
+
+// ---------------------------------------------------------------- reading a sentence
+function methods(S) {
+  const list = vals(S, "accounts").filter((a) => !a.archived && isSpendable(a)).sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99)), bank = list.find((a) => a.type === "bank"), card = list.find((a) => a.type === "card"), cash = list.find((a) => a.type === "cash"), out = [];
+  for (const a of [...list].sort((x, y) => y.name.length - x.name.length)) out.push([a.name, a.id]);
+  for (const a of list) if (/\s/.test(a.name) && a.name.split(/\s/)[0].length > 2 && !["main", "second", "credit", "bank", "my"].includes(a.name.split(/\s/)[0].toLowerCase())) out.push([a.name.split(/\s/)[0], a.id]);
+  if (bank) for (const n of ["debit card", "google pay", "phone pe", "phonepe", "g pay", "gpay", "paytm", "bhim", "upi", "bank"]) out.push([n, bank.id]);
+  if (card) for (const n of ["credit card", "creditcard", "cc", "card"]) out.push([n, card.id]);
+  if (cash) for (const n of ["cash", "hand cash"]) out.push([n, cash.id]);
+  return { out, bank, card, cash, list };
+}
+const cap1 = (x) => x[0].toUpperCase() + x.slice(1);
+
+function understand(S, text, today) {
+  const W = learn(S), M = methods(S), out = { items: [], misses: [], quiet: [], bad: null };
+  const caps = new Set((text.match(/(?<=\S\s+)\p{Lu}\p{Ll}+/gu) || []).map((x) => x.toLowerCase()));
+  const { s: marked, bad } = markDates(tidyText(text), today);
+  if (bad) { out.bad = bad; return out; }
+  if (/\b(no|zero|nothing|didn'?t|did not|haven'?t|not) (?:\w+ )?(?:spen[dt]|spending|expenses?)\b|\bspent (?:nothing|zero|0)\b|\bno[- ]spend\b|^ *nothing(?: +(?:@\S+|at all|so far))* *$/i.test(marked) && !/[¤\s]\d/.test(marked.replace(/@\S+/g, "").replace(/spent 0/i, ""))) { out.quiet.push(marked.match(/@(\d{4}-\S+)/)?.[1] || today); return out; }
+
+  // 1. cut into clauses, keeping what joined them
+  const bits = marked.split(/ (;|,|\.|and|then|also|plus|aur|pinne|&|\+)(?= )/i), raw = [];
+  for (let i = 0; i < bits.length; i += 2) { const t = bits[i].replace(/ +/g, " ").trim(), sep = i ? bits[i - 1].toLowerCase() : ""; if (t) raw.push({ t: ` ${t} `, sep: /^(and|&|aur|plus|\+)$/.test(sep) ? "and" : sep ? "," : "" }); }
+  const clauses = raw.map((c) => mark(c, M));
+  // 2. clauses without an amount describe a neighbour, set the scene for everyone, or are missing their price
+  const all = { date: null, acc: null }, list = [];
+  for (let i = 0; i < clauses.length; i++) {
+    const c = clauses[i];
+    if (c.nums) { list.push(c); continue; }
+    const w = c.t.trim().split(" ").filter((x) => x && !FILL.has(x.toLowerCase()) && !/^(all|everything|both|total|cash)$/i.test(x) && !/^[@%]/.test(x));
+    if (!w.length) {
+      if (c.date) i === 0 ? c.first = true : all.date = c.date;
+      if (c.acc) all.acc = c.acc;
+      if (c.first) all.lead = c.date;
+      continue;
+    }
+    const prev = list.at(-1), next = clauses[i + 1], isItem = w.some((x) => known(W, x.toLowerCase())), names = prev && /\b(split|shared?|divided|with)\b/i.test(prev.t) && w.length === 1 && !isItem;
+    if (names || prev && c.sep === "and" && !next?.nums || prev && c.sep === "and" && /^ ?(?:\S+ )?[¤\d]/.test(prev.t.trim()) && next?.sep !== "and") Object.assign(prev, { t: prev.t.trimEnd() + " and" + c.t, date: prev.date || c.date, acc: prev.acc || c.acc });
+    else if (next && (next.sep === "and" || !isItem || i === 0)) { next.t = c.t.trimEnd() + (next.sep === "and" ? " and" : "") + next.t; next.date ||= c.date; next.acc ||= c.acc; next.sep = c.sep; next.nums = count(next.t); }
+    else if (prev && !isItem) prev.t = prev.t.trimEnd() + c.t;
+    else out.misses.push(clean(c.t));
+  }
+  // 3. a clause with several prices is several entries
+  const pieces = list.flatMap((c) => slice(c));
+  // 4. a day said once at the start carries on, said once at the end covers the lot
+  let day = all.lead || null;
+  const said = pieces.filter((p) => p.date);
+  if (said.length === 1 && pieces.at(-1) === said[0] && pieces.length > 1) all.date ||= said[0].date;
+  if (/\b(all|everything|both)\b/i.test(marked) && !all.acc) { const a = pieces.filter((p) => p.acc); if (a.length === 1) all.acc = a[0].acc; }
+  for (const p of pieces) {
+    if (p.date) day = p.date;
+    const item = meaning(S, W, M, p, caps, today);
+    if (!item) { out.misses.push(clean(p.t)); continue; }
+    item.date = p.date || all.date || day || today;
+    if (item.t) item.t.date = item.date;
+    if (!p.acc && all.acc && item.t && ["expense", "refund"].includes(item.t.type) && isSpendable(S.accounts[item.t.account])) item.t.account = all.acc;
+    out.items.push(item);
+    for (const x of item.more || []) out.items.push({ kind: "lend", sure: true, date: item.date, t: { ...x, date: item.date, account: item.t.account } });
+  }
+  return out;
+}
+const count = (t) => (t.match(/(?<=\s)¤?\d+(?:\.\d+)?(?=\s)/g) || []).length;
+const clean = (t) => t.replace(/[@%]\S+|¤/g, " ").replace(/ +/g, " ").trim();
+// Notes the day and the payment method, and takes them out of the words.
+function mark(c, M) {
+  let t = c.t, acc = null, date = null;
+  t = t.replace(/ @(\d{4}-\d{2}-\d{2})(?= )/g, (_, d) => { date = d; return " "; });
+  if (!/\b(card|cc)\b.{0,12}\b(bill|due|dues|payment|repay|balance)\b|\b(paid off|recharged?|repaid|refilled|cleared?) (?:the |my )?(?:credit ?)?card\b|\bwithdr[ae]w|\batm\b|\bdeposit/i.test(t))
+    for (const [n, id] of M.out) {
+      const re = new RegExp(` (?:paid )?(?:by |from |via |in |with |using |on |through |thru )?(?:my |the )?${/card/i.test(n) ? "(?<!\\b(?:id|visiting|greeting|gift|sim|memory|birthday|sd|metro|bus|library|report) )" : ""}${esc4re(n)}(?: transfer| payment)?(?= )`, "i");
+      if (re.test(t)) { t = t.replace(re, " "); acc = id; break; }
+    }
+  return { ...c, t: t.replace(/ +/g, " "), acc, date, nums: count(t) };
+}
+function slice(c) {
+  const w = c.t.trim().split(" "), isNum = (x) => /^¤?\d+(?:\.\d+)?$/.test(x), money = w.filter((x) => x[0] === "¤").length;
+  if (c.nums < 2 || /\bmy (share|part)\b|\beach\b|\bways\b/i.test(c.t)) return [c];
+  if (money) {                                                 // prices are marked, so plain numbers are counts
+    if (money === 1) return [c];
+  }
+  const price = (i) => isNum(w[i]) && (!money || w[i][0] === "¤"), first = w.findIndex((x) => !EDGE.has(x.toLowerCase()) && !FILL.has(x.toLowerCase())), last = w.findLastIndex((x) => !FILL.has(x.toLowerCase()));
+  const cuts = [], leads = isNum(w[first]) && !isNum(w[last]) && !(+w[first] <= 12 && w.filter((_, i) => price(i)).length === 2 && +w[first] * 4 < +w.filter((_, i) => price(i))[1] && w.length - 1 - w.findLastIndex((_, i) => price(i)) === 0);
+  if (leads) { let at = 0; w.forEach((x, i) => { if (price(i) && i > first) { cuts.push(w.slice(at, i)); at = i; } }); cuts.push(w.slice(at)); }
+  else {
+    let at = 0;
+    w.forEach((x, i) => {
+      if (!price(i)) return;
+      const before = w.slice(at, i).some((y) => !isNum(y) && !FILL.has(y.toLowerCase())), later = w.slice(i + 1).some((_, j) => price(i + 1 + j));
+      if (!before && later && !isNum(w[i + 1])) return;        // "2 chai 30": the 2 is how many
+      cuts.push(w.slice(at, i + 1)); at = i + 1;
+    });
+    if (at < w.length) cuts.length ? cuts[cuts.length - 1].push(...w.slice(at)) : cuts.push(w.slice(at));
+  }
+  return cuts.map((x) => ({ ...c, t: ` ${x.join(" ")} `, nums: x.filter(isNum).length }));
+}
+// The price in a piece: the marked one, else the one after for/at/of, else the last (a first small one is a count).
+function price(t) {
+  const n = [...t.matchAll(/(?<=\s)(¤?)(\d+(?:\.\d+)?)(?=\s)/g)].map((m) => ({ i: m.index, len: m[0].length, v: Math.round(+m[2] * 100), sure: !!m[1] }));
+  if (!n.length) return null;
+  const share = t.match(/\bmy (?:share|part)(?: is| was|:)? (?=¤?\d)/i), pick = share && n.find((x) => x.i >= share.index + share[0].length) || n.find((x) => x.sure) || n.find((x) => /\b(for|at|of|cost|costs|worth|paid|spent)\s$/i.test(t.slice(0, x.i))) || n.at(-1);
+  let v = pick.v, rest = t.slice(0, pick.i) + "#" + t.slice(pick.i + pick.len);
+  const other = n.find((x) => x !== pick);
+  if (/\beach\b/i.test(t) && other && other.v <= 5e3) v = pick.v * Math.round(other.v / 100);
+  return { v, rest, total: share ? n.find((x) => x !== pick)?.v : null };
+}
+function noteOf(t) {
+  let w = t.replace(/#|¤|\beach\b/gi, " ").replace(/@in/g, " ").trim().split(/ +/).filter(Boolean);
+  const verb = new Set("i we just had have has ate drank paid pay spent spend bought buy purchased took take got get for on a an the some my rs worth did it was is cost costs log add went came and also then put gave with me at to from of in vangi kazhichu total bill only around about".split(" "));
+  while (w.length && verb.has(w[0].toLowerCase())) w.shift();
+  while (w.length > 1 && /^(all|everything|both|each)$/i.test(w.at(-1))) w.pop();
+  while (w.length && (EDGE.has(w.at(-1).toLowerCase()) || /^(rs|rupees|only|cost|costs|costed|was|total|bill|vangi|kazhichu|i|paid|spent)$/i.test(w.at(-1)))) w.pop();
+  const n = w.join(" ").replace(/ for (?:about|around)?$/i, "").slice(0, 200);
+  return n && cap1(n);
+}
+function meaning(S, W, M, p, caps, today) {
+  const a = price(p.t);
+  if (!a || !(a.v > 0) || !Number.isSafeInteger(a.v)) return null;
+  const s = a.rest.toLowerCase().replace(/ +/g, " "), fr = vals(S, "accounts").find((x) => x.type === "friends")?.id || "friends", bank = M.bank?.id || M.list[0]?.id;
+  const isName = (w, strong) => !!w && !FAMILY.includes(w) && !NOBODY.has(w) && (W.people.has(w) || !FILL.has(w) && /^\p{L}{3,}$/u.test(w) && (caps.has(w) || strong && !known(W, w)));
+  const N = "(\\p{L}+)", try_ = (...res) => { for (const [re, strong] of res) { const m = s.match(new RegExp(re, "iu")); const n = m?.slice(1).find((x) => x && isName(x, strong)); if (n) return { n, m }; } return null; };
+  const usualAcc = (note) => { const k = W.notes.get(words(note).join(" ")), l = k && Object.entries(k.accs).filter(([id]) => isSpendable(S.accounts[id]) && !S.accounts[id].archived).sort((x, y) => y[1] - x[1])[0]?.[0]; const u = l || usual(S, "expense", "account"); return isSpendable(S.accounts[u]) && !S.accounts[u].archived ? u : bank; };
+  const strip = (n, ...more) => noteOf(a.rest.replace(new RegExp(`\\b(?:to|from|for|by|with)? ?${n}(?:'s)?\\b`, "iu"), " ").replace(new RegExp(`\\b(${["lent", "lend", "loaned", "gave", "given", "give", "sent", "send", "transferred", "returned", "repaid", "back", "borrowed", "owes?", "me", "received", "got", "collected", "paid", "loan", "koduthu", "diya", "diye", "thannu", "ko", "ne", ...more].join("|")})\\b`, "gi"), " "));
+  const friend = (n, way, note = strip(n)) => ({ kind: way ? "back" : "lend", sure: true, t: { type: "transfer", amount: a.v, account: way ? fr : p.acc || usualAcc(note), to: way ? p.acc || bank : fr, person: cap1(n), note, tags: [] } });
+  const spend = (note, o = {}) => {
+    const g = guess(S, note), other = vals(S, "cats").find((c) => c.kind === "expense" && !c.archived && (c.id === "other" || /^other/i.test(c.name)))?.id || W.live[0]?.id, cat = g.p >= 0.35 ? g.cat : other;
+    const label = /\b(regret)\b/.test(s) ? "regret" : /\bneed(ed)?\b/.test(s) ? "need" : /\bwant(ed)?\b/.test(s) ? "want" : null, n2 = label ? noteOf(note.replace(/\b(need(ed)?|want(ed)?|regret)\b/gi, " ")) : note;
+    return { kind: "expense", sure: g.p >= 0.6, list: g.cat ? [...new Set([...g.list.filter((x) => x !== "unrecorded").slice(0, 4), other])] : W.live.filter((x) => x.id !== "unrecorded").sort((x, y) => (x.rank ?? 9) - (y.rank ?? 9)).map((x) => x.id).slice(0, 9), t: { type: "expense", amount: a.v, account: p.acc || usualAcc(n2), note: n2, tags: [], parts: [{ cat, amount: a.v }], label: label || guessLabel(S, n2, cat), ...o } };
+  };
+  const earn = (note, why) => { const c = suggest(S, `${note} ${why || ""}`, "income"), other = vals(S, "cats").find((x) => x.kind === "income" && !x.archived && /^other/i.test(x.name))?.id || vals(S, "cats").find((x) => x.kind === "income" && !x.archived)?.id; return { kind: "income", sure: !!c, list: vals(S, "cats").filter((x) => x.kind === "income" && !x.archived).sort((x, y) => (x.rank ?? 9) - (y.rank ?? 9)).map((x) => x.id).slice(0, 4), t: { type: "income", amount: a.v, account: p.acc || bank, note, tags: [], parts: [{ cat: c || other, amount: a.v }] } }; };
+  const move = (from, to, note, extra) => from && to && from !== to ? { kind: "move", sure: true, t: { type: "transfer", amount: a.v, account: from, to, note, tags: [], ...extra } } : null;
+  let r, x;
+
+  // paying the card, cash machine, savings
+  if (/\b(card|cc)\b.{0,12}\b(bill|due|dues|payment|repay|balance)\b|\b(paid off|recharged?|repaid|refilled|cleared?) (?:the |my )?(?:credit ?)?card\b/.test(s) && (r = move(bank, M.card?.id, "Card bill"))) return r;
+  if (/\bwithdr[ae]w|\bwithdrawn\b|\batm\b/.test(s) && !/\b(zerodha|trading|groww|broker)\b/.test(s) && (r = move(bank, M.cash?.id, "Cash withdrawal"))) return r;
+  if (/\bdeposit(ed)?\b/.test(s) && (r = move(M.cash?.id, bank, "Cash deposit"))) return r;
+  if (/\b(saved|set aside|setting aside)\b|\b(put|moved?|added?|kept)\b.*\b(savings?|goal|fund)\b/.test(s) && !/\bsaved on\b/.test(s)) {
+    const g = activeGoals(S).find((q) => words(q.name).some((y) => y.length > 3 && words(s).includes(y))) || mainGoal(S, today), to = g?.account || vals(S, "accounts").find((q) => q.type === "savings" && !q.archived)?.id;
+    if ((r = move(p.acc || bank, to, g?.name || "Savings", g ? { goal: g.id } : {}))) return r;
+  }
+  // a bill shared with friends
+  if ((/\b(split|shared?|divided|between)\b/.test(s) || a.total) && (x = s.match(/\b(?:with|between|among)\s+(?:me\s+(?:and\s+)?)?(.+)$/u))) {
+    const who = x[1].replace(/#.*$/, "").split(/\s+(?:and\s+|&\s+)?/).filter((n) => !/^(me|and|equally|split|shared?|divided|half|between|each|friends?|my|the|share|is|was|rs|#|people)$/.test(n) && isName(n, true));
+    if (who.length) {
+      const total = a.total ? a.total : a.v, parts = a.total ? null : splitEven(total, who.length + 1), mine = a.total ? a.v : parts[0], rest = a.total ? splitEven(Math.max(0, total - a.v), who.length) : parts.slice(1);
+      const e = spend(noteOf(a.rest.replace(/\b(with|between|among|my (share|part))\b.*$/i, " ").replace(/\b(split|shared?|divided|equally)\b/gi, " ")));
+      e.t.amount = mine; e.t.parts[0].amount = mine;
+      e.more = who.map((n, i) => ({ type: "transfer", amount: rest[i], to: fr, person: cap1(n), note: e.t.note, tags: [] })).filter((y) => y.amount > 0);
+      return e;
+    }
+  }
+  if ((x = s.match(/\bsplit (?:in |into |between |among )?(\d+|#)? ?(?:ways|people)?/)) && /\bways\b/.test(s)) { const n = +(p.t.match(/(\d+) ways/)?.[1] || 0); if (n > 1) { const e = spend(noteOf(a.rest.replace(/\bsplit.*$/i, " "))); e.t.amount = splitEven(a.v, n)[0]; e.t.parts[0].amount = e.t.amount; e.sure = false; return e; } }
+
+  // friends: they paid for me, I owe them
+  if ((r = try_([`^ ${N} paid (?:# )?(?:for )(?:my |our |me)`, true], [`\\bi owe ${N}`, true], [`\\bowe ${N} #`, true]))) { const e = spend(strip(r.n, "owe", "i"), { account: fr, person: cap1(r.n) }); return e; }
+  // money coming back or borrowed
+  if ((r = try_([`\\b(?:got|received|collected|took|borrowed|get)\\b.*\\bfrom ${N}`, true], [`^ ${N} (?:has |have )?(?:returned|repaid|gave|gives|sent|transferred|paid)\\b(?=.*\\b(?:me|back)\\b)`, true], [`^ ${N} (?:returned|repaid)\\b`, true], [`^ ${N} (?:lent|loaned|gave|sent) (?:me )?#`, true], [`\\b${N} (?:se|ne) # (?:diya|diye|liya|mila)`, true], [`^ ${N} # thannu`, true]))) return friend(r.n, true);
+  // money going to a friend
+  if ((r = try_([`\\b(?:returned|repaid|paid back|gave back|give back)\\b.*?\\b(?:to )?${N}`, false], [`\\b(?:returned|repaid|paid back|gave back)\\b.*?\\bto ${N}`, true], [`\\bpaid ${N} back\\b`, true], [`\\b(?:lent|lend|loaned|gave|given|give|sent|send|transferred)\\b(?: #)?(?: to)? ${N}`, true], [`\\b(?:lent|lend|loaned|gave|sent|transferred)\\b.*\\bto ${N}`, true], [`^ ${N} (?:owes|borrowed)\\b`, true], [`^ ${N}(?:inu|nu)? # koduthu`, true], [`\\b${N} ko # (?:diya|diye)`, true]))) return friend(/koduthu/.test(s) ? r.n.replace(/(i?nu)$/, "") || r.n : r.n, false);
+  if ((r = try_([`\\bpaid\\b.*\\bfor ${N}`, false], [`\\b(?:bought|got)\\b.*\\bfor ${N}`, false]))) { const e = friend(r.n, false); e.sure = W.people.has(r.n); e.maybe = "gift"; return e; }
+  if ((r = try_([`^ ${N} paid\\b`, false], [`^ ${N} paid\\b.*\\bfor\\b`, true]))) { const e = spend(strip(r.n), { account: fr, person: cap1(r.n) }); return e; }
+
+  if (/\brefund(ed)?\b|\breturned\b.*\bgot\b|\bgot\b.*\b(refund|for returning)\b/.test(s)) { const e = spend(noteOf(a.rest.replace(/\b(refund(ed)?|returned|returning|got|received|back)\b/gi, " "))); delete e.t.label; e.t.type = "refund"; e.kind = "refund"; return e; }
+  const fam = FAMILY.find((q) => new RegExp(`\\b${q}\\b`).test(s));
+  if (/@in/.test(s) || !/\b(charges?|fees?|delivery|cod)\b/.test(s) && /\b(received|earned|salary|stipend|credited|income|allowance|pocket money|kitti|cashback|won)\b/.test(s) || /\bgot (?:paid )?#/.test(s) || /\bgot\b.*\bfrom\b/.test(s) || /\bsold\b/.test(s) || /\bwithdr[ae]w\b.*\b(zerodha|trading|groww|broker)\b/.test(s) || fam && new RegExp(`\\b${fam}\\b.*\\b(gave|sent|transferred|send|gives?|paid me)\\b|\\bfrom ${fam}\\b`).test(s) || /^ # from (home|dad|mom)\b/.test(s)) {
+    const why = s;
+    return earn(noteOf(a.rest.replace(/@in/g, " ").replace(/\b(received|earned|credited|income|got|gave|sent|transferred|withdr[ae]w|me|kitti|from|paid)\b/gi, " ")) || "", why);
+  }
+  const note = noteOf(a.rest);
+  const e = spend(note);
+  if (!note) e.sure = false;
+  // A sentence with a number in it is not always spending. When nothing says it is, ask first.
+  const odd = words(note).filter((w) => !FILL.has(w)).length;
+  if (/\broll (no|number)\b|\broom (no |number )?#|\bcall \w+ at #|\b(meet\w*|class|exam|lecture|lab) (is )?(at|in|on) (room )?#|\b(otp|password|marks|percent(age)?)\b/.test(s) && !/\b(fee|fees|rent|paid|bill)\b/.test(s)) e.doubt = true;
+  if (!guess(S, note).cat && !/¤/.test(p.t) && !/\b(paid|pay|spent|spend|bought|buy|cost|costs|purchased|ordered|for)\b/.test(s) && (odd > 2 || /\b(call|meet|meeting|exam|roll|number|remind|reminder|class|age|score|marks|percent|pages?|chapter|room|gate|pin|otp|password)\b/.test(s))) e.doubt = true;
+  if (!e.sure && /^\p{L}{3,}$/u.test(note) && isName(note.toLowerCase(), true)) e.who = cap1(note);
+  // "netflix 199 every month"
+  if ((x = s.match(/\b(?:every|per|each|a) (month|week|year)\b|\b(monthly|weekly|yearly)\b/)) && !/\b(this|last)\b/.test(s)) {
+    const n = noteOf(note.replace(/\b(every|per|a|each)? ?(month|week|year|monthly|weekly|yearly)\b/gi, " ")), g = guess(S, n), k = (x[1] || x[2]).slice(0, 4);
+    return { kind: "bill", sure: true, bill: { type: "expense", name: cap1(n || "Bill"), amount: a.v, account: p.acc || usualAcc(n), cat: g.cat || e.t.parts[0].cat, freq: k === "mont" ? "monthly" : k === "week" ? "weekly" : "yearly", every: 1, sub: g.cat === "phone" || /netflix|spotify|prime|youtube|hotstar|icloud|music|subscription/i.test(n) } };
+  }
+  return e;
+}
+
+// ---------------------------------------------------------------- answering
+const ASKS = /^\s*(?:hey |ok |so |and )?(how|what|whats|what's|where|wheres|which|who|whom|when|why|(?:can|could|should|shall|will|am|do|did) (?:i|we|you|my|it)|does|is|are|show(?! tickets?)|tell|compare|list|average|avg|give me|ethra|kitna|kitne|any|help|hi|hii+|hello|hey|thanks|thank you)\b/i;
+const isAsking = (text) => /\?\s*$/.test(text) || ASKS.test(text) && !/^\s*(do|did|any)\b.*\d/i.test(text) || /^\s*(last|this) (week|month|year)\s*$|^\s*(yesterday|today)\s*$|^\s*have i\b|\bno[- ]spend days\b|^\s*(latest|recent) /i.test(text) || /^\s*(biggest|top|total|balance|summary|left|money left|safe|streak|bills|goals?|budgets?)\b[^\d]*$/i.test(text) || /^\s*(and|what about|how about)\b[^\d]*\??\s*$/i.test(text);
+function periodOf(s, today) {
+  const ym = monthOf(today), R = (a, z, n) => ({ a, z: z > today ? today : z, n }), w = weekStart(today);
+  let m;
+  if (/\bday before yesterday\b/.test(s)) return R(addDays(today, -2), addDays(today, -2), "on " + niceDate(addDays(today, -2)));
+  if (/\b(yesterday|innale|last night)\b/.test(s)) return R(addDays(today, -1), addDays(today, -1), "yesterday");
+  if (/\b(today|innu|aaj|tonight)\b/.test(s)) return R(today, today, "today");
+  if ((m = s.match(/\b(?:last|past|in) (\d{1,3}) days\b/))) return R(addDays(today, 1 - m[1]), today, `in the last ${m[1]} days`);
+  if (/\blast week\b/.test(s)) return R(addDays(w, -7), addDays(w, -1), "last week");
+  if (/\bthis week\b|\bthe week\b|\bweek\b/.test(s)) return R(w, today, "this week");
+  if (/\blast month\b|\bprevious month\b/.test(s)) return { ...R(...monthRange(addMonths(ym, -1)), "last month"), ym: addMonths(ym, -1) };
+  if (/\b(this|the) year\b/.test(s)) return R(today.slice(0, 4) + "-01-01", today, "this year");
+  if (/\b(ever|all time|so far in total|overall)\b/.test(s)) return R("0000-01-01", today, "in total");
+  if (new RegExp(`\\d(?:st|nd|rd|th)?(?: of)? (?:${MONTHS})\\b`).test(s) && (m = markDates(` ${s} `, today).s.match(/@(\d{4}-\d{2}-\d{2})/))) return R(m[1], m[1], "on " + niceDate(m[1]));
+  if ((m = s.match(new RegExp(`\\b(?:in |for |during )?(${MONTHS})\\b(?! \\d)`))) && !(m[1] === "may" && !/\b(in|for|during) may\b/.test(s))) { let y = +today.slice(0, 4), k = `${y}-${pad(monthNo(m[1]))}`; if (k > ym) k = `${y - 1}${k.slice(4)}`; return { ...R(...monthRange(k), "in " + niceMonth(k)), ym: k }; }
+  const d = markDates(` ${s} `, today).s.match(/@(\d{4}-\d{2}-\d{2})/);
+  if (d) return R(d[1], d[1], "on " + niceDate(d[1]));
+  return { ...R(ym + "-01", today, "this month"), ym, plain: !/\bmonth\b/.test(s) };
+}
+let lastAsk = null;
+function answer(S, text, today) {
+  const c = cfg(S), f = (v) => fmt(v, c), W = learn(S), s = ` ${text.toLowerCase().replace(/[’‘]/g, "'").replace(/[?!.,]/g, " ").replace(/ +/g, " ").trim()} `, has = (re) => re.test(s), p = periodOf(s, today), P = dayPlan(S, today), out = (t, o = {}) => ({ text: t, ...o });
+  const txns = vals(S, "txns"), ex = txns.filter((t) => t.type === "expense");
+  const plural2 = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`, name = (id) => S.cats[id]?.name || "Other";
+  const HELP = ["How much on food last week?", "Can I afford 1500 shoes?", "Who owes me?", "Where is my money going?"];
+  const amount = () => { const x = price(tidyText(text).replace(/¤?\b\d+ days?\b/g, " ")); return x?.v || 0; };
+
+  if (has(/^ (hi+|hello|hey|help)( there)? $/) || has(/what can you do|how do (i|you) (use|work)|who are you/)) return out("Type what you spent and I log it, even several at once: lunch 120, auto 60 and lent rahul 200. Or ask me about your money. I work offline and only know what you have logged.", { chips: HELP });
+  if (has(/^ (thanks|thank you|thank u|ok thanks)/)) return out("Good. Keep logging, that is the part that works.");
+
+  // can I afford it
+  const catHere = vals(S, "cats").filter((x) => x.kind === "expense" && !x.archived).find((x) => s.includes(` ${x.name.toLowerCase()} `)), room = catHere && budgetState(S, catHere.id, monthOf(today));
+  if (room && !/\d/.test(s) && has(/\bcan i spend\b/)) return out(room.left > 0 ? `${f(Math.min(room.left, Math.max(0, P.free)))} more on ${catHere.name} this month, to stay in budget.` : `Nothing. ${catHere.name} is ${f(-room.left)} over its budget.`);
+  if (has(/\b(afford|can i (buy|spend|get|order)|should i (buy|get|spend|order)|okay to (buy|spend)|worth buying)\b/) || /\d/.test(s) && has(/^ (is|are|would|will)\b.*\b(ok|okay|fine|too much|alright|worth it|good price|expensive)\b/)) {
+    const v = amount();
+    if (!v) return has(/spend/) ? out(P.free <= 0 ? "Nothing. Bills and goals already use up what you have left." : `Up to ${f(Math.max(0, P.todayLeft))} today and still make it to ${niceDate(P.end)}.`) : out("How much is it? For example: can I afford 1500 shoes?");
+    const g = mainGoal(S, today), after = Math.max(0, Math.floor((P.free + P.spentToday - v) / P.days / 100) * 100), item = noteOf(tidyText(text).replace(/[¤]?\d+(\.\d+)?/g, " ").replace(/\b(can|could|should|shall|i|afford|buy|get|order|spend|okay|to|worth|buying|now|for|a|an|the|new|this|rs)\b/gi, " ")), say = [];
+    if (v > P.free) say.push(`No. You have ${f(Math.max(0, P.free))} free after bills and goals, and this is ${f(v)}.`);
+    else if (v <= P.todayLeft) say.push(`Yes. It fits in the ${f(P.todayLeft)} you can still spend today.`);
+    else say.push(`You have the money, but it is not free. Safe per day drops from ${f(P.perDay)} to ${f(after)} for the next ${plural2(P.days, "day")}.`);
+    if (g?.monthly && v > P.todayLeft) say.push(`It equals ${plural2(Math.ceil(v * 30 / g.monthly), "day")} of saving for ${g.name}.`);
+    const h = c.hoursOn && sayMinutes(workMinutes(S, v, today));
+    if (h) say.push(`That is ${h} of your work.`);
+    if (v > P.todayLeft) say.push("If it is a want, give it 24 hours.");
+    return out(say.join(" "), v > P.todayLeft ? { act: { a: "waitfor", text: "Put it on the wait list", v, name: item ? cap1(item) : "Something I want" } } : {});
+  }
+  if (has(/\b(next|when|until|till|days?)\b/) && has(/\b(money|income|salary|allowance|paid)\b/) && has(/\b(comes?|coming|arrives?|get|next|expected)\b/) && !has(/\b(run out|last)\b/)) return out(P.assumed ? "I don't know when your next money comes. Add it under Plan, Bills, as income." : `${niceDate(P.next)}, in ${plural2(diffDays(today, P.next), "day")}.`);
+  if (has(/\b(last|latest|recent)\b.*\b(entries|entry|purchases?|expenses|transactions?)\b/)) { const n = Math.min(10, +(s.match(/\b(\d+)\b/)?.[1] || 5)), l = [...txns].sort((a, b) => a.date === b.date ? b.created - a.created : a.date < b.date ? 1 : -1).slice(0, n); return out(`Your last ${l.length}.`, { ids: l.map((t) => t.id) }); }
+  if (has(/\bno[- ]spend\b/)) { const spentOn = new Set(ex.map((t) => t.date)), n = Object.keys(S.checkins).filter((d) => d >= p.a && d <= p.z && !spentOn.has(d)).length; return out(`${plural2(n, "no-spend day")} ${p.n}.`); }
+  const bill = has(/\b(paid|pay)\b/) && vals(S, "recur").find((r) => r.type === "expense" && words(r.name).some((w) => w.length > 3 && words(s).includes(w)));
+  if (bill) { const l = txns.filter((t) => t.recur === bill.id).sort((a, b) => a.date < b.date ? 1 : -1)[0], due = pending({ ...S, recur: { [bill.id]: bill } }, addDays(today, 40))[0]; return out(`${l ? `${bill.name} was last paid on ${niceDate(l.date)}.` : `${bill.name} has not been paid yet.`}${due ? ` ${f(bill.amount)} is ${due.date < today ? "overdue since" : "due on"} ${niceDate(due.date)}.` : ""}`); }
+  // friends
+  const fr = friendBalances(S), who = fr.find((x) => s.includes(` ${x.person.toLowerCase()} `) || s.includes(` ${x.person.toLowerCase()}'s `)) || [...W.people].filter((x) => s.includes(` ${x} `)).map((x) => ({ person: cap1(x), balance: 0 }))[0];
+  if (!has(/\b(card|cc)\b/) && has(/\b(owe|owes|owed|debts?|lent|borrowed)\b/) || who && has(/\b(settle|balance|square)\b/)) {
+    if (who) return out(who.balance > 0 ? `${who.person} owes you ${f(who.balance)}, since ${niceDate(who.last)}.` : who.balance < 0 ? `You owe ${who.person} ${f(-who.balance)}, since ${niceDate(who.last)}.` : `You and ${who.person} are square.`, who.balance ? { act: { a: "settle", id: who.person, text: "Settle it" } } : {});
+    const mine = has(/\bdo i owe\b|\bi owe\b/), l = fr.filter((x) => mine ? x.balance < 0 : x.balance > 0).sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance));
+    return out(l.length ? `${mine ? "You owe" : "You are owed"} ${f(l.reduce((a, x) => a + Math.abs(x.balance), 0))}: ${l.map((x) => `${x.person} ${f(Math.abs(x.balance))}`).join(", ")}.${mine ? "" : " Ask for the oldest one today."}` : mine ? "You owe nobody." : "Nobody owes you anything.");
+  }
+  if (who && has(/\b(give|gave|given|lend|sent|paid)\b/)) { const l = txns.filter((t) => (t.person || "").toLowerCase() === who.person.toLowerCase() && S.accounts[t.to]?.type === "friends"); return out(`You have given ${who.person} ${f(l.reduce((a, t) => a + t.amount, 0))} in all. ${who.balance > 0 ? `${f(who.balance)} is still owed to you.` : who.balance < 0 ? `You owe ${f(-who.balance)}.` : "You are square now."}`); }
+  // will it last
+  if (has(/\b(run out|last (me )?(till|until)|make it|end of (the )?month|month end|enough)\b/) || has(/\bwill i\b/) && has(/\b(over|spend)\b/)) {
+    const q = projection(S, today);
+    if (!q) return out("Log some spending first, then I can work out where the month is heading.");
+    if (q.wait) return out(`I need ${plural2(q.wait, "more day")} of entries before I can estimate that.`);
+    const need = q.pace + P.billTotal, money = P.left;
+    return out(`At your pace of about ${f(Math.round(q.perDay / 100) * 100)} a day, you will have spent ${f(Math.round(q.total / 1e3) * 1e3)} by month end. ${need > money ? `You have ${f(Math.max(0, money))} left, so you run short by about ${f(Math.round((need - money) / 1e3) * 1e3)}. Keep it under ${f(P.perDay)} a day.` : `You have ${f(money)} left, so it lasts.`}`);
+  }
+  // how to do better
+  if (has(/\b(save more|spend less|cut|reduce|improve|stop wasting|wasting|advice|tips?|suggest|what should i do)\b/)) {
+    const m = monthlyByCat(S, today).cats.filter((x) => !S.cats[x.cat].essential)[0], i = insights(S, today).out.find((x) => x.k === "leak");
+    if (!m && !i) return out("Log for a week first. I would only be guessing.");
+    const x = i ? S.cats[i.cat].name : name(m.cat);
+    return out(`Start with ${x}. ${i ? i.text : `You spend about ${f(m.v)} a month on it.`} Change that one thing this week, not everything.`, { act: { a: "go", to: "insights-whatif", text: "Try the sliders" } });
+  }
+  if (has(/\b(goals?|saving for|savings? goal)\b/) || activeGoals(S).some((g) => s.includes(g.name.toLowerCase()))) {
+    const g = activeGoals(S).find((x) => s.includes(x.name.toLowerCase())) || mainGoal(S, today);
+    if (!g) return out("You have no active goal. Set one under Plan, Goals.");
+    const q = goalState(S, g, today);
+    return out(q.left === 0 ? `${g.name} is fully funded.` : `${g.name}: ${f(q.saved)} of ${f(g.target)}, ${q.pct}% there.${g.monthly && q.finish ? ` At ${f(g.monthly)} a month you finish in ${niceMonth(q.finish)}.` : ""}${q.due ? ` You still need to set aside ${f(q.due)} now.` : ""}`);
+  }
+  if (has(/\b(bills?|due|subscriptions?|upcoming)\b/)) {
+    const l = pending(S, addDays(today, 14), ["expense"]), subs = vals(S, "recur").filter((r) => r.type === "expense" && !r.paused);
+    if (has(/subscription/)) { const q = subs.filter((r) => r.sub); return out(q.length ? `${plural2(q.length, "subscription")}, about ${f(q.reduce((a, r) => a + perMonth(r), 0))} a month: ${q.map((r) => `${r.name} ${f(r.amount)}`).join(", ")}.` : "No subscriptions are tracked. Add them under Plan, Bills."); }
+    return out(l.length ? `${f(l.reduce((a, o) => a + o.r.amount, 0))} due in the next 14 days: ${l.map((o) => `${o.r.name} ${f(o.r.amount)} on ${niceDate(o.date)}`).join(", ")}.` : "Nothing is due in the next 14 days.");
+  }
+  const cat = (() => { const l = vals(S, "cats").filter((x) => x.kind === "expense"); return l.find((x) => s.includes(` ${x.name.toLowerCase()} `)) || l.find((x) => words(x.name).some((w) => w.length > 3 && words(s).includes(w))); })();
+  if (has(/\bbudgets?\b/)) {
+    const l = budgets(S, monthOf(today)), b = cat && l.find((x) => x.cat === cat.id);
+    if (!l.length) return out("You have no budgets yet. One for the category you worry about most is enough.", { act: { a: "go", to: "plan-budgets", text: "Set one" } });
+    if (cat && !b) return out(`${cat.name} has no budget.`);
+    const say = (x) => x.spent > x.limit ? `${name(x.cat)} is ${f(x.spent - x.limit)} over` : `${name(x.cat)} has ${f(x.left)} left`;
+    return out(b ? `${say(b)}. You have used ${f(b.spent)} of ${f(b.limit)}.` : `${l.sort((x, y) => pctOf(y) - pctOf(x)).map(say).join(", ")}.`);
+  }
+  if (has(/\bstreak\b/)) { const q = streak(S, today); return out(`${plural2(q.count, "day")} in a row.${q.done ? "" : " Today is not logged yet."}`); }
+  if (has(/\b(safe|allowed to spend|per day|a day|each day|daily)\b/) && !has(/\b(average|avg|usually|normally|did i)\b/)) return out(P.free <= 0 ? "Nothing is safe to spend. Bills and goals already use up what is left." : `${f(P.perDay)} a day until ${niceDate(P.end)}. Today you have ${P.todayLeft >= 0 ? `${f(P.todayLeft)} left` : `gone ${f(-P.todayLeft)} over`}.`);
+  if (has(/\b(left|remaining|balance|have in|do i have|money in|how much money)\b|\bowe\b.*\b(card|cc)\b/) && !has(/\b(spent|spend|spending)\b/)) {
+    const a = vals(S, "accounts").filter((x) => !x.archived).find((x) => s.includes(` ${x.name.toLowerCase()} `)) || methods(S).out.map(([n, id]) => s.includes(` ${n.toLowerCase()} `) && S.accounts[id]).find(Boolean);
+    if (a) { const b = balances(S, today)[a.id]; return out(a.type === "card" ? b < 0 ? `You owe ${f(-b)} on ${a.name}${a.limit ? `, out of a ${f(a.limit)} limit` : ""}.` : `You owe nothing on ${a.name}.` : `${f(b)} in ${a.name}.`); }
+    return out(`${f(P.left)}, and it has to last ${plural2(P.days, "day")}, to ${niceDate(P.end)}.${P.billTotal ? ` ${f(P.billTotal)} of it is for bills.` : ""} That is ${f(P.perDay)} a day.`);
+  }
+  // earned
+  if (has(/\b(earn|earned|income|receive|received|get from|got from|come in|came in)\b/)) { const v = txns.filter((t) => t.type === "income" && t.date >= p.a && t.date <= p.z).reduce((a, t) => a + t.amount, 0); return out(v ? `${f(v)} came in ${p.n}.${drawn(S, p.a, p.z) ? ` ${f(drawn(S, p.a, p.z))} of that was from trading or savings, not income.` : ""}` : `No income is logged ${p.n}.`); }
+  if (!ex.length) return out("I have nothing to look at yet. Log a few expenses, then ask again.", { chips: ["lunch 120 cash", "auto 60"] });
+
+  const inP = ex.filter((t) => t.date >= p.a && t.date <= p.z), total = totalSpent(S, p.a, p.z);
+  if (has(/\bsav(e|ed|ing|ings)\b/)) { const m = monthStats(S, p.ym || monthOf(today), today); return out(m.rate === null ? `No income is logged ${p.n}, so there is nothing to compare your spending with.` : m.rate >= 0 ? `You kept ${m.rate}% of what you earned ${p.n}: ${f(m.income - m.spent)} of ${f(m.income)}.` : `You spent ${f(m.spent - m.income)} more than you earned ${p.n}.`); }
+  // compare months
+  if (has(/\b(compare|compared|vs|versus|than last|more or less|why)\b/)) {
+    const ym = p.ym && p.ym !== monthOf(today) && !has(/last month|than/) ? p.ym : monthOf(today), m = monthStats(S, ym, today);
+    if (m.diff === null) return out("There is no earlier month to compare with yet.");
+    const prev = addMonths(ym, -1), to = m.partial ? `${prev}-${pad(Math.min(+today.slice(8), daysIn(prev)))}` : monthRange(prev)[1], A = spendByCat(S, ym + "-01", m.partial ? today : monthRange(ym)[1]), B = spendByCat(S, prev + "-01", to);
+    const ch = [...new Set([...Object.keys(A), ...Object.keys(B)])].map((k) => ({ k, d: (A[k] || 0) - (B[k] || 0) })).sort((x, y) => m.diff >= 0 ? y.d - x.d : x.d - y.d)[0];
+    return out(`${f(m.spent)} against ${f(m.prev)}${m.partial ? " by the same day last month" : " the month before"}: ${f(Math.abs(m.diff))} ${m.diff > 0 ? "more" : m.diff < 0 ? "less" : "difference"}.${ch && ch.d && Math.sign(ch.d) === Math.sign(m.diff) ? ` The main reason is ${name(ch.k)}, ${ch.d > 0 ? "up" : "down"} ${f(Math.abs(ch.d))}.` : ""}`);
+  }
+  // what are we asking about: a category, or a word from your notes
+  const stop = new Set("how much did i spend spent spending on in for the last this month week year today yesterday day days total have what is was my of money much many times time and about show me tell all a an past average avg per usually biggest most expensive expense expenses purchase top list give where does go going which category number buy bought eat ate drink went get often ethra kitna so far do at to from innale innu aaj kal cheythu chilavaayi chilavu rate savings save saved cost costs me cheap worth can more less with using by paid pay did last first thing things stuff item items purchases entries much".split(" "));
+  const left = words(s).filter((w) => !stop.has(w) && !new RegExp(`^(${MONTHS}|${WEEK}|\\d+(st|nd|rd|th)?)$`).test(w)), inNotes = (w) => ex.some((t) => words(t.note).includes(w));
+  let word = left.find(inNotes) || left.at(-1) || null, topic = null;
+  const way = !cat && !left.some(inNotes) && methods(S).out.find(([n]) => s.includes(` ${n.toLowerCase()} `));
+  if (way) topic = { hit: (t) => t.account === way[1], n: S.accounts[way[1]].name };
+  else if (cat) topic = { cat: cat.id, n: cat.name };
+  else if (word) {
+    const hit = (t) => words(t.note).some((w) => w === word || w === word + "s" || w + "s" === word || word.length > 4 && far(w, word, 1) < 2);
+    if (ex.some(hit)) topic = { hit, n: word };
+    else { const k = known(W, word), g = k && Object.entries(k.r).sort((a, b) => b[1] - a[1])[0][0]; topic = g ? { hit: () => false, n: word, g } : null; if (!topic) word = "?" + word; }
+  }
+  const follow = has(/^ (and|what about|how about) /);
+  if (follow && lastAsk) { if (!topic) topic = lastAsk.topic; if (p.plain && lastAsk.p) Object.assign(p, lastAsk.p); }
+  const part = (t) => topic.cat ? t.parts?.filter((x) => x.cat === topic.cat).reduce((a, x) => a + x.amount, 0) || 0 : topic.hit(t) ? t.amount : 0;
+  const rows = topic ? ex.filter((t) => t.date >= p.a && t.date <= p.z && part(t) > 0) : inP;
+  if (topic || has(/\b(spend|spent|spending|total|how much|ethra|kitna)\b/)) lastAsk = { topic, p };
+
+  if (has(/\bhow (many times|often)\b/) && topic) return out(rows.length ? `${plural2(rows.length, "time")} ${p.n}, ${f(rows.reduce((a, t) => a + part(t), 0))} in all.` : `Not once ${p.n}.`);
+  if (has(/\b(average|avg|usually|normally)\b/)) { const from = p.a < ex.map((t) => t.date).sort()[0] ? ex.map((t) => t.date).sort()[0] : p.a, d = Math.max(1, diffDays(from, p.z) + 1), v = topic ? ex.filter((t) => t.date >= from && t.date <= p.z).reduce((a, t) => a + part(t), 0) : totalSpent(S, from, p.z); return out(`About ${f(Math.round(v / d / 100) * 100)} a day${topic ? ` on ${topic.n}` : ""} ${p.n}.`); }
+  if (has(/\b(biggest|largest|most expensive|highest|costliest)\b/) && !has(/\bcategory|leak\b/)) { const t = [...rows].sort((a, b) => b.amount - a.amount)[0]; return out(t ? `${f(t.amount)} on ${t.note || name(t.parts[0].cat)}, ${niceDate(t.date)}.` : `Nothing was spent ${p.n}.`, t ? { ids: [t.id] } : {}); }
+  if (has(/\bleaks?\b/)) { const w = insights(S, today).out.find((x) => x.k === "leak"); if (w) return out(`${w.title}. ${w.text}`, { act: { a: "go", to: "insights-whatif", text: "Try the sliders" } }); }
+  if (has(/\bwhere\b|\bmost\b|\bleak\b|\bcategor|\bbreak ?down\b|\bsummary\b|\bgoing\b/) && !topic) {
+    const l = Object.entries(spendByCat(S, p.a, p.z)).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 4), w = insights(S, today).out.find((x) => x.k === "leak");
+    return out(l.length ? `${f(total)} ${p.n}. ${l.map(([k, v]) => `${name(k)} ${f(v)} (${Math.round(v * 100 / Math.max(1, total))}%)`).join(", ")}.${w && p.ym === monthOf(today) ? ` The part you can cut is ${S.cats[w.cat].name}.` : ""}` : `Nothing was spent ${p.n}.`);
+  }
+  if (topic) {
+    const refund = topic.cat ? (spendByCat(S, p.a, p.z)[topic.cat] || 0) : rows.reduce((a, t) => a + part(t), 0), n = rows.length;
+    if (!n) return out(`Nothing on ${topic.n} ${p.n}.`);
+    const b = topic.cat && p.ym === monthOf(today) && budgetState(S, topic.cat, p.ym);
+    return out(`${f(refund)} on ${topic.n} ${p.n}, across ${plural2(n, "purchase")}.${b ? b.spent > b.limit ? ` That is ${f(b.spent - b.limit)} over your budget.` : ` ${f(b.left)} of the budget is left.` : ""}`, { ids: [...rows].sort((a, b2) => b2.amount - a.amount).slice(0, 3).map((t) => t.id) });
+  }
+  if (word?.[0] === "?" && has(/\b(spend|spent|on|for)\b/)) return out(`I found nothing about "${word.slice(1)}" in your entries.`, { chips: HELP });
+  if (has(/\b(spend|spent|spending|total|how much|expenses?|show|list|what did i|ethra|kitna|buy|bought)\b/) || follow || !p.plain && s.trim().split(" ").length < 3) {
+    const l = [...inP].sort((a, b) => b.amount - a.amount);
+    return out(l.length ? `${f(total)} ${p.n}, across ${plural2(l.length, "purchase")}.` : S.checkins[p.a] && p.a === p.z ? `Nothing ${p.n}. It was a no-spend day.` : `Nothing is logged ${p.n}.`, { ids: l.slice(0, 3).map((t) => t.id) });
+  }
+  return out("I can't answer that. I only know what you have logged, and I work without the internet. Try one of these.", { chips: HELP, lost: true });
+}
+
+// Short orders rather than entries: undo, budgets, and things to wait for.
+function command(S, text) {
+  const s = ` ${text.toLowerCase().replace(/[?!.,]/g, " ").replace(/ +/g, " ").trim()} `, cat = () => vals(S, "cats").filter((c) => c.kind === "expense" && !c.archived).find((c) => s.includes(` ${c.name.toLowerCase()} `));
+  if (/^ (undo|undo that|undo last|cancel that|delete that|remove that|oops) $/.test(s)) return { undo: true };
+  if (/^ (delete|remove|cancel) (the |my )?(last|latest|previous)( one| entry| expense)? $/.test(s)) return { drop: true };
+  let m;
+  if (/\bbudget\b|\blimit\b/.test(s) && /\d/.test(s) && (m = price(tidyText(text)))) { const c = cat(); return c ? { budget: c.id, v: m.v } : /\b(month|monthly|total|overall|everything)\b/.test(s) ? { cap: m.v } : null; }
+  if (/\b(want to buy|wanna buy|thinking of (buying|getting)|planning to buy|thinking about buying|tempted)\b/.test(s) && (m = price(tidyText(text)))) return { wait: cap1(noteOf(tidyText(text).replace(/¤?\b\d+(\.\d+)?\b/g, " ").replace(/\b(i|want|wanna|to|buy|buying|getting|thinking|of|about|planning|tempted|by|for|a|an|the|new|am|im|i'm)\b/gi, " ")) || "Something I want"), v: m.v };
+  return null;
+}
 
 // ==================== io.js
 function parseCSV(text, sep) {
@@ -1678,7 +2100,7 @@ const device = { get(k) { try { return localStorage.getItem("chillara2." + k); }
 const P = {
   home: "M4 11.500 12 5l8 6.500V19a1 1 0 0 1-1 1h-4.500v-5.500h-5V20H5a1 1 0 0 1-1-1z", entries: "M9 6h11M9 12h11M9 18h7M4.500 6h.01M4.500 12h.01M4.500 18h.01",
   plan: "M12 3.500a8.500 8.500 0 1 0 8.500 8.500M12 8a4 4 0 1 0 4 4M12 12l7-7M16 4.500V8h3.500", insights: "M4 20V12M9.500 20V5M15 20v-9M20.500 20V8",
-  plus: "M12 5v14M5 12h14", x: "M6 6l12 12M18 6 6 18", back: "M15 5l-7 7 7 7", right: "M9 5l7 7-7 7", search: "M11 4.500a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM16 16l4.500 4.500",
+  up: "M12 19V5.500M6 11l6-6 6 6", plus: "M12 5v14M5 12h14", x: "M6 6l12 12M18 6 6 18", back: "M15 5l-7 7 7 7", right: "M9 5l7 7-7 7", search: "M11 4.500a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM16 16l4.500 4.500",
   gear: "M4 7h9M17.500 7H20M4 17h2.500M11 17h9M15.200 4.800a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400zM8.800 14.800a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400z",
   eye: "M2.500 12S6 5.800 12 5.800 21.500 12 21.500 12 18 18.200 12 18.200 2.500 12 2.500 12zM12 9.300a2.700 2.700 0 1 0 0 5.400 2.700 2.700 0 0 0 0-5.400z", hide: "M4 4l16 16M9.500 6.200A9 9 0 0 1 12 5.800c6 0 9.500 6.200 9.500 6.200a17 17 0 0 1-3 3.700M6 8a16 16 0 0 0-3.500 4S6 18.200 12 18.200a9 9 0 0 0 4-.9",
   edit: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4", trash: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13", check: "M5 12.500l4.500 4.500L19 7.500", flame: "M12 3c.8 4 5 5.600 5 10.200a5 5 0 0 1-10 0c0-2 1-3.200 2-4.200.4 1.500 1.200 2 1.800 2C11.500 8.500 10.800 5.500 12 3z",
@@ -1906,11 +2328,11 @@ VIEW.home = () => {
   document.documentElement.dataset.health = p.health;
   const last = addMonths(ym, -1), hasLast = +d.slice(8) <= 7 && vals(state, "txns").some((t) => t.type === "expense" && monthOf(t.date) === last);
   return `<header class="top"><h1>${longMonth(ym)}</h1><button class="streak${st.done ? "" : " off"}" data-a="streak" aria-label="${st.count} day logging streak${st.done ? "" : ", today not logged yet"}">${icon("flame")}<span class="num" data-n="streak">${st.count}</span></button>${headBtns()}</header>${demoBar()}
-  <div class="home enter"><div class="orbp">${orb(p)}${keys(p, s)}${quickForm()}${fav.length ? `<div class="favs">${fav.map((t) => `<button class="chip" data-a="again" data-id="${esc(t.id)}">${esc(t.note)} ${m(t.amount)}</button>`).join("")}</div>` : ""}</div>
+  <div class="home enter"><div class="orbp">${orb(p)}${keys(p, s)}${quickForm()}${saidCard()}${fav.length ? `<div class="favs">${fav.map((t) => `<button class="chip" data-a="again" data-id="${esc(t.id)}">${esc(t.note)} ${m(t.amount)}</button>`).join("")}</div>` : ""}</div>
   <div class="stack">
   ${hasLast ? panel("", `<div class="row"><span class="t"><b>Your ${longMonth(last)} recap is ready</b><small>A one-minute look back</small></span><button class="btn main sm" data-a="recap" data-id="${last}">${icon("play")}Watch</button></div>`) : ""}
   ${wait ? panel("", `<div class="row"><span class="t"><b>Still want ${esc(wait.name)}?</b><small>The 24 hours are up</small></span><button class="btn main sm" data-a="go" data-to="plan-wait">Decide</button></div>`) : ""}
-  ${panel("Where it is going", list.length ? `<div class="coins">${list.map((c) => { const b = bud[c.id], l = b ? level(b) : "", pc = b ? pctOf(b) : undefined; return `<button class="coinb" data-a="catsheet" data-id="${esc(c.id)}" aria-label="${esc(c.name)}, ${f(by[c.id] || 0)}${b ? `, ${pc}% of budget` : ""}"><span class="coin ${b ? "lim" : ""} ${l === "near" || l === "full" ? "near" : l === "over" ? "over" : ""}" data-coin="${esc(c.id)}"${b ? ` style="--p:${Math.min(100, pc)}"` : ""}>${catIcon(c.id)}</span><span>${esc(c.name)}<br><b>${m(by[c.id] || 0, "c-" + c.id)}</b></span></button>`; }).join("")}</div>` : empty("food", "No spending this month", "Type something like 80 chai above, or press the plus button."), list.length ? '<button class="link" data-a="go" data-to="plan-budgets">Budgets</button>' : "")}
+  ${panel("Where it is going", list.length ? `<div class="coins">${list.map((c) => { const b = bud[c.id], l = b ? level(b) : "", pc = b ? pctOf(b) : undefined; return `<button class="coinb" data-a="catsheet" data-id="${esc(c.id)}" aria-label="${esc(c.name)}, ${f(by[c.id] || 0)}${b ? `, ${pc}% of budget` : ""}"><span class="coin ${b ? "lim" : ""} ${l === "near" || l === "full" ? "near" : l === "over" ? "over" : ""}" data-coin="${esc(c.id)}"${b ? ` style="--p:${Math.min(100, pc)}"` : ""}>${catIcon(c.id)}</span><span>${esc(c.name)}<br><b>${m(by[c.id] || 0, "c-" + c.id)}</b></span></button>`; }).join("")}</div>` : empty("food", "No spending this month", "Type it the way you would say it: lunch 120, auto 60 and lent rahul 200."), list.length ? '<button class="link" data-a="go" data-to="plan-budgets">Budgets</button>' : "")}
   ${ins ? panel("", insightRow(ins)) : ""}
   ${card ? panel(card.a.name, `<p style="margin-bottom:10px"><b>${m(card.owed)}</b> owed of ${m(card.a.limit)}</p>${bar(card.owed * 100 / card.a.limit, card.owed > card.a.limit * 0.8 ? "near" : "")}<small style="display:block;margin-top:8px">Already taken out of money left.</small>`, `<button class="link" data-a="paycard" data-id="${esc(card.a.id)}">Pay it</button>`) : ""}</div>
   <div class="stack">
@@ -1920,7 +2342,7 @@ VIEW.home = () => {
 };
 const headBtns = () => `<button class="icb" data-a="priv" aria-pressed="${!!conf().privacy}" aria-label="${conf().privacy ? "Show amounts" : "Hide amounts"}">${icon(conf().privacy ? "hide" : "eye")}</button><button class="icb" data-a="go" data-to="prefs" aria-label="Settings">${icon("gear")}</button>`;
 const demoBar = () => conf().demo ? '<div class="demo"><span>This is sample data</span><button class="btn sm" data-a="unsample">Remove it</button></div>' : "";
-const quickForm = () => `<form class="quick" data-f="quick"><label class="sr" for="q">Quick add, for example 250 lunch cash</label><input id="q" name="q" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="250 lunch cash"><button class="btn main sm" id="qb">Add</button></form>`;
+const quickForm = () => `<form class="quick" data-f="quick"><label class="sr" for="q">Type what you spent, or ask a question</label><textarea id="q" name="q" rows="1" autocomplete="off" autocapitalize="off" enterkeyhint="send" placeholder="lunch 120, auto 60, or ask me"></textarea><button class="btn main sm" id="qb" aria-label="Send">${icon("up")}</button></form>`;
 const insightRow = (i) => `<div class="insight ${i.bad ? "bad" : ""}">${icon({ leak: "warn", proj: "trend", odd: "spark", draw: "warn", needs: "split" }[i.k])}<h3 class="${/₹/.test(i.title) ? "m" : ""}">${esc(i.title)}</h3><p class="m">${esc(i.text)}</p></div>`;
 
 ACT.priv = async () => { await commit([setting({ privacy: !conf().privacy })]); applyLook(); draw(); buzz(8); };
@@ -1951,23 +2373,100 @@ ACT.quiet = async (el) => {
   if (stay) ACT.streak();
 };
 
-// ---------------------------------------------------------------- quick add
-let lastFrom = null;
-FORM.quick = async (form) => {
-  const q = $("#q").value.trim();
+// ---------------------------------------------------------------- the box: type what happened, or ask
+let SAID = null;     // the last thing you said and what came of it
+const catChips = (list, on, attrs) => `<div class="opts">${list.map((c) => `<button class="btn sm" data-a="aifix" data-cat="${esc(c)}" ${attrs}${c === on ? ' aria-pressed="true"' : ""}>${esc(catName(c))}</button>`).join("")}</div>`;
+function saidCard() {
+  if (!SAID) return "";
+  const a = SAID, ids = (a.ids || []).filter((id) => state.txns[id]), un = a.unsure || {};
+  const item = (id) => { const t = state.txns[id], u = un[id]; return row(t).replace("</li>", "").replace('class="swipe"', 'class="saidrow"').replace(/<i aria-hidden="true">.*?<\/i>(?=<button)/, "") + (t.date !== today() && a.logged ? `<small class="when">${dayName(t.date)}</small>` : "") + (u ? `<div class="fix"><small>Where does this go? I will remember.</small>${catChips(u.list, t.parts?.[0]?.cat, `data-id="${esc(id)}"`).replace("</div>", u.who ? `<button class="btn sm" data-a="aifriend" data-id="${esc(id)}">Lent to ${esc(u.who)}</button></div>` : "</div>")}</div>` : "") + "</li>"; };
+  return `<section class="panel said${a.fresh ? " fresh" : ""}" id="said" aria-live="polite"><header><p class="q">${esc(a.q)}</p><button class="icb" data-a="hush" aria-label="Close this reply">${icon("x")}</button></header>
+  ${a.text ? `<p class="${/\d/.test(a.text) ? "m " : ""}a">${esc(a.text)}</p>` : ""}${ids.length ? `<ul class="rows">${ids.map(item).join("")}</ul>` : ""}
+  ${(a.hold || []).map((h, i) => `<div class="note"><p>Is <b class="m">${f(h.t.amount)}</b> for "${esc(h.t.note)}" something you paid for?</p><div class="btns" style="margin-top:8px"><button class="btn sm main" data-a="aihold" data-i="${i}">Yes, log it</button><button class="btn sm" data-a="hush">No</button></div></div>`).join("")}
+  ${a.misses?.length ? `<p class="note warn">No price for ${a.misses.map((x) => `"${esc(x)}"`).join(", ")}. Type it with one, like ${esc(a.misses[0].split(" ").slice(-2).join(" "))} 20.</p>` : ""}
+  ${a.back || a.act || a.chips ? `<div class="btns">${a.act ? `<button class="btn sm" data-a="${a.act.a}" data-id="${esc(a.act.id || "")}" data-to="${esc(a.act.to || "")}" data-v="${a.act.v || ""}" data-name="${esc(a.act.name || "")}">${esc(a.act.text)}</button>` : ""}${a.back ? `<button class="btn sm" data-a="saidundo">Undo ${ids.length > 1 ? "all" : "this"}</button>` : ""}${(a.chips || []).map((q) => `<button class="btn sm" data-a="sayit" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : ""}</section>`;
+}
+function say(o) {
+  SAID = { ...o, fresh: true };
+  if (!HOVER.matches) document.activeElement?.blur();          // put the phone keyboard away so the reply is visible
+  draw();
+  SAID.fresh = false;
+  $("#said")?.scrollIntoView({ block: "nearest", behavior: lively() ? "smooth" : "auto" });
+  if (HOVER.matches) $("#q")?.focus({ preventScroll: true });
+}
+ACT.hush = () => { SAID = null; draw(); };
+ACT.sayit = (el) => { $("#q").value = el.dataset.q; return FORM.quick(); };
+ACT.saidundo = async () => { const b = SAID?.back; if (!b) return; SAID = null; await commit(b); undoOps = null; hideToast(); draw(); Orb.splash(6); sound("deleted"); toast("Undone. Nothing was kept."); };
+ACT.waitfor = async (el) => { const now = Date.now(); SAID = null; await save([rec("impulses", { name: el.dataset.name, amount: +el.dataset.v, added: now, ready: now + 864e5, status: "waiting" })], `${el.dataset.name} can wait until tomorrow`, { sound: "saved" }); };
+// One tap puts it right, and the next time you type that word it knows.
+ACT.aifix = async (el) => {
+  const t = state.txns[el.dataset.id], c = el.dataset.cat;
+  if (!t?.parts) return;
+  const v = { ...t, parts: [{ cat: c, amount: t.amount }], fixed: true };
+  if (t.type === "expense") v.label = state.cats[c].essential ? "need" : "want";
+  if (SAID?.unsure) delete SAID.unsure[t.id];
+  await save([{ t: "txns", id: t.id, v }], `${t.note ? `"${t.note}"` : "That"} goes in ${catName(c)}. Learned.`, { sound: "saved", undo: false });
+};
+ACT.aifriend = async (el) => {
+  const t = state.txns[el.dataset.id], who = SAID.unsure[t.id].who, fr = needFriends(), v = { ...t, type: "transfer", to: friendAcc()?.id || "friends", person: who, note: "" };
+  delete v.parts; delete v.label;
+  delete SAID.unsure[t.id];
+  await save([...fr, { t: "txns", id: t.id, v }], `${who} owes you ${f(t.amount)}`, { sound: "saved", undo: false });
+};
+ACT.aihold = async (el) => { const h = SAID.hold[+el.dataset.i], x = rec("txns", h.t); SAID = { ...SAID, text: "", hold: [], logged: true, ids: [x.id], unsure: { [x.id]: { list: h.list } } }; SAID.back = await save([x], "", { sound: "saved", after: () => landed(h.t, { x: innerWidth / 2, y: innerHeight / 2 }) }); draw(); };
+
+FORM.quick = async () => {
+  const box = $("#q"), q = box.value.trim().slice(0, 1000);
   if (!q) return ACT.add({ dataset: {} });
-  const r = parseQuick(state, q, today());
-  if (r.error) return toast(r.error, { tone: "warn" });
-  const t = r.t, ops = [], b = $("#qb").getBoundingClientRect(), from = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
-  if (t.type === "transfer" && !t.to) { ops.push(...needFriends()); t.to = "friends"; }
-  if (t.type === "expense" && !t.label) t.label = guessLabel(state, t.note, t.parts[0].cat);
-  const bad = checkTxn(t, withOps(ops));
-  if (bad) return toast(bad, { tone: "warn" });
-  const x = rec("txns", t);
-  ops.push(x);
-  $("#q").value = "";
-  await save(ops, `${f(t.amount)} saved`, { sound: "saved", act: { a: "edit", id: x.id, text: "Edit" }, after: () => landed(t, from), info: t.parts ? `${catName(t.parts[0].cat)}, ${accName(t.account)}${t.label ? `, ${t.label}` : ""}${r.sure ? "" : ", category is a guess"}` : `${t.person} owes you` });
-  if (HOVER.matches) $("#q")?.focus();
+  const done = () => { box.value = ""; }, d = today(), cmd = command(state, q);
+  if (cmd) {
+    done();
+    if (cmd.undo) return SAID?.back ? ACT.saidundo() : undoOps ? ACT.undo() : toast("There is nothing to undo.");
+    if (cmd.drop) { const t = vals(state, "txns").sort((a, b) => b.created - a.created)[0]; SAID = null; return t ? ACT.del({ dataset: { id: t.id } }) : toast("There is nothing to delete."); }
+    SAID = null;
+    if (cmd.wait) return ACT.waitfor({ dataset: { name: cmd.wait, v: cmd.v } });
+    if (cmd.cap) return save([setting({ cap: cmd.v })], `Monthly limit: ${f(cmd.v)}`, { sound: "saved" });
+    const ym = monthOf(d), old = vals(state, "budgets").find((b) => b.cat === cmd.budget && b.from === ym);
+    return save([rec("budgets", { ...old || { cat: cmd.budget, from: ym }, amount: cmd.v, zero: cmd.v === 0 })], `${catName(cmd.budget)} budget: ${f(cmd.v)} a month`, { sound: "saved" });
+  }
+  if (isAsking(q)) { done(); return say({ q, ...answer(state, q, d) }); }
+  const r = understand(state, q, d);
+  if (r.bad) return say({ q, text: r.bad });
+  if (!r.items.length && !r.quiet.length) {
+    const a = answer(state, q, d);
+    if (!a.lost && !(r.misses.length && guess(state, r.misses[0]).cat)) { done(); return say({ q, ...a }); }
+    return say({ q, misses: r.misses.length ? r.misses : null, ...(r.misses.length ? {} : a) });
+  }
+  if (r.quiet.length) { done(); SAID = null; return ACT.quiet({ dataset: { id: r.quiet[0] } }); }
+
+  const b = $("#qb").getBoundingClientRect(), from = { x: b.x + b.width / 2, y: b.y + b.height / 2 }, now = Date.now(), ops = [], unsure = {}, ids = [], hold = r.items.filter((i) => i.doubt);
+  const go = r.items.filter((i) => !i.doubt);
+  if (go.some((i) => i.t && [i.t.account, i.t.to].includes("friends"))) ops.push(...needFriends());
+  go.forEach((i, n) => {
+    if (i.bill) return ops.push(rec("recur", { ...i.bill, start: d }));
+    const bad = checkTxn(i.t, withOps(ops));
+    if (bad) { r.misses.push(i.t.note || bad); return; }
+    const x = rec("txns", { ...i.t, created: now + n });
+    ops.push(x);
+    ids.push(x.id);
+    if (!i.sure && i.list) unsure[x.id] = { list: i.list, who: i.who };
+  });
+  done();
+  const keep = (p) => p.catch((e) => { const now = $("#q"); if (now) now.value = q; throw e; });      // a failed save gives you your words back
+  const one = ids.length === 1 && go.length === 1 && !Object.keys(unsure).length && !hold.length && !r.misses.length, t = go.find((i) => i.t)?.t;
+  if (one) {
+    SAID = null;
+    const info = go[0].kind === "lend" ? `Given to ${t.person}` : go[0].kind === "back" ? `From ${t.person}` : t.parts ? `${catName(t.parts[0].cat)}, ${accName(t.account)}${t.label ? `, ${t.label}` : ""}${t.date === d ? "" : `, ${dayName(t.date).toLowerCase()}`}` : `${accName(t.account)} to ${accName(t.to)}`;
+    await keep(save(ops, `${f(t.amount)} saved`, { sound: "saved", act: { a: "edit", id: ids[0], text: "Edit" }, after: () => landed(t, from), info }));
+    if (HOVER.matches) $("#q")?.focus();
+    return;
+  }
+  const spent = go.filter((i) => i.t?.type === "expense").reduce((a, i) => a + i.t.amount, 0), bills = go.filter((i) => i.bill).map((i) => `${i.bill.name} is now a ${i.bill.freq} bill.`);
+  let back = null;
+  SAID = null;
+  if (ops.length) back = await keep(save(ops, "", { sound: "saved", after: () => go.filter((i) => i.t).slice(0, 4).forEach((i, n) => setTimeout(() => landed(i.t, from), n * 70)) }));
+  say({ q, logged: true, ids, unsure, hold, misses: r.misses, back, text: [ids.length > 1 ? `Logged ${ids.length}.${spent ? ` ${f(spent)} spent.` : ""}` : ids.length ? "Logged." : "", ...bills].filter(Boolean).join(" ") });
+  undoOps = back;
 };
 const landed = (t, from) => { Orb.splash(); if (t.type === "expense") fly(from, t.parts[0].cat); };
 const withOps = (ops) => { const N = { ...state }; for (const o of ops) N[o.t] = { ...N[o.t], [o.id]: o.v }; return N; };
@@ -2540,7 +3039,7 @@ VIEW.prefs = () => {
   ${["expense", "income"].map((k) => panel(k === "expense" ? "Spending categories" : "Income categories", `<ul class="rows">${vals(state, "cats").filter((x) => x.kind === k).sort((a, b) => !!a.archived - !!b.archived || byRank(a, b)).map((x) => `<li><button class="row" data-a="cat" data-id="${esc(x.id)}">${coin(x.id)}<span class="t"><b>${esc(x.name)}</b></span><span class="dim">${x.archived ? "hidden" : x.essential ? "usually a need" : x.draw ? "not counted as earned" : ""}</span></button></li>`).join("")}</ul>`, `<button class="link" data-a="cat" data-k="${k}">Add</button>`)).join("")}
   <p class="dim" style="padding:0 4px">Chillara 2. Font: Mona Sans, SIL Open Font License.</p></div></div>`;
 };
-const KEYS = [["N", "New expense"], ["/", "Search entries"], ["Q", "Type a quick entry"], ["1 to 4", "Switch tabs"], ["P", "Hide or show amounts"], ["Ctrl Z", "Undo the last change"], ["Esc", "Close"], ["?", "Show these keys"]];
+const KEYS = [["N", "New expense"], ["/", "Search entries"], ["Q", "Type an entry or a question"], ["1 to 4", "Switch tabs"], ["P", "Hide or show amounts"], ["Ctrl Z", "Undo the last change"], ["Esc", "Close"], ["?", "Show these keys"]];
 let prefTimer;
 LIVE.prefs = (form, el) => {
   const k = el.name, o = {};
@@ -2775,6 +3274,7 @@ draw = () => {
   document.title = ready && view === "home" ? "Chillara 2" : `${{ entries: "Entries", prefs: "Settings", welcome: "Welcome" }[view] || (view.startsWith("plan") ? "Plan" : view.startsWith("insights") ? "Insights" : "Chillara")}, Chillara 2`;
 };
 addEventListener("hashchange", () => {
+  SAID = null;
   const was = ORDER.indexOf(route.split("-")[0]);
   route = read();
   const now = ORDER.indexOf(route.split("-")[0]);
@@ -2799,8 +3299,13 @@ document.addEventListener("submit", async (e) => {
   if (err) err.hidden = true;
   try { await fn(fm); } catch (x) { console.error(x); } finally { sending = false; }
 });
+// Enter sends. Shift and Enter starts a new line. Some phone keyboards only report the line break, so both are caught.
+document.addEventListener("beforeinput", (e) => { if (e.target.id === "q" && e.inputType === "insertLineBreak" && !shiftDown) { e.preventDefault(); e.target.form.requestSubmit(); } });
+let shiftDown = false;
+document.addEventListener("keydown", (e) => { shiftDown = e.shiftKey; if (e.target.id === "q" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); } }, true);
 document.addEventListener("input", (e) => {
   const el = e.target;
+  if (el.id === "q" && !CSS.supports("field-sizing", "content")) { el.style.height = "auto"; el.style.height = Math.min(140, el.scrollHeight) + "px"; }
   if (el.id === "find") { Q.q = el.value; Q.n = 80; $("#results").innerHTML = resultList(); return; }
   if (el.dataset.cut) { cuts[el.dataset.cut] = +el.value; whatIfOut(); return; }
   const fm = el.closest("form[data-l]");

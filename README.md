@@ -4,7 +4,7 @@ A private money app that runs in your browser. It shows what is left this month 
 
 **Open it:** https://gvvndd2.github.io/chillara-2/
 
-- Log an expense by typing `250 lunch cash`
+- **Offline assistant:** type `lunch 120, auto 60 and lent rahul 200` and it logs all three. Ask `how much on food last week?` or `can I afford 1500 shoes?` and it answers from your entries
 - Budgets with warnings at 80% and 100%, bills with yearly cost, savings goals, a 24-hour wait list, friends' balances
 - Spending calendar, what-if sliders, weekly review, monthly recap, badges
 - Light and dark, 4 accent colours, sound, vibration and animation settings
@@ -21,11 +21,17 @@ Plain JavaScript with no packages. The files at the top are the built app, and `
 | File in `source/src` | What it does |
 |---|---|
 | `core.js` | every calculation, in whole paise so there are no rounding errors |
+| `ai.js` | the offline assistant: reads sentences, guesses categories, answers questions |
 | `io.js` | backup, CSV, Money Manager and calendar files |
 | `store.js` | saving and undo |
 | `fx.js` | the orb, sounds, animations |
 | `home.js` `entry.js` `plan.js` `insights.js` `prefs.js` | the screens |
 
 Build with `node build.mjs` inside `source/`, then copy `dist/app/` to the top. Test the calculations with `node test/unit.mjs`.
+
+## How the assistant works
+No internet and no language model. Rules find amounts, dates, people and payment methods in a sentence. A naive Bayes classifier picks the category from a starter word list plus your own entries, and forgives spelling mistakes. Correcting a category teaches it. Questions are matched to the same sums the rest of the app uses.
+
+On its first try at 150 sentences it was not built on, it read 133 correctly (89%). After fixing what those showed, 147. Run them with `node test/ai.mjs` and the files in `test/sentences/`.
 
 Font: Mona Sans (subset, renamed), SIL Open Font License, in `FONT-LICENSE.txt`.
