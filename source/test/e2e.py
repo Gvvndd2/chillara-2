@@ -24,7 +24,7 @@ async def ctx(b,w,h,touch,**k):
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
     await pg.clock.install(time='2026-12-26T18:00:00'); await pg.goto(URL); await pg.wait_for_selector('.hello'); return c,pg,App(pg),errs
 async def setup(a):
-    p=a.p; await p.fill('#i-bank','6000'); await p.fill('#i-cash','1,000'); await p.fill('#i-income','8000'); await p.fill('#i-next','2027-01-05'); await a.click('summary'); await p.fill('#i-owed','500.50'); await p.fill('#i-limit','9000'); await a.click('.hello form .btn.main'); await p.wait_for_selector('.keys')
+    p=a.p; await p.fill('#i-bank','6000'); await p.fill('#i-cash','1,000'); await p.click('.hello summary:has-text("fixed amount")'); await p.fill('#i-income','8000'); await p.fill('#i-next','2027-01-05'); await a.click('.hello summary:has-text("credit card")'); await p.fill('#i-owed','500.50'); await p.fill('#i-limit','9000'); await a.click('.hello form .btn.main'); await p.wait_for_selector('.keys')
 
 async def main_flow(b,w,h,touch,calm=False):
     tag='phone' if touch else 'laptop'; tag+=' calm' if calm else ''

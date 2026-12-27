@@ -533,7 +533,7 @@ function dayPlan(S, today) {
   const pool = Math.max(0, left) + Math.max(0, spent), fill = pool > 0 ? Math.max(0, left) / pool : 0;
   const dim = daysIn(ym), timeLeft = (dim - +today.slice(8) + 1) / dim;
   const health = !pool ? "idle" : left <= 0 || free < 0 || fill < 0.06 || fill < timeLeft * 0.35 ? "bad" : fill < 0.22 || fill < timeLeft * 0.75 ? "watch" : "ok";
-  return { have, capLeft, capped, left, spent, bills, billTotal, goalTotal, free, days, end, next: pay.next, assumed: pay.assumed, spentToday: today$, perDay, todayLeft: perDay - today$, pool, fill, timeLeft, health };
+  return { have, capLeft, capped, left, spent, bills, billTotal, goalTotal, free, days, end, next: pay.next, assumed: pay.assumed, fixed: !!pay.who, spentToday: today$, perDay, todayLeft: perDay - today$, pool, fill, timeLeft, health };
 }
 
 // Income that is really your own savings or investments coming back does not count as earned.

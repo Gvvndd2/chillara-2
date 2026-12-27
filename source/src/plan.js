@@ -47,7 +47,7 @@ VIEW["plan-bills"] = () => {
   ${due.length ? panel("Due in the next 14 days", `<ul class="rows">${due.map(dueRow).join("")}</ul>`) : ""}
   ${subs.map((t) => `<div class="note warn"><div class="row"><span class="t"><b>${esc(t.note)} looks like a subscription</b><small class="wrap">${m(t.amount)} about once a month</small></span><button class="btn sm" data-a="foundsub" data-id="${esc(t.id)}">Track it</button></div></div>`).join("")}
   <div class="two-up">${all.some((r) => r.type === "expense") ? group("Bills and subscriptions", "expense", "") : panel("Bills and subscriptions", empty("repeat", "Nothing repeating yet", "Add your recharge, streaming or rent. You will see due dates and what each one costs a year.", '<button class="btn main" data-a="bill" data-k="expense">Add a bill</button>'))}
-  <div class="stack">${group("Income", "income", "Add your monthly money so the app knows how long it must last.")}${group("Regular transfers", "transfer", "For example a card bill or money you always send to savings.")}</div></div>`);
+  <div class="stack">${group("Income", "income", "Only for a fixed amount that comes regularly. If yours does not, tap Money left on Home and pick a date.")}${group("Regular transfers", "transfer", "For example a card bill or money you always send to savings.")}</div></div>`);
 };
 ACT.foundsub = async (el) => {
   const t = state.txns[el.dataset.id];

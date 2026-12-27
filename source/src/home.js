@@ -11,12 +11,22 @@ VIEW.welcome = () => lost ? lostView() : `<div class="hello">
   ${oldData ? `<div class="note"><b>Your old Chillara is on this device.</b> It has ${plural(vals(oldData, "txns").length, "entry", "entries")}. Bring them over and nothing in the old app changes.<div class="btns" style="margin-top:10px"><button class="btn main" data-a="bringold">Bring in my old data</button></div></div>` : ""}
   <form data-f="welcome" class="panel">
     <div class="two">${field("In your bank now", moneyIn("bank", 0))}${field("Cash in hand", moneyIn("cash", 0))}</div>
-    <div class="two">${field("You get each month", moneyIn("income", 0))}${field("Next arrives on", input("next", addMonths(monthOf(today()), 1) + "-01", 'type="date"'))}</div>
+    ${field("This money must last until", input("until", monthEnd(today()), 'type="date"'), "When you expect money again. You can change it any time.")}
+    <details><summary>I get a fixed amount every month</summary><div class="two">${field("How much", moneyIn("income", 0))}${field("Next arrives on", input("next", addMonths(monthOf(today()), 1) + "-01", 'type="date"'))}</div></details>
     <details><summary>I use a credit card</summary><div class="two">${field("You owe on it now", moneyIn("owed", 0))}${field("Card limit", moneyIn("limit", 0))}</div></details>
     ${errLine}<button class="btn main">Start</button>
   </form>
   <div class="btns"><button class="btn" data-a="sample">Look around with sample data</button><button class="btn" data-a="restore">Open a backup file</button></div>
   <small>${mode === "cloud" ? "Your entries are saved to this private Claude page, so your phone and laptop show the same data." : "Your entries are saved in this browser on this device and are never sent anywhere."}</small></div>`;
+// Not everybody has a salary. Without a fixed monthly amount, the days are counted to the date somebody picks, and to the
+// end of the month when that date has passed or none was picked.
+const goodUntil = (d) => okDay(d) && d >= today(), dayAfter = (d) => d === monthEnd(today()) ? undefined : addDays(d, 1);
+FORM.until = async (form) => {
+  const d = data(form).until;
+  if (!goodUntil(d)) return fail(form, "Pick today or a later date.");
+  closeSheet();
+  await save([setting({ nextIncome: dayAfter(d) })], `Counting to ${niceDate(d)}`);
+};
 FORM.welcome = async (form) => {
   const d = data(form), v = {};
   for (const k of ["bank", "cash", "income", "owed", "limit"]) {
@@ -24,11 +34,12 @@ FORM.welcome = async (form) => {
     if (v[k] === null || v[k] < 0) return fail(form, "One of the amounts is not a number.");
   }
   if (v.income && !(isDate(d.next) && d.next >= today())) return fail(form, "Pick today or a later date for your next money.");
+  if (!v.income && !goodUntil(d.until)) return fail(form, "Pick today or a later date for how long this money must last.");
   const now = Date.now(), ops = baseCats(now);
   ops.push(rec("accounts", { id: "bank1", name: "Bank / UPI", type: "bank", opening: v.bank, rank: 0 }), rec("accounts", { id: "cash", name: "Cash", type: "cash", opening: v.cash, rank: 1 }));
   if (v.owed || v.limit) ops.push(rec("accounts", { id: "card", name: "Credit card", type: "card", opening: -v.owed, limit: v.limit, rank: 2 }));
   if (v.income) ops.push(rec("recur", { id: "r-home", type: "income", name: "Monthly money", amount: v.income, account: "bank1", cat: "home", freq: "monthly", every: 1, start: d.next }));
-  ops.push(setting({ demo: false, started: today() }));
+  ops.push(setting({ demo: false, started: today(), ...(v.income ? {} : { nextIncome: dayAfter(d.until) }) }));
   await save(ops, "Ready. Log your first expense.", { undo: false });
   go("home");
 };
@@ -105,9 +116,10 @@ ACT.how = () => {
   sheet("How this is worked out", `<ul class="rows">${accs((a) => LIVE_TYPES.includes(a.type)).map((a) => `<li><button class="row" data-a="account" data-id="${esc(a.id)}"><span class="t"><b>${esc(a.name)}</b>${a.type === "card" ? "<small>what you owe counts against you</small>" : ""}</span><span class="amt">${m(b[a.id])}</span></button></li>`).join("")}
   ${p.capped ? L(`Monthly limit ${f(conf().cap)}, still unspent`, p.capLeft) : ""}<li class="row"><span class="t"><b>Money left</b><small>${p.capped ? "The limit is lower than your balance, so it decides" : "All of the above added up"}</small></span><span class="amt">${m(p.left)}</span></li>
   ${p.billTotal ? L(`Bills due by ${niceDate(p.end)}`, p.billTotal, "−") : ""}${p.goalTotal ? L("Goal money not set aside yet", p.goalTotal, "−") : ""}
-  <li class="row"><span class="t"><b>Safe per day</b><small class="wrap">${m(Math.max(0, p.free + p.spentToday))} free this morning, over ${plural(p.days, "day")} to ${niceDate(p.end)}${p.capped ? "" : p.assumed ? ", the end of the month" : ", the day before your next income"}. Rounded down.</small></span><span class="amt">${m(p.perDay)}</span></li></ul>
+  <li class="row"><span class="t"><b>Safe per day</b><small class="wrap">${m(Math.max(0, p.free + p.spentToday))} free this morning, over ${plural(p.days, "day")} to ${niceDate(p.end)}${p.capped ? "" : p.fixed ? ", the day before your next income" : p.assumed ? ", the end of the month" : ", the date you picked"}. Rounded down.</small></span><span class="amt">${m(p.perDay)}</span></li></ul>
   <p class="note ${{ watch: "warn", bad: "bad" }[p.health] || ""}" style="margin-top:12px"><b>${TONE[p.health]}.</b> ${Math.round(p.fill * 100)}% of the money is left, with ${Math.round(p.timeLeft * 100)}% of the month to go. Lit marks on the orb's rim are days of the month already gone. If the liquid is lower than the unlit part of the rim, money is running out faster than the month.</p>
-  <div class="btns" style="margin-top:14px"><button class="btn" data-a="go" data-to="prefs">Fix a balance</button>${p.assumed && !p.capped ? '<button class="btn" data-a="bill" data-k="income">Add your monthly income</button>' : ""}</div>`);
+  ${p.fixed || p.capped ? "" : `<form data-f="until" style="margin-top:16px">${field("This money must last until", input("until", p.end, 'type="date"'), "Change it when money comes in.")}${errLine}<button class="btn main">Save the date</button></form>`}
+  <div class="btns" style="margin-top:14px"><button class="btn" data-a="go" data-to="prefs">Fix a balance</button></div>`);
 };
 ACT.rate = () => {
   const s = monthStats(state, monthOf(today()), today());
