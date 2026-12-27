@@ -2,7 +2,7 @@
 
 A private money app that runs in your browser. It shows what is left this month as liquid in an orb, what is safe to spend per day, and where the money goes.
 
-**Open it:** https://gvvndd2.github.io/chillara-2/
+**Open it:** https://chillara-app.github.io/ (the old address, gvvndd2.github.io/chillara-2, shows the page in `source/moved/`, served from the `moved` branch)
 
 - **Offline assistant:** type `lunch 120, auto 60 and lent rahul 200` and it logs all three. Ask `how much on food last week?` or `can I afford 1500 shoes?` and it answers from your entries
 - **Times:** today's entries get the time by themselves. Change it, clear it, or type `chai 15 at 5:30 pm`
