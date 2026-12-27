@@ -14,10 +14,41 @@ VIEW.welcome = () => lost ? lostView() : `<div class="hello">
     ${field("This money must last until", input("until", monthEnd(today()), 'type="date"'), "When you expect money again. You can change it any time.")}
     <details><summary>I get a fixed amount every month</summary><div class="two">${field("How much", moneyIn("income", 0))}${field("Next arrives on", input("next", addMonths(monthOf(today()), 1) + "-01", 'type="date"'))}</div></details>
     <details><summary>I use a credit card</summary><div class="two">${field("You owe on it now", moneyIn("owed", 0))}${field("Card limit", moneyIn("limit", 0))}</div></details>
+    <details id="owing"><summary>I owe someone, or someone owes me</summary>${debtRows()}</details>
     ${errLine}<button class="btn main">Start</button>
   </form>
   <div class="btns"><button class="btn" data-a="sample">Look around with sample data</button><button class="btn" data-a="restore">Open a backup file</button></div>
   <small>${mode === "cloud" ? "Your entries are saved to this private Claude page, so your phone and laptop show the same data." : "Your entries are saved in this browser on this device and are never sent anywhere."}</small></div>`;
+/* What was owed before the app. That money moved long ago and today's bank balance already knows about it, so an entry here
+   only says who owes whom. */
+const debtRow = (i) => `<div class="debt"><div class="two">${field("Who", input(`who${i}`, "", 'autocapitalize="words" maxlength="60" placeholder="Rahul"'))}${field("How much", moneyIn(`amt${i}`, 0))}</div>${opts(`way${i}`, [["me", "I owe them"], ["they", "They owe me"]], "me", "Who owes whom", "seg quiet")}</div>`;
+const debtRows = () => `<small style="display:block;margin-bottom:10px">Money from before today. Your bank and cash stay as you typed them.</small><div class="debts">${debtRow(0)}</div><button type="button" class="btn sm" data-a="moredebt">Add another person</button>`;
+ACT.moredebt = (el) => { const box = $(".debts", el.parentElement), i = box.children.length; box.insertAdjacentHTML("beforeend", debtRow(i)); $(`[name=who${i}]`, box).focus(); };
+function readDebts(form) {
+  const list = [], n = $$(".debt", form).length;
+  for (let i = 0; i < n; i++) {
+    const [w, a] = ["who", "amt"].map((k) => $(`[name=${k}${i}]`, form)), who = w.value.trim(), raw = a.value.trim(), v = raw ? money(raw) : 0;
+    if (!who && !raw) continue;
+    if (!who) return { bad: `Who is the ${raw} with?`, el: w };
+    if (!(v > 0)) return { bad: raw ? `The amount for ${who} is not a number above zero.` : `How much is it with ${who}?`, el: a };
+    list.push({ who, v, way: $(`[name=way${i}]:checked`, form).value });
+  }
+  return { list };
+}
+const debtOps = (list) => {
+  if (!list.length) return [];
+  const fr = friendAcc()?.id || "friends", bf = beforeAcc()?.id || "before", now = Date.now();
+  return [...needFriends(), ...needBefore(), ...list.map((x, i) => rec("txns", { type: "transfer", date: today(), amount: x.v, account: x.way === "me" ? fr : bf, to: x.way === "me" ? bf : fr, person: x.who, note: "", tags: [], created: now + i }))];
+};
+const badDebt = (form, q) => { const d = q.el.closest("details"); if (d) d.open = true; q.el.focus(); return fail(form, q.bad); };
+ACT.olddebt = () => sheet("What was owed before", `<form data-f="debts">${debtRows()}${errLine}<div class="btns foot"><button class="btn main">Save</button></div></form>`);
+FORM.debts = async (form) => {
+  const q = readDebts(form);
+  if (q.bad) return badDebt(form, q);
+  if (!q.list.length) return badDebt(form, { bad: "Type a name and an amount.", el: $("[name=who0]", form) });
+  closeSheet();
+  await save(debtOps(q.list), q.list.length === 1 ? q.list[0].way === "me" ? `You owe ${q.list[0].who} ${f(q.list[0].v)}` : `${q.list[0].who} owes you ${f(q.list[0].v)}` : `${q.list.length} people added`, { sound: "saved", info: "Money left did not change." });
+};
 // Not everybody has a salary. Without a fixed monthly amount, the days are counted to the date somebody picks, and to the
 // end of the month when that date has passed or none was picked.
 const goodUntil = (d) => okDay(d) && d >= today(), dayAfter = (d) => d === monthEnd(today()) ? undefined : addDays(d, 1);
@@ -35,7 +66,9 @@ FORM.welcome = async (form) => {
   }
   if (v.income && !(isDate(d.next) && d.next >= today())) return fail(form, "Pick today or a later date for your next money.");
   if (!v.income && !goodUntil(d.until)) return fail(form, "Pick today or a later date for how long this money must last.");
-  const now = Date.now(), ops = baseCats(now);
+  const owed = readDebts(form);
+  if (owed.bad) return badDebt(form, owed);
+  const now = Date.now(), ops = [...baseCats(now), ...debtOps(owed.list)];
   ops.push(rec("accounts", { id: "bank1", name: "Bank / UPI", type: "bank", opening: v.bank, rank: 0 }), rec("accounts", { id: "cash", name: "Cash", type: "cash", opening: v.cash, rank: 1 }));
   if (v.owed || v.limit) ops.push(rec("accounts", { id: "card", name: "Credit card", type: "card", opening: -v.owed, limit: v.limit, rank: 2 }));
   if (v.income) ops.push(rec("recur", { id: "r-home", type: "income", name: "Monthly money", amount: v.income, account: "bank1", cat: "home", freq: "monthly", every: 1, start: d.next }));
@@ -103,8 +136,15 @@ VIEW.home = () => {
   <div class="stack">
   ${due.length ? panel("Due this week", `<ul class="rows">${due.map(dueRow).join("")}</ul>`) : ""}
   ${g ? (() => { const q = goalState(state, g, d); return panel(g.name, `<p style="margin-bottom:10px"><b>${m(q.saved)}</b> of ${m(g.target)}</p>${bar(q.pct)}`, `<button class="link" data-a="fund" data-id="${esc(g.id)}">Add money</button>`); })() : ""}
+  ${owePanel(p)}
   ${recent.length ? panel("Latest", `<ul class="rows">${recent.map((t) => row(t)).join("")}</ul>`, '<button class="link" data-a="go" data-to="entries">All entries</button>') : ""}</div></div>`;
 };
+// Old debts are not in any other number on this page, so say them here.
+function owePanel(p) {
+  const l = friendBalances(state), sum = (s) => l.reduce((a, x) => a + Math.max(0, x.balance * s), 0), owe = sum(-1), owed = sum(1), held = l.reduce((a, x) => a + x.aside, 0);
+  if (!owe && !owed) return "";
+  return panel("Money with people", `${pair([["They owe you", owed, "owed"], ["You owe", owe, "owe"]])}<small style="display:block;margin-top:8px">${owe ? held === owe ? "What you owe is kept out of safe per day." : held ? `${m(held)} of it is kept out of safe per day.` : "What you owe is not taken out of safe per day." : "Not counted until it comes back."}</small>`, '<button class="link" data-a="go" data-to="plan-friends">See who</button>');
+}
 const headBtns = () => `<button class="icb" data-a="priv" aria-pressed="${!!conf().privacy}" aria-label="${conf().privacy ? "Show amounts" : "Hide amounts"}">${icon(conf().privacy ? "hide" : "eye")}</button><button class="icb" data-a="go" data-to="prefs" aria-label="Settings">${icon("gear")}</button>`;
 const demoBar = () => conf().demo ? '<div class="demo"><span>This is sample data</span><button class="btn sm" data-a="unsample">Remove it</button></div>' : "";
 const quickForm = () => `<form class="quick" data-f="quick"><label class="sr" for="q">Type what you spent, or ask a question</label><textarea id="q" name="q" rows="1" autocomplete="off" autocapitalize="off" enterkeyhint="send" placeholder="lunch 120, auto 60, or ask me"></textarea><button class="btn main sm" id="qb" aria-label="Send">${icon("up")}</button></form>`;
@@ -115,8 +155,9 @@ ACT.how = () => {
   const p = dayPlan(state, today()), b = balances(state, today()), L = (n, v, sign = "") => `<li class="row"><span class="t"><b>${esc(n)}</b></span><span class="amt">${sign}${m(v)}</span></li>`;
   sheet("How this is worked out", `<ul class="rows">${accs((a) => LIVE_TYPES.includes(a.type)).map((a) => `<li><button class="row" data-a="account" data-id="${esc(a.id)}"><span class="t"><b>${esc(a.name)}</b>${a.type === "card" ? "<small>what you owe counts against you</small>" : ""}</span><span class="amt">${m(b[a.id])}</span></button></li>`).join("")}
   ${p.capped ? L(`Monthly limit ${f(conf().cap)}, still unspent`, p.capLeft) : ""}<li class="row"><span class="t"><b>Money left</b><small>${p.capped ? "The limit is lower than your balance, so it decides" : "All of the above added up"}</small></span><span class="amt">${m(p.left)}</span></li>
-  ${p.billTotal ? L(`Bills due by ${niceDate(p.end)}`, p.billTotal, "−") : ""}${p.goalTotal ? L("Goal money not set aside yet", p.goalTotal, "−") : ""}
-  <li class="row"><span class="t"><b>Safe per day</b><small class="wrap">${m(Math.max(0, p.free + p.spentToday))} free this morning, over ${plural(p.days, "day")} to ${niceDate(p.end)}${p.capped ? "" : p.fixed ? ", the day before your next income" : p.assumed ? ", the end of the month" : ", the date you picked"}. Rounded down.</small></span><span class="amt">${m(p.perDay)}</span></li></ul>
+  ${p.billTotal ? L(`Bills due by ${niceDate(p.end)}`, p.billTotal, "−") : ""}${p.goalTotal ? L("Goal money not set aside yet", p.goalTotal, "−") : ""}${p.owedTotal ? L("Kept aside to pay people back", p.owedTotal, "−") : ""}
+  <li class="row"><span class="t"><b>Safe per day</b><small class="wrap">${m(Math.max(0, p.free + p.spentToday))} free this morning, over ${plural(p.days, "day")} to ${niceDate(p.end)}${p.capped ? "" : p.fixed ? ", the day before your next income" : p.assumed ? ", the end of the month" : ", the date you picked"}. Rounded down.</small></span><span class="amt">${m(p.perDay)}</span></li>
+  ${p.oldDebt ? `<li class="row"><span class="t"><b>You owe from before</b><small class="wrap">Not taken out above. Pay it back in parts, and log each part.</small></span><span class="amt">${m(p.oldDebt)}</span></li>` : ""}</ul>
   <p class="note ${{ watch: "warn", bad: "bad" }[p.health] || ""}" style="margin-top:12px"><b>${TONE[p.health]}.</b> ${Math.round(p.fill * 100)}% of the money is left, with ${Math.round(p.timeLeft * 100)}% of the month to go. Lit marks on the orb's rim are days of the month already gone. If the liquid is lower than the unlit part of the rim, money is running out faster than the month.</p>
   ${p.fixed || p.capped ? "" : `<form data-f="until" style="margin-top:16px">${field("This money must last until", input("until", p.end, 'type="date"'), "Change it when money comes in.")}${errLine}<button class="btn main">Save the date</button></form>`}
   <div class="btns" style="margin-top:14px"><button class="btn" data-a="go" data-to="prefs">Fix a balance</button></div>`);
@@ -218,6 +259,7 @@ FORM.quick = async () => {
   const b = $("#qb").getBoundingClientRect(), from = { x: b.x + b.width / 2, y: b.y + b.height / 2 }, now = Date.now(), ops = [], unsure = {}, ids = [], hold = r.items.filter((i) => i.doubt);
   const go = r.items.filter((i) => !i.doubt);
   if (go.some((i) => i.t && [i.t.account, i.t.to].includes("friends"))) ops.push(...needFriends());
+  if (go.some((i) => i.t && [i.t.account, i.t.to].includes("before"))) ops.push(...needBefore());
   go.forEach((i, n) => {
     if (i.bill) return ops.push(rec("recur", { ...i.bill, start: d }));
     const bad = checkTxn(i.t, withOps(ops));
@@ -232,8 +274,9 @@ FORM.quick = async () => {
   const one = ids.length === 1 && go.length === 1 && !Object.keys(unsure).length && !hold.length && !r.misses.length, t = go.find((i) => i.t)?.t;
   if (one) {
     SAID = null;
-    const info = t.gave ? `For ${t.person}, ${t.gave === "maybe" ? "may come back" : "your treat"}` : go[0].kind === "got" ? `${t.person} paid you back` : go[0].kind === "lend" ? `Given to ${t.person}` : go[0].kind === "back" ? `From ${t.person}` : t.parts ? `${catName(t.parts[0].cat)}, ${accName(t.account)}${t.label ? `, ${t.label}` : ""}${t.date === d ? "" : `, ${dayName(t.date).toLowerCase()}`}${t.time ? `, ${niceTime(t.time)}` : ""}` : `${accName(t.account)} to ${accName(t.to)}`;
-    await keep(save(ops, `${f(t.amount)} saved`, { sound: "saved", act: { a: "edit", id: ids[0], text: "Edit" }, after: () => landed(t, from), info }));
+    const plainDebt = ["owe", "owed"].includes(go[0].kind), after = t.person && friendBook(withOps(ops)).find((x) => x.key === t.person.trim().toLowerCase())?.balance || 0, wasOwed = go[0].kind === "lend" && (friendBook(state).find((x) => x.key === t.person.trim().toLowerCase())?.balance || 0) < 0;
+    const info = plainDebt ? `Money left did not change.${t.aside ? " Kept out of safe per day." : ""}` : wasOwed ? after < 0 ? `You still owe ${t.person} ${f(-after)}` : after > 0 ? `${t.person} now owes you ${f(after)}` : `You and ${t.person} are square` : t.gave ? `For ${t.person}, ${t.gave === "maybe" ? "may come back" : "your treat"}` : go[0].kind === "got" ? `${t.person} paid you back` : go[0].kind === "lend" ? `Given to ${t.person}` : go[0].kind === "back" ? `From ${t.person}` : t.parts ? `${catName(t.parts[0].cat)}, ${accName(t.account)}${t.label ? `, ${t.label}` : ""}${t.date === d ? "" : `, ${dayName(t.date).toLowerCase()}`}${t.time ? `, ${niceTime(t.time)}` : ""}` : `${accName(t.account)} to ${accName(t.to)}`;
+    await keep(save(ops, plainDebt ? after < 0 ? `You owe ${t.person} ${f(-after)}` : after > 0 ? `${t.person} owes you ${f(after)}` : `You and ${t.person} are square` : `${f(t.amount)} saved`, { sound: "saved", act: { a: "edit", id: ids[0], text: "Edit" }, after: () => landed(t, from), info }));
     if (HOVER.matches) $("#q")?.focus();
     return;
   }
@@ -249,6 +292,9 @@ const landed = (t, from) => { Orb.splash(); if (t.type === "expense") fly(from, 
 const withOps = (ops) => { const N = { ...state }; for (const o of ops) N[o.t] = { ...N[o.t], [o.id]: o.v }; return N; };
 function needFriends() {
   return friendAcc() ? [] : [rec("accounts", { id: "friends", name: "Friends", type: "friends", opening: 0, rank: 8 })];
+}
+function needBefore() {
+  return beforeAcc() ? [] : [rec("accounts", { id: "before", name: "From before", type: "before", opening: 0, rank: 9 })];
 }
 ACT.again = async (el) => {
   const o = state.txns[el.dataset.id], b = el.getBoundingClientRect(), t = { type: "expense", date: today(), time: nowTime(), amount: o.amount, account: o.account, note: o.note, tags: o.tags || [], parts: o.parts, label: o.label };

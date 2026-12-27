@@ -11,11 +11,14 @@ function money(text) {
   return parts.some((x) => x === null) ? null : parts.reduce((a, b) => a + b, 0);
 }
 const m = (v, key) => `<span class="m num"${key ? ` data-n="${esc(key)}"` : ""}>${typeof v === "number" ? f(v) : v}</span>`;
+// Two amounts side by side, small enough to stay on one line on a phone.
+const pair = (list) => { const n = Math.max(...list.map(([, v]) => f(v).length)), z = n <= 7 ? 28 : n <= 9 ? 23 : n <= 11 ? 19 : 15; return `<div class="two">${list.map(([t, v, k]) => `<div><span class="dim">${esc(t)}</span><p class="big" style="font-size:${z}px;white-space:nowrap">${m(v, k)}</p></div>`).join("")}</div>`; };
 const byRank = (a, b) => (a.rank ?? 99) - (b.rank ?? 99) || (a.created || 0) - (b.created || 0);
-const accs = (fn = () => true) => vals(state, "accounts").filter((a) => !a.archived && fn(a)).sort(byRank);
+const accs = (fn = () => true) => vals(state, "accounts").filter((a) => !a.archived && a.type !== "before" && fn(a)).sort(byRank);
 const cats = (kind = "expense") => vals(state, "cats").filter((c) => c.kind === kind && !c.archived).sort(byRank);
 const catName = (id) => state.cats[id]?.name || "Removed category", accName = (id) => state.accounts[id]?.name || "Removed method";
 const friendAcc = () => vals(state, "accounts").find((a) => a.type === "friends");
+const beforeAcc = () => vals(state, "accounts").find((a) => a.type === "before");
 const nowTime = () => clockOf(new Date());
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];

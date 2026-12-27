@@ -104,6 +104,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 input:not([type=checkbox],[type=radio],[type=range]),select,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:10px 14px;font-size:16px}select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(-45deg,transparent 50%,var(--dim) 50%);background-size:6px 6px;background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-repeat:no-repeat;padding-inline-end:34px}
 .quick textarea{border:0!important;background:none!important;padding-inline:0!important}.quick textarea::placeholder{white-space:nowrap}.search input,.amount input{border:0!important;background:none!important;padding:0!important}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.debt{display:grid;gap:10px}.debt+.debt{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.debts{margin-bottom:14px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}.opts label{position:relative;display:block}.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.opts span{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:14px;background:var(--sunk);font-weight:560;font-size:15px;transition:background var(--t),color var(--t)}.opts input:checked+span{background:var(--ac);color:var(--on)}.opts input:focus-visible+span{outline:3px solid var(--act);outline-offset:2px}
 .opts.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;background:var(--sunk);border-radius:15px;padding:3px}.opts.seg span{background:none;justify-content:center;border-radius:12px;padding:8px 6px}.opts.seg input:checked+span{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
 fieldset{display:grid;gap:8px}legend{margin-bottom:8px}
@@ -252,7 +253,8 @@ var ACC_TYPES = {
   friends: "Friends",
   savings: "Savings",
   invest: "Investments",
-  loan: "Loan"
+  loan: "Loan",
+  before: "From before"
 };
 var SPEND = /* @__PURE__ */ new Set(["bank", "cash", "wallet"]);
 var isSpendable = (a) => !!a && (SPEND.has(a.type) || a.type === "card");
@@ -270,7 +272,12 @@ var spendable = (S, asOf) => {
   const b = balances(S, asOf);
   return vals(S, "accounts").filter(isSpendable).reduce((s, a) => s + b[a.id], 0);
 };
-var netWorth = (S, asOf) => Object.values(balances(S, asOf)).reduce((s, v) => s + v, 0);
+/* What was already owed when the app started, or is owed without any money moving now, is a move between the friends account
+   and one account of type "before". It changes who owes whom and nothing else: no payment method, no spending, no income.
+   aside: true on such an entry means it is money to pay back soon, so it is kept out of safe per day. */
+var isBefore = (S, id) => S.accounts[id]?.type === "before";
+var onlyOwed = (S, t) => t.type === "transfer" && (isBefore(S, t.account) || isBefore(S, t.to));
+var netWorth = (S, asOf) => Object.entries(balances(S, asOf)).reduce((s, [a, v]) => s + (isBefore(S, a) ? 0 : v), 0);
 // Times are "HH:MM" on a 24-hour clock and are optional. Older entries have none.
 var isTime = (x) => /^([01]\d|2[0-3]):[0-5]\d$/.test(x || "");
 var clockOf = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -313,7 +320,7 @@ var WHOLE = {
   impulses: (r) => isText(r.name) && isPaise(r.amount) && r.amount > 0 && ["waiting", "skipped", "bought"].includes(r.status) && Number.isFinite(r.ready),
   reviews: (r) => okDay(r.id), checkins: (r) => okDay(r.id), exports: (r) => orNone(r.ids, (o) => typeof o === "object"), badges: () => true, tomb: (r) => r.id.includes(":")
 };
-var SOFT = { created: [Number.isFinite, 0], u: [Number.isFinite, 0], rank: [Number.isFinite, 99], decided: [Number.isFinite, 0], at: [Number.isFinite, 0], tags: [(l) => Array.isArray(l) && l.every((x) => typeof x === "string"), []], time: [(x) => isTime(x), undefined], label: [(x) => ["", "need", "want", "regret"].includes(x), undefined], gave: [(x) => ["maybe", "gone", "gift"].includes(x), undefined], ...Object.fromEntries(["note", "person", "icon", "mm", "action", "win", "of", "goal", "recur", "recurDate", "importKey"].map((k) => [k, [(x) => typeof x === "string", undefined]])) };
+var SOFT = { created: [Number.isFinite, 0], u: [Number.isFinite, 0], rank: [Number.isFinite, 99], decided: [Number.isFinite, 0], at: [Number.isFinite, 0], tags: [(l) => Array.isArray(l) && l.every((x) => typeof x === "string"), []], time: [(x) => isTime(x), undefined], label: [(x) => ["", "need", "want", "regret"].includes(x), undefined], gave: [(x) => ["maybe", "gone", "gift"].includes(x), undefined], aside: [(x) => x === true, undefined], ...Object.fromEntries(["note", "person", "icon", "mm", "action", "win", "of", "goal", "recur", "recurDate", "importKey"].map((k) => [k, [(x) => typeof x === "string", undefined]])) };
 var canFormat = (o) => { try { new Intl.NumberFormat(o.locale || "en-IN", { style: "currency", currency: o.code || "INR" }).format(1); return true; } catch { return false; } };
 var SETTINGS = { code: (x) => typeof x === "string" && canFormat({ code: x }), locale: (x) => typeof x === "string" && canFormat({ locale: x }), dec: (x) => [0, 2, 3].includes(x), cap: (x) => isPaise(x) && x >= 0, hourly: (x) => isPaise(x) && x >= 0, workHours: (x) => x > 0 && x <= 744, volume: (x) => x >= 0 && x <= 1, nextIncome: (x) => okDay(x) };
 function wholeRec(t, id, r) {
@@ -470,12 +477,14 @@ var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct",
 var niceDate = (d) => `${+d.slice(8)} ${MON[+d.slice(5, 7) - 1]}`;
 var niceMonth = (ym2) => `${MON[+ym2.slice(5, 7) - 1]} ${ym2.slice(0, 4)}`;
 /* Every friend with their full history, oldest entry first. v is what the entry did to the balance:
-   above zero they owe you more, below zero they owe you less. since is when the balance last left zero or changed sides. */
+   above zero they owe you more, below zero they owe you less. since is when the balance last left zero or changed sides.
+   What you owe is in two parts: aside is money to keep back for them, old is a debt from before the app. Paying back
+   uses up what was kept aside first. */
 function friendBook(S) {
   const o = {};
   for (const t of vals(S, "txns")) for (const [a, v] of effects(t)) if (S.accounts[a]?.type === "friends") {
     const p = (t.person || "Someone").trim(), k = p.toLowerCase();
-    (o[k] ||= { key: k, person: p, balance: 0, since: "", last: "", from: 0, got: 0, items: [] }).items.push({ t, v, after: 0 });
+    (o[k] ||= { key: k, person: p, balance: 0, since: "", before: false, last: "", from: 0, got: 0, aside: 0, old: 0, items: [] }).items.push({ t, v, after: 0 });
   }
   return Object.values(o).map((x) => {
     x.items.sort((a, b) => byWhen(a.t, b.t));
@@ -484,13 +493,17 @@ function friendBook(S) {
       i.was = was;
       i.after = x.balance += i.v;
       if (i.v > 0) x.from += i.v; else x.got -= i.v;
-      if (Math.sign(was) !== Math.sign(i.after)) x.since = i.t.date;
+      const before = onlyOwed(S, i.t) && !i.t.aside, more = Math.max(0, -i.after) - Math.max(0, -was);
+      if (more > 0) x[before ? "old" : "aside"] += more;
+      else { const a = Math.min(x.aside, -more); x.aside -= a; x.old -= -more - a; }
+      if (Math.sign(was) !== Math.sign(i.after)) { x.since = i.t.date; x.before = before; }
       x.last = i.t.date;
     }
     return x;
   });
 }
 var friendBalances = (S) => friendBook(S).filter((x) => x.balance !== 0);
+var sinceOf = (x) => x.before ? "from before" : `since ${niceDate(x.since)}`;
 
 /* Money paid for someone that is not a plain loan. On an expense, "gave" says which kind:
      maybe  it may come back. It stays open until you say it came back or you let it go.
@@ -529,7 +542,7 @@ function refundOf(t, v, account) {
 // Will they pay you back? Goes by what you answered last time, for small amounts and bigger ones apart.
 var SMALL = 5000;
 function willOf(S, name, v) {
-  const k = name.trim().toLowerCase(), said = (t) => t.type === "transfer" && S.accounts[t.to]?.type === "friends" ? "yes" : t.type !== "expense" || !t.gave ? null : t.gave === "gift" ? "no" : "maybe";
+  const k = name.trim().toLowerCase(), said = (t) => onlyOwed(S, t) ? null : t.type === "transfer" && S.accounts[t.to]?.type === "friends" ? "yes" : t.type !== "expense" || !t.gave ? null : t.gave === "gift" ? "no" : "maybe";
   const l = vals(S, "txns").filter((t) => t.person && t.person.trim().toLowerCase() === k && said(t)).sort((a, b) => b.created - a.created), same = l.find((t) => t.amount <= SMALL === v <= SMALL);
   if (same) return said(same);
   if (l.length ? said(l[0]) === "no" : isClose(name)) return "no";
@@ -561,7 +574,7 @@ function usual(S, type, field2) {
 }
 var DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 function streak(S, today2) {
-  const days = /* @__PURE__ */ new Set([...vals(S, "txns").filter((t) => !t.recur).map((t) => t.date), ...Object.keys(S.checkins)]);
+  const days = /* @__PURE__ */ new Set([...vals(S, "txns").filter((t) => !t.recur && !onlyOwed(S, t)).map((t) => t.date), ...Object.keys(S.checkins)]);
   const done2 = days.has(today2);
   let d = done2 ? today2 : addDays(today2, -1), n = 0, since = 7, first = [...days].sort()[0];
   const forgiven = [];
@@ -617,7 +630,7 @@ function monthReport(S, ym2, today2) {
   const spent = totalSpent(S, a, z), income = totalIncome(S, a, z), now = spendByCat(S, a, z), before = spendByCat(S, ...prev);
   const prevSpent = totalSpent(S, ...prev), hasPrev = vals(S, "txns").some((t) => t.date >= prev[0] && t.date <= prev[1]);
   let saved = 0, drawn = 0, lent = 0;
-  for (const t of vals(S, "txns")) if (t.type === "transfer" && t.date >= a && t.date <= z) {
+  for (const t of vals(S, "txns")) if (t.type === "transfer" && !onlyOwed(S, t) && t.date >= a && t.date <= z) {
     const A = S.accounts[t.account]?.type, B2 = S.accounts[t.to]?.type;
     if (B2 === "savings" || B2 === "invest") saved += t.amount;
     if (A === "savings") saved -= t.amount;
@@ -700,7 +713,8 @@ const monthEnd = (d) => monthRange(monthOf(d))[1];
 
 /* Money left, and what is safe per day.
    left   = what is in your spending accounts, minus what you owe on cards (or what remains of your monthly limit, if that is less)
-   free   = left, minus bills due before the money runs out or renews, minus goal money not yet set aside
+   free   = left, minus bills due before the money runs out or renews, minus goal money not yet set aside, minus money
+            you borrowed or have to pay back. Debts from before the app are not taken out: they would leave nothing to live on.
    perDay = free at the start of today, divided by the days it has to last */
 function dayPlan(S, today) {
   const c = cfg(S), ym = monthOf(today), have = spendable(S, today), spent = totalSpent(S, ym + "-01", today);
@@ -710,15 +724,17 @@ function dayPlan(S, today) {
   const bills = pending(S, end, ["expense", "transfer"]).map((o) => ({ ...o, cost: capped && o.r.type !== "expense" ? 0 : -spendEffect(S, o.r) })).filter((o) => o.cost > 0 && !o.r.goal);
   const billTotal = bills.reduce((s, b) => s + b.cost, 0);
   const goalTotal = capped ? 0 : activeGoals(S).reduce((s, g) => s + goalState(S, g, today).due, 0);
+  const owes = friendBook(S), held = owes.reduce((s, x) => s + x.aside, 0), oldDebt = owes.reduce((s, x) => s + x.old, 0);
+  const owedTotal = capped ? Math.max(0, held - (have - left)) : held;      // money above the monthly limit can pay it first
   let today$ = 0;
   eachSpend(S, today, today, (_, v, t) => { if (!t.recur && isSpendable(S.accounts[t.account])) today$ += v; });
-  const free = left - billTotal - goalTotal, morning = free + today$;
+  const free = left - billTotal - goalTotal - owedTotal, morning = free + today$;
   const perDay = free > 0 && morning > 0 ? Math.floor(morning / days / 100) * 100 : 0;
   // the orb: how much of this month's money is still there, against how much of the month is still there
   const pool = Math.max(0, left) + Math.max(0, spent), fill = pool > 0 ? Math.max(0, left) / pool : 0;
   const dim = daysIn(ym), timeLeft = (dim - +today.slice(8) + 1) / dim;
   const health = !pool ? "idle" : left <= 0 || free < 0 || fill < 0.06 || fill < timeLeft * 0.35 ? "bad" : fill < 0.22 || fill < timeLeft * 0.75 ? "watch" : "ok";
-  return { have, capLeft, capped, left, spent, bills, billTotal, goalTotal, free, days, end, next: pay.next, assumed: pay.assumed, fixed: !!pay.who, spentToday: today$, perDay, todayLeft: perDay - today$, pool, fill, timeLeft, health };
+  return { have, capLeft, capped, left, spent, bills, billTotal, goalTotal, owedTotal, oldDebt, free, days, end, next: pay.next, assumed: pay.assumed, fixed: !!pay.who, spentToday: today$, perDay, todayLeft: perDay - today$, pool, fill, timeLeft, health };
 }
 
 // Income that is really your own savings or investments coming back does not count as earned.
@@ -828,7 +844,7 @@ function weekReport(S, today) {
   const [a, z] = weekday(today) === 0 ? weekSpan(today) : weekSpan(addDays(weekStart(today), -1)), pa = addDays(a, -7), pz = addDays(a, -1);
   const spent = totalSpent(S, a, z), before = totalSpent(S, pa, pz), by = Object.entries(spendByCat(S, a, z)).filter((x) => x[1] > 0).sort((x, y) => y[1] - x[1]);
   const wants = vals(S, "txns").filter((t) => t.type === "expense" && !t.recur && t.date >= a && t.date <= z && needOf(S, t) !== "need").sort((x, y) => y.amount - x.amount);
-  const days = new Set(vals(S, "txns").filter((t) => t.date >= a && t.date <= z).map((t) => t.date)), quiet = Object.keys(S.checkins).filter((d) => d >= a && d <= z && !days.has(d)).length;
+  const days = new Set(vals(S, "txns").filter((t) => t.date >= a && t.date <= z && !onlyOwed(S, t)).map((t) => t.date)), quiet = Object.keys(S.checkins).filter((d) => d >= a && d <= z && !days.has(d)).length;
   const f = (v) => fmt(v, cfg(S)), ideas = [], top = by.find(([c]) => !S.cats[c]?.essential) || by[0], round = (v) => Math.max(5e3, Math.floor(v / 5e3) * 5e3);
   if (top && S.cats[top[0]]) ideas.push(`Keep ${S.cats[top[0]].name} under ${f(round(top[1] * 0.7))}`);
   if (wants[0] && wants[0].amount >= 2e4) ideas.push(`Wait 24 hours before any want above ${f(round(wants[0].amount / 2))}`);
@@ -1040,6 +1056,7 @@ function tidyText(text) {
   s = s.replace(/(\d+(?:\.\d+)?) ?[x×*] ?(\d+)(?![\d.])/gi, (_, a, b) => ` ₹${Math.round(+a * +b * 100) / 100} `);
   s = s.replace(/([,;&])/g, " $1 ").replace(/\.(?=\s)/g, " . ").replace(/([!?])/g, " ").replace(/ +/g, " ");
   s = s.replace(/(\p{L})[-=:](?=[₹\d])/gu, "$1 ");
+  s = s.replace(/\b(?:the )?(?:other|another) (?:one|guy|person|friend)(?= (?:owes?|has|have|should|will|must)\b)/gi, "someone");      // before "one" becomes a number, and apart from "my friend"
   s = wordNumbers(s);
   s = s.replace(new RegExp(`(\\d+(?:\\.\\d+)?) ?(${UNIT})\\b`, "gi"), "$1$2");
   s = s.replace(/(^|\s)(\+)\s?(?:₹|rs\.? ?)?(?=\d)/gi, "$1 @in ");
@@ -1106,7 +1123,7 @@ function understand(S, text, today, now) {
     if (p.date) day = p.date;
     const item = meaning(S, W, M, p, caps, today);
     if (!item) { out.misses.push(clean(p.t)); continue; }
-    item.date = p.date || all.date || day || today;
+    item.date = item.now ? today : p.date || all.date || day || today;
     if (item.t) item.t.date = item.date;
     const tm = item.t && (p.time || all.time);
     if (tm) {
@@ -1183,16 +1200,30 @@ function noteOf(t) {
   const n = w.join(" ").replace(/ for (?:about|around)?$/i, "").slice(0, 200);
   return n && cap1(n);
 }
+// "i have to give rahul 1000" has not happened yet, so no money may leave an account for it.
+const MUST = "(?:^ (?:and )?(?:i |we )?|\\bi |\\bi'?m )(?:(?:still|also|just) )?(?:am )?(?:(?:have|need|got|supposed|ought|yet) to|should|must|gotta|will|gonna) ", HAND = "(?:give|pay|return|repay|send|transfer)(?: back)?";
+const PAL = "(?:(?:my|our|a|one|the|another|other) )*(?:(?:friend|frnd|roommate|classmate|senior|junior) )?(\\p{L}+)", SOMEONE = /^(friend|frnd|roommate|classmate|senior|junior|someone|somebody|one)$/;
+const BEFORE = /\b(?:from|since) (?:long |a long time )?(?:before|earlier|last (?:year|month|sem(?:ester)?))\b|\blong (?:back|ago)\b|\bbefore(?= *[#.]? *$)|\b(?:an? )?old (?:debts?|loans?|dues?)\b/gi;
+/* A sentence about who owes whom, where no money moves now. Returns the person, which way, whether it is from before the
+   app, and what is left of the words. */
+function owing(text, known) {
+  const old = new RegExp(BEFORE.source, "i").test(text), q = text.replace(BEFORE, " ").replace(/\b(?:still|already|in total|totally)\b/gi, " ").replace(/ +/g, " ");
+  const at = (way, list, loose = true) => { for (const re of list) { const x = q.match(new RegExp(re, "iu")), n = x?.[1]; if (n && (known(n.toLowerCase(), loose) || SOMEONE.test(n.toLowerCase()))) return { way, old, n, rest: q.replace(x[0], " ").replace(/\b(?:back|me|them|him|her)\b/gi, " ") }; } return null; };
+  return at("owe", [`\\bi owe # to ${PAL}`, `\\bi (?:owe|owed) ${PAL}`, `^ (?:and )?owe (?:# to )?${PAL}`, `${MUST}${HAND} (?:# )?(?:back )?(?:to )?${PAL}`, `^ (?:# )?to ${HAND} (?:# )?(?:back )?(?:to )?${PAL}`, `^ (\\p{L}+?)(?:i?nu|kku|kk)? # kodu(?:kk|k)a(?:nam|n)\\b`, `^ (\\p{L}+) ko # (?:dena|dene)(?: hai| he| h)?\\b`, ...(old ? [`\\b(?:borrowed|took|taken)\\b.*?\\bfrom ${PAL}`] : [])])
+    || at("owed", [`^ (?:and )?${PAL} (?:owes?|owed) (?:me )?`, `${MUST}(?:get|collect|receive|take)(?: back)? (?:# )?(?:back )?from ${PAL}`, `^ (?:# )?to (?:get|collect|receive) (?:# )?(?:back )?from ${PAL}`, ...(old ? [`\\b(?:lent|loaned|gave|given)(?: #)?(?: to)? ${PAL}`] : [])])
+    || at("owed", [`^ (?:and )?${PAL} (?:(?:has|have|needs?|yet|(?:is )?supposed) to|should|must|will) ${HAND}`], false);
+}
 function meaning(S, W, M, p, caps, today) {
   const a = price(p.t);
   if (!a || !(a.v > 0) || !Number.isSafeInteger(a.v)) return null;
+  const whole = a.rest.replace(/ +/g, " "), must = new RegExp(MUST + HAND + "\\b", "i").test(whole);
   // Did they say whether it is coming back? Take that out of the words, so it does not end up in the note.
   let tone = null;
   const says = (t, re) => { if (re.test(a.rest)) { tone ??= t; a.rest = a.rest.replace(re, " "); } };
   says("no", /\b(?:(?:as )?my treat\b|treat\b|for free|(?:and |but )?(?:he|she|they)? ?(?:no need|need ?n[o']?t|does ?n[o']?t have|won'?t|will not|not going|never)(?: to)? (?:pay|return|give)\b[^#]*)/i);
   says("maybe", /\b(?:and |but )?(?:i |i'?m )?(?:may ?be|might|not sure|idk|dunno|(?:do not|don'?t) know|no idea|let'?s see)\b(?:(?: (?:if|whether|when))?(?: \p{L}+)? (?:will|would|can|might|may|pays|returns|gives)(?: (?:pay|return|give))?(?: (?:me|it))*(?: back)?|[^#]*$|)/iu);
   says("maybe", /\b(?:and |but )?(?:if (?:he|she|they)|(?:he|she|they)? ?may (?:or|not|pay|return|give|come))\b(?:[^#]*$|)/i);
-  says("yes", /\b(?:and |but )?(?:he|she|they)?(?: (?:said|says|told me|promised))?(?: (?:he|she|they))? ?(?:will|'ll|gonna|should|has to|have to|must) (?:pay|return|give)\b[^#]*/i);
+  if (!must) says("yes", /\b(?:and |but )?(?:he|she|they)?(?: (?:said|says|told me|promised))?(?: (?:he|she|they))? ?(?:will|'ll|gonna|should|has to|have to|must) (?:pay|return|give)\b[^#]*/i);
   if (/\b(gift|gifted|treated)\b/i.test(a.rest)) tone ??= "no";
   const s = a.rest.toLowerCase().replace(/ +/g, " "), fr = vals(S, "accounts").find((x) => x.type === "friends")?.id || "friends", bank = M.bank?.id || M.list[0]?.id;
   const isName = (w, strong) => !!w && !FAMILY.includes(w) && !CLOSE.has(w) && !NOBODY.has(w) && (W.people.has(w) || !FILL.has(w) && /^\p{L}{3,}$/u.test(w) && (caps.has(w) || strong && !known(W, w)));
@@ -1208,7 +1239,7 @@ function meaning(S, W, M, p, caps, today) {
   const nameOf = (n) => /^(gf|bf)$/.test(n) ? n.toUpperCase() : cap1(n);
   // Money for someone: a loan, a maybe or a treat. soft means only "for rahul" was said, so a new name gets asked about.
   const forWhom = (n, note, soft) => {
-    const old = W.people.has(n) || CLOSE.has(n), will = tone || (soft && !old ? "maybe" : willOf(S, n, a.v));
+    const old = W.people.has(n) || CLOSE.has(n), owes = !soft && friendBook(S).some((q) => q.key === n && q.balance < 0), will = tone || (owes ? "yes" : soft && !old ? "maybe" : willOf(S, n, a.v));
     if (will === "yes") return friend(n, false, note);
     const e = spend(note, { person: nameOf(n), gave: will === "no" ? "gift" : "maybe" });
     if (!note) e.sure = true;
@@ -1227,6 +1258,14 @@ function meaning(S, W, M, p, caps, today) {
   const move = (from, to, note, extra) => from && to && from !== to ? { kind: "move", sure: true, t: { type: "transfer", amount: a.v, account: from, to, note, tags: [], ...extra } } : null;
   let r, x;
 
+  // who owes whom. With a thing named, somebody paid for it. Without one, or from before, nothing moved.
+  const near0 = (n) => CLOSE.has(n) || FAMILY.includes(n) && n !== "home", o = !/\b(card|cc)\b/.test(s) && !/\b(?:split|shared?|divided)\b/.test(s) && owing(whole, (n, loose) => isName(n, true) || loose && near0(n));
+  if (o) {
+    const note = noteOf(o.rest), person = nameOf(SOMEONE.test(o.n.toLowerCase()) ? o.n.toLowerCase().replace("frnd", "friend") : o.n), bf = vals(S, "accounts").find((q) => q.type === "before")?.id || "before";
+    if (!note || o.old) return { kind: o.way, sure: true, now: must, t: { type: "transfer", amount: a.v, account: o.way === "owe" ? fr : bf, to: o.way === "owe" ? bf : fr, person, note, tags: [], ...(o.way === "owe" && !o.old ? { aside: true } : {}) } };
+    if (o.way === "owe") return spend(note, { account: fr, person });
+    return friend(o.n, false, note);
+  }
   // paying the card, cash machine, savings
   if (/\b(card|cc)\b.{0,12}\b(bill|due|dues|payment|repay|balance)\b|\b(paid off|recharged?|repaid|refilled|cleared?) (?:the |my )?(?:credit ?)?card\b/.test(s) && (r = move(bank, M.card?.id, "Card bill"))) return r;
   if (/\bwithdr[ae]w|\bwithdrawn\b|\batm\b/.test(s) && !/\b(zerodha|trading|groww|broker)\b/.test(s) && (r = move(bank, M.cash?.id, "Cash withdrawal"))) return r;
@@ -1280,6 +1319,7 @@ function meaning(S, W, M, p, caps, today) {
   const note = noteOf(a.rest);
   const e = spend(note);
   if (!note) e.sure = false;
+  if (must) e.doubt = true;                  // "have to pay the mess bill 2500" is not paid yet
   // A sentence with a number in it is not always spending. When nothing says it is, ask first.
   const odd = words(note).filter((w) => !FILL.has(w)).length;
   if (/\broll (no|number)\b|\broom (no |number )?#|\bcall \w+ at #|\b(meet\w*|class|exam|lecture|lab) (is )?(at|in|on) (room )?#|\b(otp|password|marks|percent(age)?)\b/.test(s) && !/\b(fee|fees|rent|paid|bill)\b/.test(s)) e.doubt = true;
@@ -1319,6 +1359,7 @@ function answer(S, text, today) {
   const c = cfg(S), f = (v) => fmt(v, c), W = learn(S), s = ` ${text.toLowerCase().replace(/[’‘]/g, "'").replace(/[?!.,]/g, " ").replace(/ +/g, " ").trim()} `, has = (re) => re.test(s), p = periodOf(s, today), P = dayPlan(S, today), out = (t, o = {}) => ({ text: t, ...o });
   const txns = vals(S, "txns"), ex = txns.filter((t) => t.type === "expense");
   const plural2 = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`, name = (id) => S.cats[id]?.name || "Other";
+  const uses = P.owedTotal ? "Bills, goals and what you have to pay back" : "Bills and goals";
   const HELP = ["How much on food last week?", "Can I afford 1500 shoes?", "Who owes me?", "Where is my money going?"];
   const amount = () => { const x = price(tidyText(text).replace(/¤?\b\d+ days?\b/g, " ")); return x?.v || 0; };
 
@@ -1330,9 +1371,9 @@ function answer(S, text, today) {
   if (room && !/\d/.test(s) && has(/\bcan i spend\b/)) return out(room.left > 0 ? `${f(Math.min(room.left, Math.max(0, P.free)))} more on ${catHere.name} this month, to stay in budget.` : `Nothing. ${catHere.name} is ${f(-room.left)} over its budget.`);
   if (has(/\b(afford|can i (buy|spend|get|order)|should i (buy|get|spend|order)|okay to (buy|spend)|worth buying)\b/) || /\d/.test(s) && has(/^ (is|are|would|will)\b.*\b(ok|okay|fine|too much|alright|worth it|good price|expensive)\b/)) {
     const v = amount();
-    if (!v) return has(/spend/) ? out(P.free <= 0 ? "Nothing. Bills and goals already use up what you have left." : `Up to ${f(Math.max(0, P.todayLeft))} today and still make it to ${niceDate(P.end)}.`) : out("How much is it? For example: can I afford 1500 shoes?");
+    if (!v) return has(/spend/) ? out(P.free <= 0 ? `Nothing. ${uses} already use up what you have left.` : `Up to ${f(Math.max(0, P.todayLeft))} today and still make it to ${niceDate(P.end)}.`) : out("How much is it? For example: can I afford 1500 shoes?");
     const g = mainGoal(S, today), after = Math.max(0, Math.floor((P.free + P.spentToday - v) / P.days / 100) * 100), item = noteOf(tidyText(text).replace(/[¤]?\d+(\.\d+)?/g, " ").replace(/\b(can|could|should|shall|i|afford|buy|get|order|spend|okay|to|worth|buying|now|for|a|an|the|new|this|rs)\b/gi, " ")), say = [];
-    if (v > P.free) say.push(`No. You have ${f(Math.max(0, P.free))} free after bills and goals, and this is ${f(v)}.`);
+    if (v > P.free) say.push(`No. You have ${f(Math.max(0, P.free))} free after ${uses.toLowerCase()}, and this is ${f(v)}.`);
     else if (v <= P.todayLeft) say.push(`Yes. It fits in the ${f(P.todayLeft)} you can still spend today.`);
     else say.push(`You have the money, but it is not free. Safe per day drops from ${f(P.perDay)} to ${f(after)} for the next ${plural2(P.days, "day")}.`);
     if (g?.monthly && v > P.todayLeft) say.push(`It equals ${plural2(Math.ceil(v * 30 / g.monthly), "day")} of saving for ${g.name}.`);
@@ -1351,7 +1392,7 @@ function answer(S, text, today) {
   const gb = gaveBook(S), his = who && gb.find((x) => x.key === who.person.toLowerCase()), open = gb.filter((x) => x.open).sort((x, y) => y.open - x.open), openSum = open.reduce((a, x) => a + x.open, 0), names = (l, v) => l.map((x) => `${x.person} ${f(v(x))}`).join(", "), people = { a: "go", to: "plan-friends", text: "See the list" };
   if (has(/\b(maybe|may|might|could)\b.*\b(back|return|pay)\b|\bmaybes?\b/) && !/\d/.test(s)) { const l = his ? open.filter((x) => x === his) : open; return out(l.length ? `${f(l.reduce((a, x) => a + x.open, 0))} may come back: ${names(l, (x) => x.open)}.` : his ? `Nothing from ${who.person} is waiting to come back.` : "Nothing is waiting to come back.", l.length ? { act: people } : {}); }
   if (!has(/\b(card|cc)\b/) && has(/\b(owe|owes|owed|debts?|lent|borrowed)\b/) || who && has(/\b(settle|balance|square)\b/)) {
-    if (who) return out(`${who.balance > 0 ? `${who.person} owes you ${f(who.balance)}, since ${niceDate(who.since)}.` : who.balance < 0 ? `You owe ${who.person} ${f(-who.balance)}, since ${niceDate(who.since)}.` : `You and ${who.person} are square.`}${his?.open ? ` Another ${f(his.open)} may come back.` : ""}`, who.balance ? { act: { a: "settle", id: who.person, text: "Settle it" } } : {});
+    if (who) return out(`${who.balance > 0 ? `${who.person} owes you ${f(who.balance)}, ${sinceOf(who)}.` : who.balance < 0 ? `You owe ${who.person} ${f(-who.balance)}, ${sinceOf(who)}.` : `You and ${who.person} are square.`}${his?.open ? ` Another ${f(his.open)} may come back.` : ""}`, who.balance ? { act: { a: "settle", id: who.person, text: "Settle it" } } : {});
     const mine = has(/\bdo i owe\b|\bi owe\b/), l = fr.filter((x) => mine ? x.balance < 0 : x.balance > 0).sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance));
     return out((l.length ? `${mine ? "You owe" : "You are owed"} ${f(l.reduce((a, x) => a + Math.abs(x.balance), 0))}: ${l.map((x) => `${x.person} ${f(Math.abs(x.balance))}`).join(", ")}.${mine ? "" : " Ask for the oldest one today."}` : mine ? "You owe nobody." : "Nobody owes you anything.") + (!mine && openSum ? ` ${f(openSum)} more may come back: ${names(open, (x) => x.open)}.` : ""));
   }
@@ -1360,7 +1401,7 @@ function answer(S, text, today) {
     const all = p.plain, a = all ? "0000" : p.a, z = all ? "9999" : p.z, when = all ? "so far" : p.n;
     if (!who) { const l = gb.map((x) => ({ person: x.person, v: keptIn(x, a, z) })).filter((x) => x.v).sort((x, y) => y.v - x.v); return out(l.length ? `${f(l.reduce((t, x) => t + x.v, 0))} on other people ${when}: ${names(l.slice(0, 5), (x) => x.v)}.` : `Nothing on other people ${when}.`, l.length ? { act: people } : {}); }
     const l = (his?.items || []).filter((i) => i.t.date >= a && i.t.date <= z && i.t.amount > i.got), v = l.reduce((t, i) => t + i.t.amount - i.got, 0);
-    const lent = txns.filter((t) => (t.person || "").toLowerCase() === who.person.toLowerCase() && S.accounts[t.to]?.type === "friends" && t.date >= a && t.date <= z).reduce((t, x) => t + x.amount, 0);
+    const lent = txns.filter((t) => !onlyOwed(S, t) && (t.person || "").toLowerCase() === who.person.toLowerCase() && S.accounts[t.to]?.type === "friends" && t.date >= a && t.date <= z).reduce((t, x) => t + x.amount, 0);
     return out(`${l.length ? `${f(v)} on ${who.person} ${when}, ${l.length === 1 ? "one time" : `across ${l.length} times`}.` : lent ? "" : `Nothing on ${who.person} ${when}.`}${lent ? `${l.length ? " You also" : "You"} lent ${who.person} ${f(lent)}${l.length ? "" : ` ${when}`}.` : ""}${who.balance > 0 ? ` ${f(who.balance)} is still owed to you.` : who.balance < 0 ? ` You owe ${who.person} ${f(-who.balance)}.` : ""}`, { ids: l.sort((x, y) => byWhen(y.t, x.t)).slice(0, 3).map((i) => i.t.id) });
   }
   // will it last
@@ -1398,9 +1439,9 @@ function answer(S, text, today) {
     return out(b ? `${say(b)}. You have used ${f(b.spent)} of ${f(b.limit)}.` : `${l.sort((x, y) => pctOf(y) - pctOf(x)).map(say).join(", ")}.`);
   }
   if (has(/\bstreak\b/)) { const q = streak(S, today); return out(`${plural2(q.count, "day")} in a row.${q.done ? "" : " Today is not logged yet."}`); }
-  if (has(/\b(safe|allowed to spend|per day|a day|each day|daily)\b/) && !has(/\b(average|avg|usually|normally|did i)\b/)) return out(P.free <= 0 ? "Nothing is safe to spend. Bills and goals already use up what is left." : `${f(P.perDay)} a day until ${niceDate(P.end)}. Today you have ${P.todayLeft >= 0 ? `${f(P.todayLeft)} left` : `gone ${f(-P.todayLeft)} over`}.`);
+  if (has(/\b(safe|allowed to spend|per day|a day|each day|daily)\b/) && !has(/\b(average|avg|usually|normally|did i)\b/)) return out(P.free <= 0 ? `Nothing is safe to spend. ${uses} already use up what is left.` : `${f(P.perDay)} a day until ${niceDate(P.end)}. Today you have ${P.todayLeft >= 0 ? `${f(P.todayLeft)} left` : `gone ${f(-P.todayLeft)} over`}.`);
   if (has(/\b(left|remaining|balance|have in|do i have|money in|how much money)\b|\bowe\b.*\b(card|cc)\b/) && !has(/\b(spent|spend|spending)\b/)) {
-    const a = vals(S, "accounts").filter((x) => !x.archived).find((x) => s.includes(` ${x.name.toLowerCase()} `)) || methods(S).out.map(([n, id]) => s.includes(` ${n.toLowerCase()} `) && S.accounts[id]).find(Boolean);
+    const a = vals(S, "accounts").filter((x) => !x.archived && x.type !== "before").find((x) => s.includes(` ${x.name.toLowerCase()} `)) || methods(S).out.map(([n, id]) => s.includes(` ${n.toLowerCase()} `) && S.accounts[id]).find(Boolean);
     if (a) { const b = balances(S, today)[a.id]; return out(a.type === "card" ? b < 0 ? `You owe ${f(-b)} on ${a.name}${a.limit ? `, out of a ${f(a.limit)} limit` : ""}.` : `You owe nothing on ${a.name}.` : `${f(b)} in ${a.name}.`); }
     return out(`${f(P.left)}, and it has to last ${plural2(P.days, "day")}, to ${niceDate(P.end)}.${P.billTotal ? ` ${f(P.billTotal)} of it is for bills.` : ""} That is ${f(P.perDay)} a day.`);
   }
@@ -1464,7 +1505,7 @@ function command(S, text) {
   if (/^ (undo|undo that|undo last|cancel that|delete that|remove that|oops) $/.test(s)) return { undo: true };
   if (/^ (delete|remove|cancel) (the |my )?(last|latest|previous)( one| entry| expense)? $/.test(s)) return { drop: true };
   let m;
-  if (/\bbudget\b|\blimit\b/.test(s) && /\d/.test(s) && (m = price(tidyText(text)))) { const c = cat(); return c ? { budget: c.id, v: m.v } : /\b(month|monthly|total|overall|everything)\b/.test(s) ? { cap: m.v } : null; }
+  if (/\bbudget\b|\blimit\b/.test(s) && /\d/.test(s) && (m = price(tidyText(text)))) { const c = cat(); return c ? { budget: c.id, v: m.v } : /\b(month|monthly|total|overall|everything)\b/.test(s) ? { cap: true, v: m.v } : null; }
   if (/\b(want to buy|wanna buy|thinking of (buying|getting)|planning to buy|thinking about buying|tempted)\b/.test(s) && (m = price(tidyText(text)))) return { wait: cap1(noteOf(tidyText(text).replace(/¤?\b\d+(\.\d+)?\b/g, " ").replace(/\b(i|want|wanna|to|buy|buying|getting|thinking|of|about|planning|tempted|by|for|a|an|the|new|am|im|i'm)\b/gi, " ")) || "Something I want"), v: m.v };
   return null;
 }
@@ -1511,7 +1552,7 @@ var cell = (s) => /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 var writeCSV = (rows) => "\uFEFF" + rows.map((r) => r.map((x) => cell(String(x ?? ""))).join(",")).join("\r\n") + "\r\n";
 var HEAD = ["Date", "Time", "Type", "Amount", "Account", "To account", "Category", "Note", "Person", "Tags", "Need or want", "Paid for them", "ID"];
 function exportCSV(S, list = vals(S, "txns")) {
-  const c = cfg(S), rows = [HEAD], open = new Map(gaveBook(S).flatMap((x) => x.items.map((i) => [i.t.id, i.open]))), kind = (t) => t.gave === "gift" ? "treat" : t.gave === "gone" ? "let go" : t.gave ? open.get(t.id) ? "maybe" : "came back" : "";
+  const c = cfg(S), rows = [HEAD], open = new Map(gaveBook(S).flatMap((x) => x.items.map((i) => [i.t.id, i.open]))), kind = (t) => t.gave === "gift" ? "treat" : t.gave === "gone" ? "let go" : t.gave ? open.get(t.id) ? "maybe" : "came back" : t.aside ? "keep aside" : "";
   for (const t of [...list].sort(byWhen)) {
     const line = (amt, cat) => rows.push([t.date, t.time || "", t.type, plain(amt, c.dec), guard(S.accounts[t.account]?.name || ""), guard(S.accounts[t.to]?.name || ""), guard(cat), guard(t.note || ""), guard(t.person || ""), guard((t.tags || []).join(" ")), t.label || "", kind(t), t.id]);
     if (t.type === "transfer") line(t.amount, "");
@@ -1598,7 +1639,7 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
     const n = norm(name), hit = vals(T, "accounts").find((a2) => norm(a2.name) === n);
     if (hit) return hit.id;
     // The names this app gives its own methods say what they are. Loans to friends must not come back as money in a bank.
-    const a = { id: mkId(), name: name.trim(), type: { friends: "friends", savings: "savings", investments: "invest", cash: "cash", "credit card": "card", loan: "loan" }[n] || "bank", opening: 0, u: now, created: now };
+    const a = { id: mkId(), name: name.trim(), type: { friends: "friends", savings: "savings", investments: "invest", cash: "cash", "credit card": "card", loan: "loan", "from before": "before" }[n] || "bank", opening: 0, u: now, created: now };
     T.accounts[a.id] = a;
     res.accounts.push(a);
     return a.id;
@@ -1643,7 +1684,7 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
     const own = parseClock(get(r, "time")), inDate = parseClock(get(r, "date").replace(/^\S+(?=[ T])/, "").replace(/^T/, " ")), time = own || (inDate === "00:00" ? "" : inDate);      // midnight in a date column means no time was kept
     const id = get(r, "id"), aName = get(r, "account");
     if (type === "transfer" && !get(r, "to") && !get(r, "cat")) return bad("The transfer has no destination account");
-    const g = { line, id, date, time, type, amt, aName, toName: get(r, "to") || get(r, "cat"), cat: get(r, "cat"), note: get(r, "note"), person: get(r, "person"), tags: get(r, "tags").split(/[\s,]+/).filter(Boolean), label: norm(get(r, "label")), gave: { maybe: "maybe", "let go": "gone", treat: "gift" }[norm(get(r, "gave"))] };
+    const g = { line, id, date, time, type, amt, aName, toName: get(r, "to") || get(r, "cat"), cat: get(r, "cat"), note: get(r, "note"), person: get(r, "person"), tags: get(r, "tags").split(/[\s,]+/).filter(Boolean), label: norm(get(r, "label")), gave: { maybe: "maybe", "let go": "gone", treat: "gift" }[norm(get(r, "gave"))], aside: norm(get(r, "gave")) === "keep aside" };
     if (id && byId[id] && type !== "transfer") byId[id].parts.push([g.cat, amt]);
     else {
       g.parts = [[g.cat, amt]];
@@ -1669,7 +1710,7 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
       continue;
     }
     t.account = g.aName ? acc(g.aName) : account;
-    if (g.type === "transfer") t.to = acc(g.toName);
+    if (g.type === "transfer") { t.to = acc(g.toName); if (g.aside && onlyOwed(T, t)) t.aside = true; }
     else t.parts = g.parts.map(([n, a]) => ({ cat: cat(n, g.type === "income" ? "income" : "expense"), amount: a }));
     if (g.person) t.person = g.person;
     if (g.gave && g.person && t.type === "expense") t.gave = g.gave;
@@ -1688,7 +1729,7 @@ var tidy = (s) => String(s || "").replace(/[\s"]+/g, " ").trim();
 var stamp = (t) => [t.type, t.date, t.amount, t.account, t.to || "", t.note || "", (t.parts || []).map((p) => p.cat + p.amount).join("+")].join("|");
 function mmPlan(S, ym) {
   const [a, z] = monthRange(ym), done = S.exports["mm:" + ym]?.ids || {};
-  const all = vals(S, "txns").filter((t) => t.date >= a && t.date <= z).sort(byWhen);
+  const all = vals(S, "txns").filter((t) => t.date >= a && t.date <= z && !onlyOwed(S, t)).sort(byWhen);      // no money moved, so there is nothing to tell another app
   return { all, fresh: all.filter((t) => !done[t.id]), changed: all.filter((t) => done[t.id] && done[t.id] !== stamp(t)), gone: Object.keys(done).filter((id) => !all.some((t) => t.id === id)).length, last: S.exports["mm:" + ym]?.at };
 }
 function mmFile(S, list, kind = "android") {
@@ -2367,11 +2408,14 @@ function money(text) {
   return parts.some((x) => x === null) ? null : parts.reduce((a, b) => a + b, 0);
 }
 const m = (v, key) => `<span class="m num"${key ? ` data-n="${esc(key)}"` : ""}>${typeof v === "number" ? f(v) : v}</span>`;
+// Two amounts side by side, small enough to stay on one line on a phone.
+const pair = (list) => { const n = Math.max(...list.map(([, v]) => f(v).length)), z = n <= 7 ? 28 : n <= 9 ? 23 : n <= 11 ? 19 : 15; return `<div class="two">${list.map(([t, v, k]) => `<div><span class="dim">${esc(t)}</span><p class="big" style="font-size:${z}px;white-space:nowrap">${m(v, k)}</p></div>`).join("")}</div>`; };
 const byRank = (a, b) => (a.rank ?? 99) - (b.rank ?? 99) || (a.created || 0) - (b.created || 0);
-const accs = (fn = () => true) => vals(state, "accounts").filter((a) => !a.archived && fn(a)).sort(byRank);
+const accs = (fn = () => true) => vals(state, "accounts").filter((a) => !a.archived && a.type !== "before" && fn(a)).sort(byRank);
 const cats = (kind = "expense") => vals(state, "cats").filter((c) => c.kind === kind && !c.archived).sort(byRank);
 const catName = (id) => state.cats[id]?.name || "Removed category", accName = (id) => state.accounts[id]?.name || "Removed method";
 const friendAcc = () => vals(state, "accounts").find((a) => a.type === "friends");
+const beforeAcc = () => vals(state, "accounts").find((a) => a.type === "before");
 const nowTime = () => clockOf(new Date());
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -2553,10 +2597,41 @@ VIEW.welcome = () => lost ? lostView() : `<div class="hello">
     ${field("This money must last until", input("until", monthEnd(today()), 'type="date"'), "When you expect money again. You can change it any time.")}
     <details><summary>I get a fixed amount every month</summary><div class="two">${field("How much", moneyIn("income", 0))}${field("Next arrives on", input("next", addMonths(monthOf(today()), 1) + "-01", 'type="date"'))}</div></details>
     <details><summary>I use a credit card</summary><div class="two">${field("You owe on it now", moneyIn("owed", 0))}${field("Card limit", moneyIn("limit", 0))}</div></details>
+    <details id="owing"><summary>I owe someone, or someone owes me</summary>${debtRows()}</details>
     ${errLine}<button class="btn main">Start</button>
   </form>
   <div class="btns"><button class="btn" data-a="sample">Look around with sample data</button><button class="btn" data-a="restore">Open a backup file</button></div>
   <small>${mode === "cloud" ? "Your entries are saved to this private Claude page, so your phone and laptop show the same data." : "Your entries are saved in this browser on this device and are never sent anywhere."}</small></div>`;
+/* What was owed before the app. That money moved long ago and today's bank balance already knows about it, so an entry here
+   only says who owes whom. */
+const debtRow = (i) => `<div class="debt"><div class="two">${field("Who", input(`who${i}`, "", 'autocapitalize="words" maxlength="60" placeholder="Rahul"'))}${field("How much", moneyIn(`amt${i}`, 0))}</div>${opts(`way${i}`, [["me", "I owe them"], ["they", "They owe me"]], "me", "Who owes whom", "seg quiet")}</div>`;
+const debtRows = () => `<small style="display:block;margin-bottom:10px">Money from before today. Your bank and cash stay as you typed them.</small><div class="debts">${debtRow(0)}</div><button type="button" class="btn sm" data-a="moredebt">Add another person</button>`;
+ACT.moredebt = (el) => { const box = $(".debts", el.parentElement), i = box.children.length; box.insertAdjacentHTML("beforeend", debtRow(i)); $(`[name=who${i}]`, box).focus(); };
+function readDebts(form) {
+  const list = [], n = $$(".debt", form).length;
+  for (let i = 0; i < n; i++) {
+    const [w, a] = ["who", "amt"].map((k) => $(`[name=${k}${i}]`, form)), who = w.value.trim(), raw = a.value.trim(), v = raw ? money(raw) : 0;
+    if (!who && !raw) continue;
+    if (!who) return { bad: `Who is the ${raw} with?`, el: w };
+    if (!(v > 0)) return { bad: raw ? `The amount for ${who} is not a number above zero.` : `How much is it with ${who}?`, el: a };
+    list.push({ who, v, way: $(`[name=way${i}]:checked`, form).value });
+  }
+  return { list };
+}
+const debtOps = (list) => {
+  if (!list.length) return [];
+  const fr = friendAcc()?.id || "friends", bf = beforeAcc()?.id || "before", now = Date.now();
+  return [...needFriends(), ...needBefore(), ...list.map((x, i) => rec("txns", { type: "transfer", date: today(), amount: x.v, account: x.way === "me" ? fr : bf, to: x.way === "me" ? bf : fr, person: x.who, note: "", tags: [], created: now + i }))];
+};
+const badDebt = (form, q) => { const d = q.el.closest("details"); if (d) d.open = true; q.el.focus(); return fail(form, q.bad); };
+ACT.olddebt = () => sheet("What was owed before", `<form data-f="debts">${debtRows()}${errLine}<div class="btns foot"><button class="btn main">Save</button></div></form>`);
+FORM.debts = async (form) => {
+  const q = readDebts(form);
+  if (q.bad) return badDebt(form, q);
+  if (!q.list.length) return badDebt(form, { bad: "Type a name and an amount.", el: $("[name=who0]", form) });
+  closeSheet();
+  await save(debtOps(q.list), q.list.length === 1 ? q.list[0].way === "me" ? `You owe ${q.list[0].who} ${f(q.list[0].v)}` : `${q.list[0].who} owes you ${f(q.list[0].v)}` : `${q.list.length} people added`, { sound: "saved", info: "Money left did not change." });
+};
 // Not everybody has a salary. Without a fixed monthly amount, the days are counted to the date somebody picks, and to the
 // end of the month when that date has passed or none was picked.
 const goodUntil = (d) => okDay(d) && d >= today(), dayAfter = (d) => d === monthEnd(today()) ? undefined : addDays(d, 1);
@@ -2574,7 +2649,9 @@ FORM.welcome = async (form) => {
   }
   if (v.income && !(isDate(d.next) && d.next >= today())) return fail(form, "Pick today or a later date for your next money.");
   if (!v.income && !goodUntil(d.until)) return fail(form, "Pick today or a later date for how long this money must last.");
-  const now = Date.now(), ops = baseCats(now);
+  const owed = readDebts(form);
+  if (owed.bad) return badDebt(form, owed);
+  const now = Date.now(), ops = [...baseCats(now), ...debtOps(owed.list)];
   ops.push(rec("accounts", { id: "bank1", name: "Bank / UPI", type: "bank", opening: v.bank, rank: 0 }), rec("accounts", { id: "cash", name: "Cash", type: "cash", opening: v.cash, rank: 1 }));
   if (v.owed || v.limit) ops.push(rec("accounts", { id: "card", name: "Credit card", type: "card", opening: -v.owed, limit: v.limit, rank: 2 }));
   if (v.income) ops.push(rec("recur", { id: "r-home", type: "income", name: "Monthly money", amount: v.income, account: "bank1", cat: "home", freq: "monthly", every: 1, start: d.next }));
@@ -2642,8 +2719,15 @@ VIEW.home = () => {
   <div class="stack">
   ${due.length ? panel("Due this week", `<ul class="rows">${due.map(dueRow).join("")}</ul>`) : ""}
   ${g ? (() => { const q = goalState(state, g, d); return panel(g.name, `<p style="margin-bottom:10px"><b>${m(q.saved)}</b> of ${m(g.target)}</p>${bar(q.pct)}`, `<button class="link" data-a="fund" data-id="${esc(g.id)}">Add money</button>`); })() : ""}
+  ${owePanel(p)}
   ${recent.length ? panel("Latest", `<ul class="rows">${recent.map((t) => row(t)).join("")}</ul>`, '<button class="link" data-a="go" data-to="entries">All entries</button>') : ""}</div></div>`;
 };
+// Old debts are not in any other number on this page, so say them here.
+function owePanel(p) {
+  const l = friendBalances(state), sum = (s) => l.reduce((a, x) => a + Math.max(0, x.balance * s), 0), owe = sum(-1), owed = sum(1), held = l.reduce((a, x) => a + x.aside, 0);
+  if (!owe && !owed) return "";
+  return panel("Money with people", `${pair([["They owe you", owed, "owed"], ["You owe", owe, "owe"]])}<small style="display:block;margin-top:8px">${owe ? held === owe ? "What you owe is kept out of safe per day." : held ? `${m(held)} of it is kept out of safe per day.` : "What you owe is not taken out of safe per day." : "Not counted until it comes back."}</small>`, '<button class="link" data-a="go" data-to="plan-friends">See who</button>');
+}
 const headBtns = () => `<button class="icb" data-a="priv" aria-pressed="${!!conf().privacy}" aria-label="${conf().privacy ? "Show amounts" : "Hide amounts"}">${icon(conf().privacy ? "hide" : "eye")}</button><button class="icb" data-a="go" data-to="prefs" aria-label="Settings">${icon("gear")}</button>`;
 const demoBar = () => conf().demo ? '<div class="demo"><span>This is sample data</span><button class="btn sm" data-a="unsample">Remove it</button></div>' : "";
 const quickForm = () => `<form class="quick" data-f="quick"><label class="sr" for="q">Type what you spent, or ask a question</label><textarea id="q" name="q" rows="1" autocomplete="off" autocapitalize="off" enterkeyhint="send" placeholder="lunch 120, auto 60, or ask me"></textarea><button class="btn main sm" id="qb" aria-label="Send">${icon("up")}</button></form>`;
@@ -2654,8 +2738,9 @@ ACT.how = () => {
   const p = dayPlan(state, today()), b = balances(state, today()), L = (n, v, sign = "") => `<li class="row"><span class="t"><b>${esc(n)}</b></span><span class="amt">${sign}${m(v)}</span></li>`;
   sheet("How this is worked out", `<ul class="rows">${accs((a) => LIVE_TYPES.includes(a.type)).map((a) => `<li><button class="row" data-a="account" data-id="${esc(a.id)}"><span class="t"><b>${esc(a.name)}</b>${a.type === "card" ? "<small>what you owe counts against you</small>" : ""}</span><span class="amt">${m(b[a.id])}</span></button></li>`).join("")}
   ${p.capped ? L(`Monthly limit ${f(conf().cap)}, still unspent`, p.capLeft) : ""}<li class="row"><span class="t"><b>Money left</b><small>${p.capped ? "The limit is lower than your balance, so it decides" : "All of the above added up"}</small></span><span class="amt">${m(p.left)}</span></li>
-  ${p.billTotal ? L(`Bills due by ${niceDate(p.end)}`, p.billTotal, "−") : ""}${p.goalTotal ? L("Goal money not set aside yet", p.goalTotal, "−") : ""}
-  <li class="row"><span class="t"><b>Safe per day</b><small class="wrap">${m(Math.max(0, p.free + p.spentToday))} free this morning, over ${plural(p.days, "day")} to ${niceDate(p.end)}${p.capped ? "" : p.fixed ? ", the day before your next income" : p.assumed ? ", the end of the month" : ", the date you picked"}. Rounded down.</small></span><span class="amt">${m(p.perDay)}</span></li></ul>
+  ${p.billTotal ? L(`Bills due by ${niceDate(p.end)}`, p.billTotal, "−") : ""}${p.goalTotal ? L("Goal money not set aside yet", p.goalTotal, "−") : ""}${p.owedTotal ? L("Kept aside to pay people back", p.owedTotal, "−") : ""}
+  <li class="row"><span class="t"><b>Safe per day</b><small class="wrap">${m(Math.max(0, p.free + p.spentToday))} free this morning, over ${plural(p.days, "day")} to ${niceDate(p.end)}${p.capped ? "" : p.fixed ? ", the day before your next income" : p.assumed ? ", the end of the month" : ", the date you picked"}. Rounded down.</small></span><span class="amt">${m(p.perDay)}</span></li>
+  ${p.oldDebt ? `<li class="row"><span class="t"><b>You owe from before</b><small class="wrap">Not taken out above. Pay it back in parts, and log each part.</small></span><span class="amt">${m(p.oldDebt)}</span></li>` : ""}</ul>
   <p class="note ${{ watch: "warn", bad: "bad" }[p.health] || ""}" style="margin-top:12px"><b>${TONE[p.health]}.</b> ${Math.round(p.fill * 100)}% of the money is left, with ${Math.round(p.timeLeft * 100)}% of the month to go. Lit marks on the orb's rim are days of the month already gone. If the liquid is lower than the unlit part of the rim, money is running out faster than the month.</p>
   ${p.fixed || p.capped ? "" : `<form data-f="until" style="margin-top:16px">${field("This money must last until", input("until", p.end, 'type="date"'), "Change it when money comes in.")}${errLine}<button class="btn main">Save the date</button></form>`}
   <div class="btns" style="margin-top:14px"><button class="btn" data-a="go" data-to="prefs">Fix a balance</button></div>`);
@@ -2757,6 +2842,7 @@ FORM.quick = async () => {
   const b = $("#qb").getBoundingClientRect(), from = { x: b.x + b.width / 2, y: b.y + b.height / 2 }, now = Date.now(), ops = [], unsure = {}, ids = [], hold = r.items.filter((i) => i.doubt);
   const go = r.items.filter((i) => !i.doubt);
   if (go.some((i) => i.t && [i.t.account, i.t.to].includes("friends"))) ops.push(...needFriends());
+  if (go.some((i) => i.t && [i.t.account, i.t.to].includes("before"))) ops.push(...needBefore());
   go.forEach((i, n) => {
     if (i.bill) return ops.push(rec("recur", { ...i.bill, start: d }));
     const bad = checkTxn(i.t, withOps(ops));
@@ -2771,8 +2857,9 @@ FORM.quick = async () => {
   const one = ids.length === 1 && go.length === 1 && !Object.keys(unsure).length && !hold.length && !r.misses.length, t = go.find((i) => i.t)?.t;
   if (one) {
     SAID = null;
-    const info = t.gave ? `For ${t.person}, ${t.gave === "maybe" ? "may come back" : "your treat"}` : go[0].kind === "got" ? `${t.person} paid you back` : go[0].kind === "lend" ? `Given to ${t.person}` : go[0].kind === "back" ? `From ${t.person}` : t.parts ? `${catName(t.parts[0].cat)}, ${accName(t.account)}${t.label ? `, ${t.label}` : ""}${t.date === d ? "" : `, ${dayName(t.date).toLowerCase()}`}${t.time ? `, ${niceTime(t.time)}` : ""}` : `${accName(t.account)} to ${accName(t.to)}`;
-    await keep(save(ops, `${f(t.amount)} saved`, { sound: "saved", act: { a: "edit", id: ids[0], text: "Edit" }, after: () => landed(t, from), info }));
+    const plainDebt = ["owe", "owed"].includes(go[0].kind), after = t.person && friendBook(withOps(ops)).find((x) => x.key === t.person.trim().toLowerCase())?.balance || 0, wasOwed = go[0].kind === "lend" && (friendBook(state).find((x) => x.key === t.person.trim().toLowerCase())?.balance || 0) < 0;
+    const info = plainDebt ? `Money left did not change.${t.aside ? " Kept out of safe per day." : ""}` : wasOwed ? after < 0 ? `You still owe ${t.person} ${f(-after)}` : after > 0 ? `${t.person} now owes you ${f(after)}` : `You and ${t.person} are square` : t.gave ? `For ${t.person}, ${t.gave === "maybe" ? "may come back" : "your treat"}` : go[0].kind === "got" ? `${t.person} paid you back` : go[0].kind === "lend" ? `Given to ${t.person}` : go[0].kind === "back" ? `From ${t.person}` : t.parts ? `${catName(t.parts[0].cat)}, ${accName(t.account)}${t.label ? `, ${t.label}` : ""}${t.date === d ? "" : `, ${dayName(t.date).toLowerCase()}`}${t.time ? `, ${niceTime(t.time)}` : ""}` : `${accName(t.account)} to ${accName(t.to)}`;
+    await keep(save(ops, plainDebt ? after < 0 ? `You owe ${t.person} ${f(-after)}` : after > 0 ? `${t.person} owes you ${f(after)}` : `You and ${t.person} are square` : `${f(t.amount)} saved`, { sound: "saved", act: { a: "edit", id: ids[0], text: "Edit" }, after: () => landed(t, from), info }));
     if (HOVER.matches) $("#q")?.focus();
     return;
   }
@@ -2788,6 +2875,9 @@ const landed = (t, from) => { Orb.splash(); if (t.type === "expense") fly(from, 
 const withOps = (ops) => { const N = { ...state }; for (const o of ops) N[o.t] = { ...N[o.t], [o.id]: o.v }; return N; };
 function needFriends() {
   return friendAcc() ? [] : [rec("accounts", { id: "friends", name: "Friends", type: "friends", opening: 0, rank: 8 })];
+}
+function needBefore() {
+  return beforeAcc() ? [] : [rec("accounts", { id: "before", name: "From before", type: "before", opening: 0, rank: 9 })];
 }
 ACT.again = async (el) => {
   const o = state.txns[el.dataset.id], b = el.getBoundingClientRect(), t = { type: "expense", date: today(), time: nowTime(), amount: o.amount, account: o.account, note: o.note, tags: o.tags || [], parts: o.parts, label: o.label };
@@ -2809,31 +2899,48 @@ const startAcc = (k) => { const l = accs(isSpendable), u = usual(state, k === "i
 ACT.edit = (el) => {
   const t = state.txns[el.dataset.id];
   if (!t) return;
-  const mode = modeOf(t), fr = (id) => state.accounts[id]?.type === "friends";
-  openEntry({ id: t.id, mode, amount: amountIn(t.amount), note: t.note || "", date: t.date, time: t.time || "", timeSet: true, cat: t.parts?.[0]?.cat || cats()[0]?.id, picked: true, account: fr(t.account) ? t.to || startAcc("expense") : t.account, label: t.label || "", labelSet: true, person: t.person || "", will: !t.gave ? "yes" : t.gave === "maybe" ? "maybe" : "no", willSet: true, dir: t.gave && !fr(t.account) ? "to" : t.type === "expense" ? "paidme" : fr(t.to) ? "to" : "back", to: t.to || "" });
+  const mode = modeOf(t), fr = (id) => state.accounts[id]?.type === "friends", owed = onlyOwed(state, t);
+  openEntry({ id: t.id, mode, amount: amountIn(t.amount), note: t.note || "", date: t.date, time: t.time || "", timeSet: true, cat: t.parts?.[0]?.cat || cats()[0]?.id, picked: true, account: owed ? startAcc("expense") : fr(t.account) ? t.to || startAcc("expense") : t.account, aside: !!t.aside, label: t.label || "", labelSet: true, person: t.person || "", will: !t.gave ? "yes" : t.gave === "maybe" ? "maybe" : "no", willSet: true, dir: owed ? fr(t.to) ? "owed" : "owe" : t.gave && !fr(t.account) ? "to" : t.type === "expense" ? "paidme" : fr(t.to) ? "to" : "back", to: t.to || "" });
 };
 function openEntry(e) {
   E = e;
-  E.will ??= willOf(state, E.person || "", money(E.amount) || 0);
+  E.will ??= debtNow() ? "yes" : willOf(state, E.person || "", money(E.amount) || 0);
+  E.aside ??= true;
   E.time ??= E.date === today() ? nowTime() : "";
   const back = document.activeElement;
   renderEntry();
   if (!E.id) $("#sheet #i-amount")?.focus();
 }
+// What you owe this person already, not counting the entry that is open.
+function debtNow() {
+  if (E.mode !== "friends" || E.dir !== "to") return 0;
+  const k = (E.person || "").trim().toLowerCase(), x = k && friendBook(state).find((q) => q.key === k);
+  return x ? Math.max(0, (x.items.find((i) => i.t.id === E.id)?.v || 0) - x.balance) : 0;
+}
+// Giving money to somebody you owe is paying them back, so "will they pay you back" would be the wrong question.
+function willBox() {
+  const o = debtNow();
+  return `${o ? opts("will", [["yes", "Paying them back"], ...(E.will === "maybe" ? [["maybe", "Maybe"]] : []), ["no", "My treat"]], E.will, "What is it", "seg") : opts("will", [["yes", "Yes"], ["maybe", "Maybe"], ["no", "No"]], E.will, "Will they pay you back?", "seg")}<small id="willsay" style="display:block;margin-top:6px">${willSay(o)}</small>`;
+}
+function willSay(o = debtNow()) {
+  const v = money(E.amount) || 0;
+  if (!o || E.will !== "yes") return WILL[E.will];
+  return !v ? `You owe them ${f(o)}. Paying it back is not spending.` : v < o ? `You will still owe ${f(o - v)}. It is not spending.` : v === o ? "This clears what you owe. It is not spending." : `This clears the ${f(o)} you owe, and they then owe you ${f(v - o)}.`;
+}
 function renderEntry() {
   const inc = E.mode === "income", fr = E.mode === "friends", mv = E.mode === "move", ref = E.mode === "refund", old = E.id && state.txns[E.id], many = old?.parts?.length > 1;
   const people = [...new Set(vals(state, "txns").map((t) => t.person).filter(Boolean))].slice(0, 30), own = accs((a) => a.type !== "friends").map((a) => [a.id, a.name]);
   const day = E.date === today() ? "0" : E.date === addDays(today(), -1) ? "1" : "x";
-  const loan = fr && E.dir === "to" && E.will === "yes", off = old && letLoanGo(old), showCat = !mv && !(fr && E.dir === "back"), hid = loan ? " hidden" : "", will = (q) => opts("will", [["yes", "Yes"], ["maybe", "Maybe"], ["no", "No"]], E.will, q, "seg");
+  const loan = fr && E.dir === "to" && E.will === "yes", off = old && letLoanGo(old), plain = fr && (E.dir === "owe" || E.dir === "owed"), showCat = !mv && !plain && !(fr && E.dir === "back"), hid = loan ? " hidden" : "", will = (q) => opts("will", [["yes", "Yes"], ["maybe", "Maybe"], ["no", "No"]], E.will, q, "seg");
   sheet(E.id ? "Edit entry" : ref ? "New refund" : "New entry", `<form data-f="entry" data-l="entry">
   ${opts("mode", [["expense", "Expense"], ["income", "Income"], ["friends", "People"], ["move", "Move"], ...(ref ? [["refund", "Refund"]] : [])], E.mode, "Kind of entry", "seg quiet")}
   <div><label class="amount"><span aria-hidden="true">${esc(f(0).replace(/[\d.,\s]/g, ""))}</span><span class="sr">Amount</span><input id="i-amount" name="amount" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" value="${esc(E.amount)}"></label><small id="cost" class="m" aria-live="polite" style="display:block;min-height:21px;margin-top:6px"></small></div>
-  ${fr ? (off ? '<p class="note">You let this loan go, so it counts as spending.</p><input type="hidden" name="dir" value="paidme">' : opts("dir", [["to", "I gave or paid for them"], ["back", "They gave me money"], ["paidme", "They paid for me"]], E.dir, "What happened")) + field("Who", input("person", E.person, 'list="people" autocapitalize="words"')) + `<datalist id="people">${people.map((p) => `<option value="${esc(p)}">`).join("")}</datalist>` : ""}
-  ${fr && E.dir === "to" ? `<div>${will("Will they pay you back?")}<small id="willsay" style="display:block;margin-top:6px">${WILL[E.will]}</small></div>` : ""}${showCat ? `<div id="wcat"${hid}>${catPick(inc ? "income" : "expense", E.cat)}</div>` : ""}${many ? `<p class="note">This entry was split across ${old.parts.map((p) => `${esc(catName(p.cat))} ${m(p.amount)}`).join(", ")}. Changing the amount or category puts it all in one.</p>` : ""}
+  ${fr ? (off ? '<p class="note">You let this loan go, so it counts as spending.</p><input type="hidden" name="dir" value="paidme">' : opts("dir", [["to", "I gave or paid for them"], ["back", "They gave me money"], ["paidme", "They paid for me"], ["owe", "I owe them"], ["owed", "They owe me"]], E.dir, "What happened")) + field("Who", input("person", E.person, 'list="people" autocapitalize="words"')) + `<datalist id="people">${people.map((p) => `<option value="${esc(p)}">`).join("")}</datalist>` : ""}
+  ${plain ? `<p class="note">No money moves. This only remembers who owes whom, for example from before you started here.</p>${E.dir === "owe" ? check("aside", "Keep it out of safe per day", E.aside, "On if you pay it back soon. Off for an old debt you pay in parts.") : ""}` : ""}${fr && E.dir === "to" ? `<div id="wwill">${willBox()}</div>` : ""}${showCat ? `<div id="wcat"${hid}>${catPick(inc ? "income" : "expense", E.cat)}</div>` : ""}${many ? `<p class="note">This entry was split across ${old.parts.map((p) => `${esc(catName(p.cat))} ${m(p.amount)}`).join(", ")}. Changing the amount or category puts it all in one.</p>` : ""}
   ${field("Note", input("note", E.note, `placeholder="${inc ? "optional" : mv ? "optional, such as card bill" : "optional, such as lunch"}" autocapitalize="sentences"`))}
   <fieldset><legend class="sr">Date</legend><div class="opts"><label><input type="radio" name="day" value="0"${day === "0" ? " checked" : ""}><span>Today</span></label><label><input type="radio" name="day" value="1"${day === "1" ? " checked" : ""}><span>Yesterday</span></label><label class="wt"><span class="sr">Time, optional</span><input type="time" name="time" id="i-time" value="${esc(E.time)}" style="opacity:1;position:static;height:44px;min-height:44px;padding:6px 10px"></label><label class="wd"><span class="sr">Another date</span><input type="date" name="date" id="i-date" max="${today()}" value="${E.date}" style="opacity:1;position:static;height:44px;min-height:44px;padding:6px 12px${day === "x" ? ";border-color:var(--ac)" : ""}"></label></div></fieldset>
-  ${mv ? `<div class="two">${field("From", select("account", own, E.account))}${field("To", select("to", own, E.to || own.find((a) => a[0] !== E.account)?.[0]))}</div><small>Moving money is not spending. Use it for a cash withdrawal, a card bill or money sent to savings.</small>` : fr && E.dir === "paidme" ? "" : opts("account", accOpts(isSpendable, E.account), E.account, inc || E.dir === "back" && fr ? "Into" : "Paid with")}
-  ${!inc && !mv && !(fr && E.dir === "back") ? `<div id="wlab"${hid}>` + opts("label", [["need", "Need"], ["want", "Want"], ...(E.label === "regret" ? [["regret", "Regret"]] : [])], E.label || (state.cats[E.cat]?.essential ? "need" : "want"), "Need or want", "seg quiet") + "</div>" : ""}
+  ${mv ? `<div class="two">${field("From", select("account", own, E.account))}${field("To", select("to", own, E.to || own.find((a) => a[0] !== E.account)?.[0]))}</div><small>Moving money is not spending. Use it for a cash withdrawal, a card bill or money sent to savings.</small>` : plain || fr && E.dir === "paidme" ? "" : opts("account", accOpts(isSpendable, E.account), E.account, inc || E.dir === "back" && fr ? "Into" : "Paid with")}
+  ${!inc && !mv && !plain && !(fr && E.dir === "back") ? `<div id="wlab"${hid}>` + opts("label", [["need", "Need"], ["want", "Want"], ...(E.label === "regret" ? [["regret", "Regret"]] : [])], E.label || (state.cats[E.cat]?.essential ? "need" : "want"), "Need or want", "seg quiet") + "</div>" : ""}
   ${E.mode === "expense" && !E.id ? `<details${E.share ? " open" : ""}><summary>Part of this is for someone else</summary><div class="two">${field("Their share", input("share", E.share || "", 'inputmode="decimal" placeholder="0"'))}${field("Who", input("person", E.person, 'list="people" autocapitalize="words" placeholder="Rahul, Anu"'))}</div><div style="margin-top:12px">${will("Will they pay you back?")}</div><datalist id="people">${people.map((p) => `<option value="${esc(p)}">`).join("")}</datalist></details>` : ""}
   ${E.mode === "expense" && E.id ? '<button type="button" class="link" data-a="torefund">This was a refund, not a purchase</button>' : ""}
   ${errLine}<div class="btns foot"><button class="btn main">${E.id ? "Save changes" : "Save"}</button>${E.id ? `<button type="button" class="btn bad" data-a="del" data-id="${esc(E.id)}">Delete</button>` : ""}</div></form>`);
@@ -2842,6 +2949,7 @@ function renderEntry() {
 function readEntry(form) {
   const d = data(form);
   for (const k of ["amount", "note", "account", "to", "cat", "label", "person", "dir", "share", "date", "time", "will"]) if (d[k] !== undefined) E[k] = d[k];
+  if (form.aside) E.aside = form.aside.checked;
 }
 function costLine() {
   const el = $("#cost"), v = money($("#sheet #i-amount")?.value), out = [];
@@ -2871,10 +2979,11 @@ LIVE.entry = (form, el) => {
   if (el.name === "date") { const r = $(`[name=day][value="${E.date === today() ? 0 : E.date === addDays(today(), -1) ? 1 : 9}"]`, form); $$("[name=day]", form).forEach((x) => { x.checked = x === r; }); el.style.borderColor = r ? "" : "var(--ac)"; }
   if (el.name === "will") E.willSet = true;
   if (!E.willSet && ["person", "amount", "share"].includes(el.name) && E.person.trim()) {
-    const w = willOf(state, E.person.split(",")[0], money(E.mode === "friends" ? E.amount : E.share || "") || 0), r = $(`[name=will][value=${w}]`, form);
+    const w = debtNow() ? "yes" : willOf(state, E.person.split(",")[0], money(E.mode === "friends" ? E.amount : E.share || "") || 0), r = $(`[name=will][value=${w}]`, form);
     if (r) { E.will = w; r.checked = true; }
   }
-  if (E.mode === "friends" && $("#willsay")) { $("#willsay").textContent = WILL[E.will]; $("#wcat").hidden = $("#wlab").hidden = E.will === "yes"; }
+  if (el.name === "person" && $("#wwill")) $("#wwill").innerHTML = willBox();
+  if (E.mode === "friends" && $("#willsay")) { $("#willsay").textContent = willSay(); $("#wcat").hidden = $("#wlab").hidden = E.will === "yes"; }
   if (el.name === "time") E.timeSet = true;
   if ((el.name === "day" || el.name === "date") && !E.timeSet) $("#i-time").value = E.time = E.date === today() ? nowTime() : "";      // the time now says nothing about another day
   if (el.name === "cat") E.picked = true;
@@ -2903,10 +3012,12 @@ FORM.entry = async (form) => {
   if (E.mode === "friends") {
     if (!E.person.trim()) return fail(form, "Who was it?");
     t.person = E.person.trim().slice(0, 60);
-    const id = friendAcc()?.id || "friends", given = E.dir === "to" && E.will !== "yes";
+    const id = friendAcc()?.id || "friends", bf = beforeAcc()?.id || "before", given = E.dir === "to" && E.will !== "yes", plain = E.dir === "owe" || E.dir === "owed";
     if (!given) ops.push(...needFriends());
+    if (plain) { ops.push(...needBefore()); t.account = E.dir === "owe" ? id : bf; t.to = E.dir === "owe" ? bf : id; if (E.dir === "owe" && E.aside) t.aside = true; }
     if (old && letLoanGo(old) && E.dir === "paidme") t.gave = "gone";
     if (given) t.gave = E.will === "maybe" ? "maybe" : old?.gave === "gone" ? "gone" : "gift";
+    else if (plain) {}
     else if (E.dir === "back" && !old) return backIn(form, t, amount);
     else if (E.dir === "paidme") t.account = id; else if (E.dir === "back") { t.to = E.account; t.account = id; } else t.to = id;
   } else if (t.type === "transfer") t.to = E.to;
@@ -2965,6 +3076,7 @@ const isOpen = (t) => t.amount > vals(state, "txns").reduce((s, x) => s + (x.of 
 function describe(t) {
   const fr = (id) => state.accounts[id]?.type === "friends", mode = modeOf(t);
   if (t.type === "transfer") {
+    if (onlyOwed(state, t)) return { ic: icoin("friends"), title: t.note || t.person, sub: `Owed ${fr(t.to) ? "by" : "to"} ${t.person}${t.aside ? "" : ", from before"}`, amt: f(t.amount), cls: "dim" };
     if (mode === "friends") return { ic: icoin("friends"), title: t.note || t.person, sub: fr(t.to) ? `Gave ${t.person} from ${accName(t.account)}` : `${t.person} gave you, into ${accName(t.to)}`, amt: f(t.amount), cls: "dim" };
     return { ic: icoin(t.goal ? "plan" : "move"), title: t.note || "Moved money", sub: `${accName(t.account)} to ${accName(t.to)}`, amt: f(t.amount), cls: "dim" };
   }
@@ -3035,7 +3147,7 @@ function resultList() {
 }
 VIEW.entries = () => `<header class="top"><h1>Entries</h1>${headBtns()}</header>${demoBar()}<div class="stack enter">
   <div class="search">${icon("search")}<label class="sr" for="find">Search entries</label><input id="find" type="search" autocomplete="off" placeholder="Search notes, people, amounts" value="${esc(Q.q)}"></div>
-  <form class="filters" id="filters" data-l="filters">${[["type", [["", "All kinds"], ["expense", "Expenses"], ["income", "Income"], ["refund", "Refunds"], ["friends", "People"], ["move", "Moves"]]], ["cat", [["", "All categories"], ...vals(state, "cats").sort(byRank).map((c) => [c.id, c.name])]], ["acc", [["", "All methods"], ...vals(state, "accounts").sort(byRank).map((a) => [a.id, a.name])]], ["label", [["", "Needs and wants"], ["need", "Needs only"], ["want", "Wants only"]]], ["when", [["", "Any time"], ["month", "This month"], ["last", "Last month"], ["30", "Last 30 days"], ["90", "Last 90 days"]]], ["sort", [["new", "Newest first"], ["old", "Oldest first"], ["high", "Largest first"], ["low", "Smallest first"]]]].map(([k, o]) => select(k, o, Q[k], `aria-label="${{ type: "Kind", cat: "Category", acc: "Payment method", label: "Need or want", when: "Time", sort: "Sort" }[k]}"`)).join("")}</form>
+  <form class="filters" id="filters" data-l="filters">${[["type", [["", "All kinds"], ["expense", "Expenses"], ["income", "Income"], ["refund", "Refunds"], ["friends", "People"], ["move", "Moves"]]], ["cat", [["", "All categories"], ...vals(state, "cats").sort(byRank).map((c) => [c.id, c.name])]], ["acc", [["", "All methods"], ...vals(state, "accounts").filter((a) => a.type !== "before").sort(byRank).map((a) => [a.id, a.name])]], ["label", [["", "Needs and wants"], ["need", "Needs only"], ["want", "Wants only"]]], ["when", [["", "Any time"], ["month", "This month"], ["last", "Last month"], ["30", "Last 30 days"], ["90", "Last 90 days"]]], ["sort", [["new", "Newest first"], ["old", "Oldest first"], ["high", "Largest first"], ["low", "Smallest first"]]]].map(([k, o]) => select(k, o, Q[k], `aria-label="${{ type: "Kind", cat: "Category", acc: "Payment method", label: "Need or want", when: "Time", sort: "Sort" }[k]}"`)).join("")}</form>
   <section class="panel" id="results">${resultList()}</section></div>`;
 LIVE.filters = (form) => { Object.assign(Q, data(form), { n: 80 }); $("#results").innerHTML = resultList(); };
 ACT.clearq = () => { Q = { ...Q0 }; draw(); };
@@ -3230,13 +3342,14 @@ const palState = (v) => v > 0 ? `owes you ${m(v)}` : v < 0 ? `you owe ${m(-v)}` 
 const person = (k) => ({ loan: friendBook(state).find((x) => x.key === k), gave: gaveBook(state).find((x) => x.key === k) });
 function palWhat({ t, v, was }, who) {
   if (t.gave) return "You let it go";
+  if (onlyOwed(state, t)) return v > 0 ? "Owed to you, from before" : t.aside ? "You have to pay" : "You owed, from before";
   if (t.type === "expense") return `${who} paid for you`;
   if (t.type === "refund") return "Refund";
   return v > 0 ? was < 0 ? "You paid back" : "You gave" : was > 0 ? `${who} paid you back` : `${who} gave you`;
 }
 // Everything between you and one person: loans, what may come back, and what you simply paid for.
 function palInner(k) {
-  const { loan, gave } = person(k), who = (loan || gave).person, all = palOpen.get([...palOpen.keys()].find((x) => x.endsWith(":" + k))) === "all", own = (t) => [t.account, t.to].find((a) => a && state.accounts[a]?.type !== "friends");
+  const { loan, gave } = person(k), who = (loan || gave).person, all = palOpen.get([...palOpen.keys()].find((x) => x.endsWith(":" + k))) === "all", own = (t) => [t.account, t.to].find((a) => a && !["friends", "before"].includes(state.accounts[a]?.type));
   const log = [...(loan?.items || []).map((i) => ({ t: i.t, b: palWhat(i, who), s: palState(i.after) })),
     ...(gave?.items || []).filter((i) => state.accounts[i.t.account]?.type !== "friends").map((i) => ({ t: i.t, b: i.t.gave === "gift" ? "Your treat" : "You paid", s: i.t.gave === "gift" ? "" : i.open ? i.got ? `${m(i.got)} came back` : "may come back" : i.t.gave === "gone" ? "let go" : "came back", open: i.open })),
     ...vals(state, "txns").filter((t) => t.of && t.person?.trim().toLowerCase() === k).map((t) => ({ t, b: `${who} paid you back`, s: "" }))].sort((a, b) => byWhen(b.t, a.t));
@@ -3256,9 +3369,9 @@ VIEW["plan-friends"] = () => {
   const ym = monthOf(today()) + "-01", book = friendBook(state), gave = gaveBook(state), l = book.filter((x) => x.balance).sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance)), owed = l.reduce((s, x) => s + Math.max(0, x.balance), 0), owe = l.reduce((s, x) => s + Math.max(0, -x.balance), 0);
   const open = gave.filter((x) => x.open).sort((a, b) => b.open - a.open), spent = gave.filter((x) => x.kept).map((x) => ({ ...x, now: keptIn(x, ym, "9999") })).sort((a, b) => b.now - a.now || b.kept - a.kept), done = book.filter((x) => !x.balance).sort((a, b) => a.last < b.last ? 1 : -1), add = '<button class="link" data-a="add" data-k="friends">Add</button>', sum = (a, k) => a.reduce((s, x) => s + x[k], 0);
   for (const x of done) { const was = palOpen.get("loan:" + x.key); if (was) { palOpen.delete("loan:" + x.key); palOpen.set("done:" + x.key, was); } }      // settling moves an open name, it does not close it
-  if (!book.length && !gave.length) return planPage("friends", panel("", empty("friends", "Nobody here yet", "When you pay for someone, add it here. Say if they will pay you back, may, or if it is your treat.", '<button class="btn main" data-a="add" data-k="friends">Add money with someone</button>')));
-  return planPage("friends", `${l.length ? `<div class="panel two"><div><span class="dim">They owe you</span><p class="big">${m(owed, "owed")}</p></div><div><span class="dim">You owe</span><p class="big">${m(owe, "owe")}</p></div></div>` : ""}
-  ${panel("Open balances", l.length ? `<ul class="rows">${l.map((x) => palRow("loan", x, `${x.balance > 0 ? "owes you" : "you owe"} since ${niceDate(x.since)}`, m(Math.abs(x.balance)), x.balance > 0 ? "plus" : "", `<button class="btn sm" data-a="settle" data-id="${esc(x.person)}" aria-label="Settle with ${esc(x.person)}">Settle</button>`)).join("")}</ul>` : '<p class="dim">Everyone is square. Nobody owes anybody.</p>', add)}
+  if (!book.length && !gave.length) return planPage("friends", panel("", empty("friends", "Nobody here yet", "When you pay for someone, add it here. Say if they will pay you back, may, or if it is your treat.", '<button class="btn main" data-a="add" data-k="friends">Add money with someone</button><button class="btn" data-a="olddebt">Add what was owed before</button>')));
+  return planPage("friends", `${l.length ? `<div class="panel">${pair([["They owe you", owed, "owed"], ["You owe", owe, "owe"]])}</div>` : ""}
+  ${panel("Open balances", l.length ? `<ul class="rows">${l.map((x) => palRow("loan", x, `${x.balance > 0 ? "owes you" : "you owe"} ${sinceOf(x)}`, m(Math.abs(x.balance)), x.balance > 0 ? "plus" : "", `<button class="btn sm" data-a="settle" data-id="${esc(x.person)}" aria-label="Settle with ${esc(x.person)}">Settle</button>`)).join("")}</ul>` : '<p class="dim">Everyone is square. Nobody owes anybody.</p>', add) + '<button class="btn" data-a="olddebt">Add what was owed before</button>'}
   ${open.length ? panel("May come back", `<ul class="rows">${open.map((x) => { const i = x.items.filter((q) => q.open); return palRow("maybe", x, `${i.length === 1 && i[0].t.note ? esc(i[0].t.note) : times(i.length)}, ${i.length === 1 ? "" : "since "}${niceDate(i[0].t.date)}`, m(x.open), "", "", `<div class="btns two-b"><button class="btn sm" data-a="gotback" data-id="${esc(x.key)}">Got it back</button><button class="btn sm" data-a="letgo" data-id="${esc(x.key)}">Let it go</button></div>`); }).join("")}</ul><small>Already counted as spent. It stays here until you choose.</small>`, `<b>${m(sum(open, "open"))}</b>`) : ""}
   ${spent.length ? panel("Spent on people", `<ul class="rows">${spent.map((x) => palRow("for", x, `${x.items.length === 1 ? "" : `${times(x.items.length)}, last `}${niceDate(x.items.at(-1).t.date)}`, `${m(x.kept)}<small>${x.now ? `${m(x.now)} this month` : "none this month"}</small>`)).join("")}</ul>`, `<span class="dim">${m(sum(spent, "now"))} this month</span>`) : ""}
   ${done.length ? panel("Settled", `<ul class="rows">${done.map((x) => palRow("done", x, `square since ${niceDate(x.last)}`)).join("")}</ul>`) : ""}
@@ -3463,7 +3576,7 @@ VIEW.prefs = () => {
   <div class="stack">
   ${panel("Your data", `<p>${WHERE[mode]}</p><p class="dim" style="margin:6px 0 12px">${plural(n, "entry", "entries")}. ${backedUp()}.</p>${aside.length ? `<p class="note warn" style="margin-bottom:12px">${plural(aside.length, "damaged record")} could not be read and ${aside.length === 1 ? "is" : "are"} left out of your totals. Nothing was deleted, and your next backup file will hold ${aside.length === 1 ? "it" : "them"} too.</p>` : ""}<div class="btns"><button class="btn main" data-a="backup">Save a backup</button><button class="btn" data-a="restore">Restore a backup</button><button class="btn" data-a="csv">Export CSV</button><button class="btn" data-a="import">Import CSV</button></div>
   <ul class="rows" style="margin-top:12px">${oldData ? `<li><button class="row" data-a="bringold"><span class="t"><b>Bring in the old Chillara</b><small>${plural(vals(oldData, "txns").length, "entry", "entries")} found on this device</small></span>${icon("right")}</button></li>` : ""}<li><button class="row" data-a="mm"><span class="t"><b>Money Manager export</b><small>One month, only what is new</small></span>${icon("right")}</button></li><li><button class="row" data-a="remind"><span class="t"><b>Calendar reminders</b><small>A nightly check and your bills</small></span>${icon("right")}</button></li>${!conf().demo && !n ? `<li><button class="row" data-a="sample"><span class="t"><b>Load sample data</b><small>To see how everything looks</small></span>${icon("right")}</button></li>` : ""}<li><button class="row" data-a="erase"><span class="t"><b style="color:var(--bad)">Erase everything</b></span>${icon("right")}</button></li></ul>`)}
-  ${panel("Payment methods", `<ul class="rows">${vals(state, "accounts").sort((a, b) => !!a.archived - !!b.archived || byRank(a, b)).map((a) => `<li><button class="row" data-a="account" data-id="${esc(a.id)}">${icoin({ bank: "phone", wallet: "phone", cash: "in", card: "card", friends: "friends", savings: "plan", invest: "trend", loan: "warn" }[a.type] || "in")}<span class="t"><b>${esc(a.name)}</b><small>${ACC_TYPES[a.type]}${a.archived ? ", closed" : LIVE_TYPES.includes(a.type) ? "" : ", not in money left"}</small></span><span class="amt">${m(balances(state, today())[a.id])}</span></button></li>`).join("")}</ul>`, '<button class="link" data-a="account">Add</button>')}
+  ${panel("Payment methods", `<ul class="rows">${vals(state, "accounts").filter((a) => a.type !== "before").sort((a, b) => !!a.archived - !!b.archived || byRank(a, b)).map((a) => `<li><button class="row" data-a="account" data-id="${esc(a.id)}">${icoin({ bank: "phone", wallet: "phone", cash: "in", card: "card", friends: "friends", savings: "plan", invest: "trend", loan: "warn" }[a.type] || "in")}<span class="t"><b>${esc(a.name)}</b><small>${ACC_TYPES[a.type]}${a.archived ? ", closed" : LIVE_TYPES.includes(a.type) ? "" : ", not in money left"}</small></span><span class="amt">${m(balances(state, today())[a.id])}</span></button></li>`).join("")}</ul>`, '<button class="link" data-a="account">Add</button>')}
   ${["expense", "income"].map((k) => panel(k === "expense" ? "Spending categories" : "Income categories", `<ul class="rows">${vals(state, "cats").filter((x) => x.kind === k).sort((a, b) => !!a.archived - !!b.archived || byRank(a, b)).map((x) => `<li><button class="row" data-a="cat" data-id="${esc(x.id)}">${coin(x.id)}<span class="t"><b>${esc(x.name)}</b></span><span class="dim">${x.archived ? "hidden" : x.essential ? "usually a need" : x.draw ? "not counted as earned" : ""}</span></button></li>`).join("")}</ul>`, `<button class="link" data-a="cat" data-k="${k}">Add</button>`)).join("")}
   <p class="dim" style="padding:0 4px">Chillara 2. Font: Mona Sans, SIL Open Font License.</p></div></div>`;
 };
@@ -3502,7 +3615,7 @@ function applyLook() {
 // ---------------------------------------------------------------- payment methods and categories
 ACT.account = (el) => {
   const a = state.accounts[el.dataset.id] || { type: "bank" }, debt = ["loan", "card"].includes(a.type), b = a.id ? balances(state, today())[a.id] : 0, used = a.id && vals(state, "txns").some((t) => t.account === a.id || t.to === a.id);
-  sheet(a.id ? a.name : "New payment method", `<form data-f="account" data-l="account" data-id="${esc(a.id || "")}">${field("Name", input("name", a.name || "", `maxlength="40" ${a.id ? "" : 'autofocus autocapitalize="words"'}`))}${used ? `<input type="hidden" name="type" value="${esc(a.type)}">` : field("Kind", select("type", Object.entries(ACC_TYPES).filter(([k]) => k !== "friends" || a.type === "friends"), a.type))}
+  sheet(a.id ? a.name : "New payment method", `<form data-f="account" data-l="account" data-id="${esc(a.id || "")}">${field("Name", input("name", a.name || "", `maxlength="40" ${a.id ? "" : 'autofocus autocapitalize="words"'}`))}${used ? `<input type="hidden" name="type" value="${esc(a.type)}">` : field("Kind", select("type", Object.entries(ACC_TYPES).filter(([k]) => k !== "before" && (k !== "friends" || a.type === "friends")), a.type))}
   ${a.type === "friends" ? `<p class="dim">Balances with friends are changed under Plan, People.</p>` : `<div class="two"><label class="field"><span id="ballab"></span><input name="bal" id="i-bal" inputmode="decimal" placeholder="0" autocomplete="off" value="${a.id ? plain(debt ? -b : b) : ""}"></label><span id="limwrap">${field("Card limit", moneyIn("limit", a.limit))}</span></div><small id="balhint"></small>`}
   ${field("Name in Money Manager", input("mm", a.mm || ""), "Only if it is different there")}${errLine}<div class="btns foot"><button class="btn main">Save</button>${a.id && a.type !== "friends" ? `<button type="button" class="btn ${a.archived ? "" : "bad"}" data-a="${a.archived ? "reopen" : "closeacc"}" data-id="${esc(a.id)}">${a.archived ? "Open again" : used ? "Close it" : "Delete"}</button>` : ""}</div></form>`);
   LIVE.account($("#sheet form"));

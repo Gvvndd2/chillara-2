@@ -39,7 +39,7 @@ var cell = (s) => /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 var writeCSV = (rows) => "\uFEFF" + rows.map((r) => r.map((x) => cell(String(x ?? ""))).join(",")).join("\r\n") + "\r\n";
 var HEAD = ["Date", "Time", "Type", "Amount", "Account", "To account", "Category", "Note", "Person", "Tags", "Need or want", "Paid for them", "ID"];
 function exportCSV(S, list = vals(S, "txns")) {
-  const c = cfg(S), rows = [HEAD], open = new Map(gaveBook(S).flatMap((x) => x.items.map((i) => [i.t.id, i.open]))), kind = (t) => t.gave === "gift" ? "treat" : t.gave === "gone" ? "let go" : t.gave ? open.get(t.id) ? "maybe" : "came back" : "";
+  const c = cfg(S), rows = [HEAD], open = new Map(gaveBook(S).flatMap((x) => x.items.map((i) => [i.t.id, i.open]))), kind = (t) => t.gave === "gift" ? "treat" : t.gave === "gone" ? "let go" : t.gave ? open.get(t.id) ? "maybe" : "came back" : t.aside ? "keep aside" : "";
   for (const t of [...list].sort(byWhen)) {
     const line = (amt, cat) => rows.push([t.date, t.time || "", t.type, plain(amt, c.dec), guard(S.accounts[t.account]?.name || ""), guard(S.accounts[t.to]?.name || ""), guard(cat), guard(t.note || ""), guard(t.person || ""), guard((t.tags || []).join(" ")), t.label || "", kind(t), t.id]);
     if (t.type === "transfer") line(t.amount, "");
@@ -126,7 +126,7 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
     const n = norm(name), hit = vals(T, "accounts").find((a2) => norm(a2.name) === n);
     if (hit) return hit.id;
     // The names this app gives its own methods say what they are. Loans to friends must not come back as money in a bank.
-    const a = { id: mkId(), name: name.trim(), type: { friends: "friends", savings: "savings", investments: "invest", cash: "cash", "credit card": "card", loan: "loan" }[n] || "bank", opening: 0, u: now, created: now };
+    const a = { id: mkId(), name: name.trim(), type: { friends: "friends", savings: "savings", investments: "invest", cash: "cash", "credit card": "card", loan: "loan", "from before": "before" }[n] || "bank", opening: 0, u: now, created: now };
     T.accounts[a.id] = a;
     res.accounts.push(a);
     return a.id;
@@ -171,7 +171,7 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
     const own = parseClock(get(r, "time")), inDate = parseClock(get(r, "date").replace(/^\S+(?=[ T])/, "").replace(/^T/, " ")), time = own || (inDate === "00:00" ? "" : inDate);      // midnight in a date column means no time was kept
     const id = get(r, "id"), aName = get(r, "account");
     if (type === "transfer" && !get(r, "to") && !get(r, "cat")) return bad("The transfer has no destination account");
-    const g = { line, id, date, time, type, amt, aName, toName: get(r, "to") || get(r, "cat"), cat: get(r, "cat"), note: get(r, "note"), person: get(r, "person"), tags: get(r, "tags").split(/[\s,]+/).filter(Boolean), label: norm(get(r, "label")), gave: { maybe: "maybe", "let go": "gone", treat: "gift" }[norm(get(r, "gave"))] };
+    const g = { line, id, date, time, type, amt, aName, toName: get(r, "to") || get(r, "cat"), cat: get(r, "cat"), note: get(r, "note"), person: get(r, "person"), tags: get(r, "tags").split(/[\s,]+/).filter(Boolean), label: norm(get(r, "label")), gave: { maybe: "maybe", "let go": "gone", treat: "gift" }[norm(get(r, "gave"))], aside: norm(get(r, "gave")) === "keep aside" };
     if (id && byId[id] && type !== "transfer") byId[id].parts.push([g.cat, amt]);
     else {
       g.parts = [[g.cat, amt]];
@@ -197,7 +197,7 @@ function buildImport(S, rows, map, { order = "dmy", account, positive = "expense
       continue;
     }
     t.account = g.aName ? acc(g.aName) : account;
-    if (g.type === "transfer") t.to = acc(g.toName);
+    if (g.type === "transfer") { t.to = acc(g.toName); if (g.aside && onlyOwed(T, t)) t.aside = true; }
     else t.parts = g.parts.map(([n, a]) => ({ cat: cat(n, g.type === "income" ? "income" : "expense"), amount: a }));
     if (g.person) t.person = g.person;
     if (g.gave && g.person && t.type === "expense") t.gave = g.gave;
@@ -216,7 +216,7 @@ var tidy = (s) => String(s || "").replace(/[\s"]+/g, " ").trim();
 var stamp = (t) => [t.type, t.date, t.amount, t.account, t.to || "", t.note || "", (t.parts || []).map((p) => p.cat + p.amount).join("+")].join("|");
 function mmPlan(S, ym) {
   const [a, z] = monthRange(ym), done = S.exports["mm:" + ym]?.ids || {};
-  const all = vals(S, "txns").filter((t) => t.date >= a && t.date <= z).sort(byWhen);
+  const all = vals(S, "txns").filter((t) => t.date >= a && t.date <= z && !onlyOwed(S, t)).sort(byWhen);      // no money moved, so there is nothing to tell another app
   return { all, fresh: all.filter((t) => !done[t.id]), changed: all.filter((t) => done[t.id] && done[t.id] !== stamp(t)), gone: Object.keys(done).filter((id) => !all.some((t) => t.id === id)).length, last: S.exports["mm:" + ym]?.at };
 }
 function mmFile(S, list, kind = "android") {

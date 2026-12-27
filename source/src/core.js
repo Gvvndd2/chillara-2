@@ -67,7 +67,8 @@ var ACC_TYPES = {
   friends: "Friends",
   savings: "Savings",
   invest: "Investments",
-  loan: "Loan"
+  loan: "Loan",
+  before: "From before"
 };
 var SPEND = /* @__PURE__ */ new Set(["bank", "cash", "wallet"]);
 var isSpendable = (a) => !!a && (SPEND.has(a.type) || a.type === "card");
@@ -85,7 +86,12 @@ var spendable = (S, asOf) => {
   const b = balances(S, asOf);
   return vals(S, "accounts").filter(isSpendable).reduce((s, a) => s + b[a.id], 0);
 };
-var netWorth = (S, asOf) => Object.values(balances(S, asOf)).reduce((s, v) => s + v, 0);
+/* What was already owed when the app started, or is owed without any money moving now, is a move between the friends account
+   and one account of type "before". It changes who owes whom and nothing else: no payment method, no spending, no income.
+   aside: true on such an entry means it is money to pay back soon, so it is kept out of safe per day. */
+var isBefore = (S, id) => S.accounts[id]?.type === "before";
+var onlyOwed = (S, t) => t.type === "transfer" && (isBefore(S, t.account) || isBefore(S, t.to));
+var netWorth = (S, asOf) => Object.entries(balances(S, asOf)).reduce((s, [a, v]) => s + (isBefore(S, a) ? 0 : v), 0);
 // Times are "HH:MM" on a 24-hour clock and are optional. Older entries have none.
 var isTime = (x) => /^([01]\d|2[0-3]):[0-5]\d$/.test(x || "");
 var clockOf = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -128,7 +134,7 @@ var WHOLE = {
   impulses: (r) => isText(r.name) && isPaise(r.amount) && r.amount > 0 && ["waiting", "skipped", "bought"].includes(r.status) && Number.isFinite(r.ready),
   reviews: (r) => okDay(r.id), checkins: (r) => okDay(r.id), exports: (r) => orNone(r.ids, (o) => typeof o === "object"), badges: () => true, tomb: (r) => r.id.includes(":")
 };
-var SOFT = { created: [Number.isFinite, 0], u: [Number.isFinite, 0], rank: [Number.isFinite, 99], decided: [Number.isFinite, 0], at: [Number.isFinite, 0], tags: [(l) => Array.isArray(l) && l.every((x) => typeof x === "string"), []], time: [(x) => isTime(x), undefined], label: [(x) => ["", "need", "want", "regret"].includes(x), undefined], gave: [(x) => ["maybe", "gone", "gift"].includes(x), undefined], ...Object.fromEntries(["note", "person", "icon", "mm", "action", "win", "of", "goal", "recur", "recurDate", "importKey"].map((k) => [k, [(x) => typeof x === "string", undefined]])) };
+var SOFT = { created: [Number.isFinite, 0], u: [Number.isFinite, 0], rank: [Number.isFinite, 99], decided: [Number.isFinite, 0], at: [Number.isFinite, 0], tags: [(l) => Array.isArray(l) && l.every((x) => typeof x === "string"), []], time: [(x) => isTime(x), undefined], label: [(x) => ["", "need", "want", "regret"].includes(x), undefined], gave: [(x) => ["maybe", "gone", "gift"].includes(x), undefined], aside: [(x) => x === true, undefined], ...Object.fromEntries(["note", "person", "icon", "mm", "action", "win", "of", "goal", "recur", "recurDate", "importKey"].map((k) => [k, [(x) => typeof x === "string", undefined]])) };
 var canFormat = (o) => { try { new Intl.NumberFormat(o.locale || "en-IN", { style: "currency", currency: o.code || "INR" }).format(1); return true; } catch { return false; } };
 var SETTINGS = { code: (x) => typeof x === "string" && canFormat({ code: x }), locale: (x) => typeof x === "string" && canFormat({ locale: x }), dec: (x) => [0, 2, 3].includes(x), cap: (x) => isPaise(x) && x >= 0, hourly: (x) => isPaise(x) && x >= 0, workHours: (x) => x > 0 && x <= 744, volume: (x) => x >= 0 && x <= 1, nextIncome: (x) => okDay(x) };
 function wholeRec(t, id, r) {
@@ -285,12 +291,14 @@ var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct",
 var niceDate = (d) => `${+d.slice(8)} ${MON[+d.slice(5, 7) - 1]}`;
 var niceMonth = (ym2) => `${MON[+ym2.slice(5, 7) - 1]} ${ym2.slice(0, 4)}`;
 /* Every friend with their full history, oldest entry first. v is what the entry did to the balance:
-   above zero they owe you more, below zero they owe you less. since is when the balance last left zero or changed sides. */
+   above zero they owe you more, below zero they owe you less. since is when the balance last left zero or changed sides.
+   What you owe is in two parts: aside is money to keep back for them, old is a debt from before the app. Paying back
+   uses up what was kept aside first. */
 function friendBook(S) {
   const o = {};
   for (const t of vals(S, "txns")) for (const [a, v] of effects(t)) if (S.accounts[a]?.type === "friends") {
     const p = (t.person || "Someone").trim(), k = p.toLowerCase();
-    (o[k] ||= { key: k, person: p, balance: 0, since: "", last: "", from: 0, got: 0, items: [] }).items.push({ t, v, after: 0 });
+    (o[k] ||= { key: k, person: p, balance: 0, since: "", before: false, last: "", from: 0, got: 0, aside: 0, old: 0, items: [] }).items.push({ t, v, after: 0 });
   }
   return Object.values(o).map((x) => {
     x.items.sort((a, b) => byWhen(a.t, b.t));
@@ -299,13 +307,17 @@ function friendBook(S) {
       i.was = was;
       i.after = x.balance += i.v;
       if (i.v > 0) x.from += i.v; else x.got -= i.v;
-      if (Math.sign(was) !== Math.sign(i.after)) x.since = i.t.date;
+      const before = onlyOwed(S, i.t) && !i.t.aside, more = Math.max(0, -i.after) - Math.max(0, -was);
+      if (more > 0) x[before ? "old" : "aside"] += more;
+      else { const a = Math.min(x.aside, -more); x.aside -= a; x.old -= -more - a; }
+      if (Math.sign(was) !== Math.sign(i.after)) { x.since = i.t.date; x.before = before; }
       x.last = i.t.date;
     }
     return x;
   });
 }
 var friendBalances = (S) => friendBook(S).filter((x) => x.balance !== 0);
+var sinceOf = (x) => x.before ? "from before" : `since ${niceDate(x.since)}`;
 
 /* Money paid for someone that is not a plain loan. On an expense, "gave" says which kind:
      maybe  it may come back. It stays open until you say it came back or you let it go.
@@ -344,7 +356,7 @@ function refundOf(t, v, account) {
 // Will they pay you back? Goes by what you answered last time, for small amounts and bigger ones apart.
 var SMALL = 5000;
 function willOf(S, name, v) {
-  const k = name.trim().toLowerCase(), said = (t) => t.type === "transfer" && S.accounts[t.to]?.type === "friends" ? "yes" : t.type !== "expense" || !t.gave ? null : t.gave === "gift" ? "no" : "maybe";
+  const k = name.trim().toLowerCase(), said = (t) => onlyOwed(S, t) ? null : t.type === "transfer" && S.accounts[t.to]?.type === "friends" ? "yes" : t.type !== "expense" || !t.gave ? null : t.gave === "gift" ? "no" : "maybe";
   const l = vals(S, "txns").filter((t) => t.person && t.person.trim().toLowerCase() === k && said(t)).sort((a, b) => b.created - a.created), same = l.find((t) => t.amount <= SMALL === v <= SMALL);
   if (same) return said(same);
   if (l.length ? said(l[0]) === "no" : isClose(name)) return "no";
@@ -376,7 +388,7 @@ function usual(S, type, field2) {
 }
 var DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 function streak(S, today2) {
-  const days = /* @__PURE__ */ new Set([...vals(S, "txns").filter((t) => !t.recur).map((t) => t.date), ...Object.keys(S.checkins)]);
+  const days = /* @__PURE__ */ new Set([...vals(S, "txns").filter((t) => !t.recur && !onlyOwed(S, t)).map((t) => t.date), ...Object.keys(S.checkins)]);
   const done2 = days.has(today2);
   let d = done2 ? today2 : addDays(today2, -1), n = 0, since = 7, first = [...days].sort()[0];
   const forgiven = [];
@@ -432,7 +444,7 @@ function monthReport(S, ym2, today2) {
   const spent = totalSpent(S, a, z), income = totalIncome(S, a, z), now = spendByCat(S, a, z), before = spendByCat(S, ...prev);
   const prevSpent = totalSpent(S, ...prev), hasPrev = vals(S, "txns").some((t) => t.date >= prev[0] && t.date <= prev[1]);
   let saved = 0, drawn = 0, lent = 0;
-  for (const t of vals(S, "txns")) if (t.type === "transfer" && t.date >= a && t.date <= z) {
+  for (const t of vals(S, "txns")) if (t.type === "transfer" && !onlyOwed(S, t) && t.date >= a && t.date <= z) {
     const A = S.accounts[t.account]?.type, B2 = S.accounts[t.to]?.type;
     if (B2 === "savings" || B2 === "invest") saved += t.amount;
     if (A === "savings") saved -= t.amount;
@@ -515,7 +527,8 @@ const monthEnd = (d) => monthRange(monthOf(d))[1];
 
 /* Money left, and what is safe per day.
    left   = what is in your spending accounts, minus what you owe on cards (or what remains of your monthly limit, if that is less)
-   free   = left, minus bills due before the money runs out or renews, minus goal money not yet set aside
+   free   = left, minus bills due before the money runs out or renews, minus goal money not yet set aside, minus money
+            you borrowed or have to pay back. Debts from before the app are not taken out: they would leave nothing to live on.
    perDay = free at the start of today, divided by the days it has to last */
 function dayPlan(S, today) {
   const c = cfg(S), ym = monthOf(today), have = spendable(S, today), spent = totalSpent(S, ym + "-01", today);
@@ -525,15 +538,17 @@ function dayPlan(S, today) {
   const bills = pending(S, end, ["expense", "transfer"]).map((o) => ({ ...o, cost: capped && o.r.type !== "expense" ? 0 : -spendEffect(S, o.r) })).filter((o) => o.cost > 0 && !o.r.goal);
   const billTotal = bills.reduce((s, b) => s + b.cost, 0);
   const goalTotal = capped ? 0 : activeGoals(S).reduce((s, g) => s + goalState(S, g, today).due, 0);
+  const owes = friendBook(S), held = owes.reduce((s, x) => s + x.aside, 0), oldDebt = owes.reduce((s, x) => s + x.old, 0);
+  const owedTotal = capped ? Math.max(0, held - (have - left)) : held;      // money above the monthly limit can pay it first
   let today$ = 0;
   eachSpend(S, today, today, (_, v, t) => { if (!t.recur && isSpendable(S.accounts[t.account])) today$ += v; });
-  const free = left - billTotal - goalTotal, morning = free + today$;
+  const free = left - billTotal - goalTotal - owedTotal, morning = free + today$;
   const perDay = free > 0 && morning > 0 ? Math.floor(morning / days / 100) * 100 : 0;
   // the orb: how much of this month's money is still there, against how much of the month is still there
   const pool = Math.max(0, left) + Math.max(0, spent), fill = pool > 0 ? Math.max(0, left) / pool : 0;
   const dim = daysIn(ym), timeLeft = (dim - +today.slice(8) + 1) / dim;
   const health = !pool ? "idle" : left <= 0 || free < 0 || fill < 0.06 || fill < timeLeft * 0.35 ? "bad" : fill < 0.22 || fill < timeLeft * 0.75 ? "watch" : "ok";
-  return { have, capLeft, capped, left, spent, bills, billTotal, goalTotal, free, days, end, next: pay.next, assumed: pay.assumed, fixed: !!pay.who, spentToday: today$, perDay, todayLeft: perDay - today$, pool, fill, timeLeft, health };
+  return { have, capLeft, capped, left, spent, bills, billTotal, goalTotal, owedTotal, oldDebt, free, days, end, next: pay.next, assumed: pay.assumed, fixed: !!pay.who, spentToday: today$, perDay, todayLeft: perDay - today$, pool, fill, timeLeft, health };
 }
 
 // Income that is really your own savings or investments coming back does not count as earned.
@@ -643,7 +658,7 @@ function weekReport(S, today) {
   const [a, z] = weekday(today) === 0 ? weekSpan(today) : weekSpan(addDays(weekStart(today), -1)), pa = addDays(a, -7), pz = addDays(a, -1);
   const spent = totalSpent(S, a, z), before = totalSpent(S, pa, pz), by = Object.entries(spendByCat(S, a, z)).filter((x) => x[1] > 0).sort((x, y) => y[1] - x[1]);
   const wants = vals(S, "txns").filter((t) => t.type === "expense" && !t.recur && t.date >= a && t.date <= z && needOf(S, t) !== "need").sort((x, y) => y.amount - x.amount);
-  const days = new Set(vals(S, "txns").filter((t) => t.date >= a && t.date <= z).map((t) => t.date)), quiet = Object.keys(S.checkins).filter((d) => d >= a && d <= z && !days.has(d)).length;
+  const days = new Set(vals(S, "txns").filter((t) => t.date >= a && t.date <= z && !onlyOwed(S, t)).map((t) => t.date)), quiet = Object.keys(S.checkins).filter((d) => d >= a && d <= z && !days.has(d)).length;
   const f = (v) => fmt(v, cfg(S)), ideas = [], top = by.find(([c]) => !S.cats[c]?.essential) || by[0], round = (v) => Math.max(5e3, Math.floor(v / 5e3) * 5e3);
   if (top && S.cats[top[0]]) ideas.push(`Keep ${S.cats[top[0]].name} under ${f(round(top[1] * 0.7))}`);
   if (wants[0] && wants[0].amount >= 2e4) ideas.push(`Wait 24 hours before any want above ${f(round(wants[0].amount / 2))}`);
