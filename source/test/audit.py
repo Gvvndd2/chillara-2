@@ -26,6 +26,13 @@ async def main():
             await go(p, "plan-bills"); await p.locator("[data-a=bill][data-k=expense]").first.click(); await p.fill("#sheet #i-name", name); await p.fill("#sheet #i-amount", "199"); await p.click("#sheet .foot .main"); await p.wait_for_timeout(500)
         text = lambda p: p.evaluate("document.querySelector('#app').innerText")
 
+        # a refused save must say why where it can be seen, not under the Save button
+        c, p = await fresh()
+        for w, h in ((390, 844), (390, 508), (320, 568), (844, 390)):
+            await p.set_viewport_size({"width": w, "height": h}); await p.click(".nav .add"); await p.fill("#sheet #i-amount", "12,50"); await p.wait_for_timeout(400); await p.click("#sheet .foot .main"); await p.wait_for_timeout(400)
+            v = await p.evaluate("(()=>{const e=document.querySelector('#sheet .err'),r=e.getBoundingClientRect(),t=document.elementFromPoint(r.left+20,r.top+r.height/2),s=document.querySelector('#sheet .foot .main').getBoundingClientRect();return [e.contains(t),r.bottom<=s.top+1,r.top>0,e.textContent]})()"); ok(f"the reason for a refused save can be seen at {w} by {h}", all(v), v); await p.evaluate("document.querySelector('#sheet').close()"); await p.wait_for_timeout(200)
+        await c.close()
+
         # storage that never answers
         c, p = await fresh("IDBFactory.prototype.open=function(){return {}}", setup=False); await p.wait_for_timeout(9000)
         ok("never stuck on Opening your money", "Opening your money" not in await text(p) and await p.locator("[data-a='again$']").count(), await text(p)); await c.close()
